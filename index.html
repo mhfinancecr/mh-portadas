@@ -403,7 +403,7 @@
       <div><label class="lab">Facebook (enlace)</label><input id="broker-fb" class="inp" type="url" placeholder="https://facebook.com/…"></div>
       <div><label class="lab">Instagram (enlace)</label><input id="broker-ig" class="inp" type="url" placeholder="https://instagram.com/…"></div>
     </div>
-    <div class="hint">La portada muestra solo el ícono de WhatsApp y este número. La ficha con contacto muestra también tu correo y tu foto.</div>
+    <div class="hint">Estos datos se escriben una sola vez y sirven para todas las propiedades. La portada muestra solo el ícono de WhatsApp y el número; la ficha con tus datos muestra también tu correo, tu foto y los íconos de Facebook e Instagram (llevan a tu página, no a una publicación).</div>
   </div>
 
   <!-- DESCARGA -->
@@ -1493,7 +1493,7 @@ function sha256_pure(ascii){
 
   /* ===== Persistencia de datos (localStorage) ===== */
   const FIELDS=['status','status-sub','old-price','currency','price','price-suffix','name','location','beds','baths','parking','area','lot','broker-phone'];
-  const POST_FIELDS=['broker-email','broker-fb','broker-ig','fc-link','fc-contrato','fc-mascotas','fc-desc','pg-op','pg-tipo','pg-tipo-en','pg-piso','pg-deposito','pg-condo','pg-interior','pg-amenidades','pg-nota'];
+  const POST_FIELDS=['fc-link','fc-contrato','fc-mascotas','fc-desc','pg-op','pg-tipo','pg-tipo-en','pg-piso','pg-deposito','pg-condo','pg-interior','pg-amenidades','pg-nota'];
   function snapshot(){
     const o={}; FIELDS.concat(POST_FIELDS).forEach(function(id){ o[id]=num(id); });
     o.format=state.format; o.design=state.design; o.photoW=state.photoW||0; o.photoH=state.photoH||0; o.photoZoom=state.photoZoom; o.photoOX=state.photoOX; o.photoOY=state.photoOY; o.currentId=currentId;
@@ -1502,6 +1502,11 @@ function sha256_pure(ascii){
   function persist(){
     try{ localStorage.setItem('mh_portadas_data', JSON.stringify(snapshot())); }catch(e){}
   }
+  /* Datos generales del corredor: se escriben una sola vez y valen para todas las propiedades */
+  const GLOBAL_FIELDS=['broker-phone','broker-email','broker-fb','broker-ig'];
+  function saveCfg(){ try{ const o={}; GLOBAL_FIELDS.forEach(function(id){ o[id]=num(id); }); localStorage.setItem('mh_portadas_cfg', JSON.stringify(o)); }catch(e){} }
+  function loadCfg(){ try{ const o=JSON.parse(localStorage.getItem('mh_portadas_cfg')||'null'); if(!o) return false; GLOBAL_FIELDS.forEach(function(id){ if(o[id]!==undefined){ const el=document.getElementById(id); if(el) el.value=o[id]; } }); return true; }catch(e){ return false; } }
+  GLOBAL_FIELDS.forEach(function(id){ const el=document.getElementById(id); if(el){ el.addEventListener('input', saveCfg); el.addEventListener('change', saveCfg); } });
   function setSeg(name,v){
     document.querySelectorAll('[data-seg="'+name+'"] button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-val')===v); });
   }
@@ -1517,7 +1522,7 @@ function sha256_pure(ascii){
     }
     if(o['status-sub']===undefined) o['status-sub']='';
     if(o['old-price']===undefined) o['old-price']='';
-    FIELDS.concat(POST_FIELDS).forEach(function(id){ if(o[id]!==undefined){ const el=document.getElementById(id); if(el) el.value=o[id]; } });
+    FIELDS.concat(POST_FIELDS).forEach(function(id){ if(GLOBAL_FIELDS.indexOf(id)>=0) return; if(o[id]!==undefined){ const el=document.getElementById(id); if(el) el.value=o[id]; } });
     if(o.format){ state.format=o.format; setSeg('format',o.format); document.getElementById('canvas-wrap').className='canvas-wrap '+o.format; }
     if(o.design){ state.design=o.design; setSeg('design',o.design); }
     state.photoZoom=o.photoZoom||1; state.photoOX=o.photoOX||0; state.photoOY=o.photoOY||0; syncCropUI();
@@ -2209,6 +2214,7 @@ function sha256_pure(ascii){
   /* ===== Init ===== */
   if(typeof MHPost!=='undefined' && MHPost.init) MHPost.init();
   restore();
+  if(!loadCfg()){ try{ const o=JSON.parse(localStorage.getItem('mh_portadas_data')||'{}'); if(o['broker-phone']) document.getElementById('broker-phone').value=o['broker-phone']; }catch(e){} saveCfg(); }
   syncOp();
   refreshList().then(function(){ if(currentId) DB.get('props',currentId).then(showSavedFicha).catch(function(){}); });
   DB.get('misc','draft').then(function(r){
