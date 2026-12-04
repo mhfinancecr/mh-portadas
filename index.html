@@ -218,6 +218,81 @@
   #web-status{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:8px;min-height:16px}
   .foot{text-align:center;font-size:11px;color:var(--muted2);margin-top:18px;letter-spacing:.04em}
 </style>
+<style id="apple-ui">
+/* ===== Estilo tipo Apple (iOS): fondo agrupado, tarjetas planas, controles nativos ===== */
+:root{--sys:-apple-system,BlinkMacSystemFont,'SF Pro Text','Plus Jakarta Sans',system-ui,sans-serif;--bg:#F2F2F7;--fill:#F2F2F7;--fill2:#E9E9EB;--sep:rgba(60,60,67,.12);--lbl:#1C1C1E;--lbl2:#6E6E73;--lbl3:#8E8E93;--tint:#b3122a;--tint-soft:rgba(179,18,42,.10)}
+html,body{background:var(--bg)!important;background-image:none!important;font-family:var(--sys);color:var(--lbl)}
+/* encabezado: sin difuminado, se desplaza con la página */
+header{position:static!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:max(14px,env(safe-area-inset-top)) 20px 8px!important}
+.brand .sub{letter-spacing:.02em;text-transform:none;font-size:13px;color:var(--lbl2);font-family:var(--sys)}
+#logoutBtn{background:var(--fill2)!important;border:none!important;color:var(--lbl)!important;font-size:14px!important;font-weight:600;padding:8px 14px!important;box-shadow:none!important}
+main{padding:4px 16px 24px}
+.stage{background:#1C1C1E;border:none;border-radius:22px;box-shadow:none}
+/* tarjetas */
+.card{background:#fff;border:none;border-radius:14px;box-shadow:none;padding:16px;margin-bottom:16px}
+.card > .ttl,.acc-head .ttl{font-family:var(--sys);font-size:20px;font-weight:700;letter-spacing:-.01em;text-transform:none;color:var(--lbl);gap:10px;margin-bottom:14px}
+.card > .ttl::before,.acc-head .ttl::before{display:none}
+.card > .ttl .n,.acc-head .ttl .n{width:28px;height:28px;border-radius:8px;background:var(--tint);color:#fff;font-size:13px}
+.card > .ttl .n svg,.acc-head .ttl .n svg{width:15px;height:15px}
+.acc-head .chev{color:#C7C7CC}
+.cnt{background:var(--fill2);color:var(--lbl2);font-size:13px;font-weight:600}
+/* control segmentado */
+.seg{background:rgba(118,118,128,.12);border:none;border-radius:10px;padding:2px;gap:2px}
+.seg button{border-radius:8px;color:var(--lbl);font-size:14px;font-weight:500;padding:9px 6px}
+.seg button .sm{color:var(--lbl3);font-size:11px;font-weight:400;letter-spacing:0}
+.seg button.on{background:#fff;color:var(--lbl);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.seg button.on .sm{color:var(--lbl2)}
+.seg.fmt4{gap:2px}
+/* textos y campos */
+label.lab{font-size:13px;letter-spacing:0;text-transform:none;color:var(--lbl2);font-weight:500;margin-bottom:6px}
+.inp{background:var(--fill);border:none;border-radius:10px;padding:12px 14px;font-size:17px;color:var(--lbl)}
+select.inp{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238E8E93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:34px}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px var(--tint)!important;border-color:transparent!important;background:#fff}
+.hint{font-size:12px;color:var(--lbl3)}
+.ophint{background:var(--fill);border:none;color:var(--lbl2);font-size:13px;border-radius:10px}
+.upload{border:none;background:var(--tint-soft);border-radius:12px;padding:16px}
+.upload .t{color:var(--tint);font-size:16px;font-weight:600}
+.upload .s{color:var(--lbl2);font-size:12px}
+.upload .ic svg{color:var(--tint)}
+.slider .top .val{color:var(--tint)}
+input[type=range]{height:4px;background:#D1D1D6}
+input[type=range]::-webkit-slider-thumb{width:28px;height:28px;border:none;background:#fff;box-shadow:0 0.5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border:none;background:#fff;box-shadow:0 0.5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12)}
+.divider{background:var(--sep)}
+/* botones: lleno (principal) y teñido (secundario) */
+button{transition:opacity .15s,background .15s,transform .1s}
+button:active{transform:none;opacity:.6}
+.btn-primary,.pbtns .save,.webbox .wb .pub,.fcsaved .com,#gh-test{background:var(--tint)!important;color:#fff!important;border:none!important;box-shadow:none!important;border-radius:12px!important;font-size:17px!important;font-weight:600!important;padding:14px!important;letter-spacing:0}
+.btn-en{background:#1C1C1E!important}
+.btn-copy,.btn-ghost,.pbtns .new,.pbk button,.webbox .wb button,.fcsaved .ver,#gh-clear{background:var(--tint-soft)!important;color:var(--tint)!important;border:none!important;box-shadow:none!important;border-radius:12px!important;font-size:15px!important;font-weight:600!important}
+.pbk .bkmain{background:var(--tint)!important;color:#fff!important}
+.webbox .wb .rm{background:rgba(255,59,48,.1)!important;color:#FF3B30!important}
+.dl{background:var(--tint-soft)!important;color:var(--tint)!important;box-shadow:none!important;border-radius:12px;font-size:16px;font-weight:600;padding:14px 10px}
+.dl .s{color:var(--lbl2);opacity:1;font-size:12px;letter-spacing:0}
+.dl.feed{background:var(--tint)!important;color:#fff!important}
+.dl.feed .s{color:rgba(255,255,255,.8)}
+.dl.both{background:#1C1C1E!important;color:#fff!important}
+.dl.both .s{color:rgba(255,255,255,.7)}
+/* listas y recuadros */
+.dsgrid button{background:var(--fill);border:2px solid transparent;border-radius:12px}
+.dsgrid button b{font-family:var(--sys);font-size:16px;color:var(--lbl)}
+.dsgrid button span{color:var(--lbl2);font-size:12px}
+.dsgrid button.on{background:#fff;border-color:var(--tint);box-shadow:none}
+.dsgrid button.on b{color:var(--tint)}
+.pitem{background:var(--fill);border:none;border-radius:12px}
+.pitem.cur{box-shadow:inset 0 0 0 2px var(--tint);border:none}
+.pitem .tx b{font-family:var(--sys);font-size:16px;color:var(--lbl)}
+.pdfb{background:var(--fill2);color:var(--lbl2)}
+.webbox,.fcsaved{background:var(--fill);border:none;border-radius:12px}
+.webbox .wurl{background:#fff;border:none}
+.webbox .wt{font-size:13px;letter-spacing:0;text-transform:none;color:var(--lbl);font-weight:600}
+.pbk{border-top:1px solid var(--sep)}
+.fcph .it{border-radius:10px}
+#post-output{background:#1C1C1E;border:none;border-radius:12px;font-family:var(--sys);font-size:15px;color:#F2F2F7}
+.bkwarn{background:#FFF4D6;border:none;color:#8A6100;font-size:12px}
+.warn{background:#FFF4D6;border:none;color:#5F4500;border-radius:12px}
+.foot{color:var(--lbl3)}
+</style>
 </head>
 <body>
 
@@ -435,7 +510,7 @@
       <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </div>
     <div class="acc-body">
-      <div class="ophint">La ficha queda guardada dentro de la app, junto con la propiedad: no se descarga a tu dispositivo hasta que tocás «Compartir». La ficha usa los datos de la portada y del texto del post (características, amenidades, piso, condominio, depósito y nota). Sale en PDF tamaño carta, lista para mandar por WhatsApp o correo.</div>
+      <div class="ophint"><b>Descripción:</b> si en «Texto del post» hay texto (generado o pegado por vos), la página 2 de la ficha muestra ese texto completo, sin los hashtags. En la versión para corredores se quitan además las líneas con tu WhatsApp y tu nombre. Si está vacío, usa los campos de características y amenidades.<br><br>La ficha queda guardada dentro de la app, junto con la propiedad: no se descarga a tu dispositivo hasta que tocás «Compartir». La ficha usa los datos de la portada y del texto del post (características, amenidades, piso, condominio, depósito y nota). Sale en PDF tamaño carta, lista para mandar por WhatsApp o correo.</div>
       <div class="field">
         <label class="lab">Versión</label>
         <div class="seg fcmode" data-seg="fcmode">
@@ -1539,7 +1614,7 @@ function sha256_pure(ascii){
 
   /* ===== Persistencia de datos (localStorage) ===== */
   const FIELDS=['status','status-sub','old-price','currency','price','price-suffix','name','location','beds','baths','parking','area','lot','broker-phone'];
-  const POST_FIELDS=['fc-link','fc-contrato','fc-mascotas','fc-desc','pg-op','pg-tipo','pg-tipo-en','pg-piso','pg-deposito','pg-condo','pg-interior','pg-amenidades','pg-nota'];
+  const POST_FIELDS=['post-output','fc-link','fc-contrato','fc-mascotas','fc-desc','pg-op','pg-tipo','pg-tipo-en','pg-piso','pg-deposito','pg-condo','pg-interior','pg-amenidades','pg-nota'];
   function snapshot(){
     const o={}; FIELDS.concat(POST_FIELDS).forEach(function(id){ o[id]=num(id); });
     o.format=state.format; o.design=state.design; o.photoW=state.photoW||0; o.photoH=state.photoH||0; o.photoZoom=state.photoZoom; o.photoOX=state.photoOX; o.photoOY=state.photoOY; o.currentId=currentId;
@@ -1646,11 +1721,12 @@ function sha256_pure(ascii){
 
   /* carga de foto */
   /* Reduce la foto a 1800 px (JPEG): la portada usa 1080 px, así ocupa poco al guardarla */
-  function shrinkToBlob(im, cb){
-    const w=im.naturalWidth||im.width, h=im.naturalHeight||im.height, mx=1800;
+  function shrinkToBlob(im, cb, mx, q){
+    mx=mx||1800; q=q||0.88;
+    const w=im.naturalWidth||im.width, h=im.naturalHeight||im.height;
     const k=Math.min(1, mx/Math.max(w,h)); const c=document.createElement('canvas');
     c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    c.toBlob(function(b){ cb(b); }, 'image/jpeg', 0.88);
+    c.toBlob(function(b){ cb(b); }, 'image/jpeg', q);
   }
   function blobToImg(blob, cb){ const u=URL.createObjectURL(blob); const im=new Image(); im.onload=function(){ cb(im); }; im.onerror=function(){ cb(null); }; im.src=u; }
   /* ===== Aviso de foto de baja calidad ===== */
@@ -1932,10 +2008,10 @@ function sha256_pure(ascii){
     files.forEach(function(f){
       chain=chain.then(function(){ return new Promise(function(res){
         const r=new FileReader(); r.onload=function(ev){ const im=new Image(); im.onload=function(){
-          shrinkToBlob(im, function(blob){ blobToImg(blob||f, function(im2){
+          shrinkToBlob(im, function(blob){ blobToImg(blob||f, function(im2){ const orig=f;
             const c=document.createElement('canvas'); c.width=120; c.height=120; const x=c.getContext('2d'); const w=im2.width,h=im2.height,k=Math.max(120/w,120/h); x.drawImage(im2,(120-w*k)/2,(120-h*k)/2,w*k,h*k);
-            fcPhotos.push({img:im2, thumb:c.toDataURL('image/jpeg',.7)}); res();
-          }); });
+            fcPhotos.push({img:im2, orig:orig, thumb:c.toDataURL('image/jpeg',.7)}); res();
+          }); }, 2600, 0.92);
         }; im.onerror=function(){ res(); }; im.src=ev.target.result; }; r.readAsDataURL(f);
       }); });
     });
@@ -1974,7 +2050,8 @@ function sha256_pure(ascii){
   const PW=1275, PH=1650, M=84;
   const C_INK='#1F1416', C_MUT='#7C6066', C_LINE='#E6DCDE', C_BRAND='#b3122a', C_GOLD='#b08428', C_PANEL='#2A1418', C_IVORY='#F7F3F0';
   const SERIF="'Newsreader', Georgia, serif", SANS="'Plus Jakarta Sans', -apple-system, Helvetica, Arial, sans-serif";
-  function newPage(){ const c=document.createElement('canvas'); c.width=PW; c.height=PH; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,PW,PH); return {c:c,x:x,links:[]}; }
+  const PS=2; // escala de render: 300 dpi
+  function newPage(){ const c=document.createElement('canvas'); c.width=PW*PS; c.height=PH*PS; const x=c.getContext('2d'); x.scale(PS,PS); x.imageSmoothingQuality='high'; x.fillStyle='#fff'; x.fillRect(0,0,PW,PH); return {c:c,x:x,links:[]}; }
   function fechaHoy(){ return new Date().toLocaleDateString('es-CR',{day:'numeric',month:'long',year:'numeric'}); }
   function rrect(x,X,Y,w,h,r){ x.beginPath(); if(x.roundRect) x.roundRect(X,Y,w,h,r); else x.rect(X,Y,w,h); }
   function cover(x,img,X,Y,w,h,r){
@@ -1998,6 +2075,23 @@ function sha256_pure(ascii){
   function chip(x,txt,X,Y,bg,fg){
     x.font='700 19px '+SANS; const w=x.measureText(txt).width+34;
     x.fillStyle=bg; rrect(x,X,Y,w,40,20); x.fill(); x.fillStyle=fg; x.textBaseline='middle'; x.textAlign='left'; x.fillText(txt,X+17,Y+21); return w;
+  }
+  // Texto del post para la ficha: sin hashtags y, en la versión para corredores, sin tus datos de contacto
+  function postForFicha(neutral){
+    const raw=(document.getElementById('post-output').value||'').replace(/\r/g,'');
+    if(!raw.trim()) return '';
+    let ph=(num('broker-phone')||'6040-1917').replace(/\D/g,'');
+    const phRe=ph? new RegExp(ph.slice(0,4)+'\\D?'+ph.slice(4)) : null;
+    const lines=raw.split('\n').filter(function(l){
+      const t=l.trim();
+      if(t && t.split(/\s+/).every(function(w){ return w.charAt(0)==='#'; })) return false; // línea de hashtags
+      if(neutral){
+        if(phRe && phRe.test(t)) return false;
+        if(/whatsapp|escrib[ií]me|mario herrera|mh finance|wa\.me/i.test(t)) return false;
+      }
+      return true;
+    });
+    return lines.join('\n').replace(/\n{3,}/g,'\n\n').trim();
   }
   function itemsOf(id){ return (document.getElementById(id).value||'').split('\n').map(function(l){ return l.replace(/^[\s🔹\-•*·]+/,'').trim(); }).filter(Boolean); }
   function capf(t){ return t?t.charAt(0).toUpperCase()+t.slice(1):t; }
@@ -2028,55 +2122,77 @@ function sha256_pure(ascii){
     const HB=neutral?110:140;
     x.fillStyle=C_GOLD; x.fillRect(0,HB,PW,4);
 
-    // Foto principal
-    let y=HB+32;
-    const heroH=neutral?540:500;
+    // ---- Medidas previas: la página 1 se reparte para quedar llena y ordenada ----
+    const linkE=num('fc-link').trim();
+    const footH=(neutral?(linkE?120:96):190)+90;      // pie + margen inferior
+    const colW=PW-2*M-420-34;
+    x.font='600 50px '+SERIF; const tl=wrap(x,d.name||'Propiedad',colW).slice(0,2);
+    const lugar=[num('pg-condo'), d.location].filter(Boolean).join(' · ');
+    const pisoT=num('pg-piso');
+    const titleH=tl.length*58+(lugar?32:0)+(pisoT?30:0)+6;
+    // Panel de precio: el monto se ajusta para no salirse de la caja
+    const pW=420, padX=28, avail=pW-padX*2;
+    const hasOldP=d.oldPrice&&(sub==='NUEVO PRECIO'||sub==='REBAJADO');
+    const isWord=!/\d/.test(d.price||'');
+    const pt=isWord? (d.price||'') : (d.currency||'')+(d.price||'');
+    const suf=isWord? (d.priceSuffix||'') : (d.priceSuffix||(op==='venta'?'':'/ mes'));
+    let pf=58, sufSame=true;
+    for(; pf>=30; pf-=2){ x.font='600 '+pf+'px '+SERIF; const w1=x.measureText(pt).width; x.font='600 20px '+SANS; const w2=suf?x.measureText(suf).width+12:0; if(w1+w2<=avail){ sufSame=true; break; } if(w1<=avail && pf<=44){ sufSame=false; break; } }
+    pf=Math.max(pf,30);
+    const showDep=(op!=='venta');
+    const pH=40+(hasOldP?40:0)+Math.round(pf*1.1)+(suf&&!sufSame?30:0)+(showDep?36:0)+26;
+    const specsList=[];
+    if((d.beds||'').trim()) specsList.push([d.beds,(''+d.beds).trim()==='1'?'Habitación':'Habitaciones']);
+    if((d.baths||'').trim()) specsList.push([d.baths,(''+d.baths).trim()==='1'?'Baño':'Baños']);
+    if((d.parking||'').trim()) specsList.push([d.parking,(''+d.parking).trim()==='1'?'Parqueo':'Parqueos']);
+    if(parseInt(d.area)>0) specsList.push([parseInt(d.area)+' m²','Construcción']);
+    if(parseInt(d.lot)>0) specsList.push([parseInt(d.lot)+' m²','Lote']);
+    const blockH=Math.max(titleH,pH)+(specsList.length?36+112:0);
+    const top=HB+32, gapHero=34, gapFoot=40;
+    const heroH=Math.max(420, Math.min(860, PH-footH-gapFoot-blockH-gapHero-top));
+
+    // Foto principal (una sola)
+    let y=top;
     cover(x,photos[0],M,y,PW-2*M,heroH,22);
     let cx=M+22;
     cx+=chip(x,(op==='venta'?'EN VENTA':'EN ALQUILER'),cx,y+22,'#fff',C_INK)+10;
     if(sub) chip(x,sub,cx,y+22,(sub==='VENDIDO'||sub==='ALQUILADO')?'#1a1a1a':C_GOLD,'#fff');
-    y+=heroH+20;
+    if(linkE && photos.length>1){
+      x.font='700 19px '+SANS; const t='Ver todas las fotos en línea ›', tw2=x.measureText(t).width+40, X=PW-M-22-tw2, Y=y+heroH-22-46;
+      x.fillStyle='rgba(20,10,12,.72)'; rrect(x,X,Y,tw2,46,23); x.fill(); x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(t,X+tw2/2,Y+24); x.textBaseline='alphabetic';
+      P.links.push({x:X,y:Y,w:tw2,h:46,url:linkE});
+    }
+    y+=heroH+gapHero;
 
-    // Miniaturas (fotos 2-4)
-    const thumbs=photos.slice(1,4);
-    if(thumbs.length){
-      const gap=16, tw=(PW-2*M-gap*2)/3, th=Math.round(tw*0.66);
-      thumbs.forEach(function(im,i){ cover(x,im,M+i*(tw+gap),y,tw,th,14); });
-      const lk=num('fc-link').trim();
-      if(photos.length>4){ const X=M+2*(tw+gap); x.fillStyle='rgba(20,10,12,.55)'; rrect(x,X,y,tw,th,14); x.fill(); x.fillStyle='#fff'; x.font='700 30px '+SANS; x.textAlign='center'; x.textBaseline='middle'; x.fillText('+'+(photos.length-4)+' fotos',X+tw/2,y+th/2-(lk?14:0)); if(lk){ x.font='600 17px '+SANS; x.fillText('Ver en línea ›',X+tw/2,y+th/2+24); P.links.push({x:X,y:y,w:tw,h:th,url:lk}); } }
-      y+=th+34;
-    } else y+=14;
-
-    // Título + precio
-    const colW=PW-2*M-420-30;
+    // Título y ubicación (columna izquierda), alineados arriba con el panel de precio
     x.textAlign='left'; x.textBaseline='alphabetic';
-    x.fillStyle=C_INK; x.font='600 50px '+SERIF;
-    const tl=wrap(x,d.name||'Propiedad',colW); let ty=y+46;
-    tl.slice(0,2).forEach(function(l){ x.fillText(l,M,ty); ty+=58; });
-    const lugar=[num('pg-condo'), d.location].filter(Boolean).join(' · ');
-    if(lugar){ x.fillStyle=C_MUT; x.font='500 22px '+SANS; x.fillText(lugar,M,ty-8); ty+=30; }
-    const pisoT=num('pg-piso'); if(pisoT){ x.fillStyle=C_MUT; x.font='500 20px '+SANS; x.fillText(capf(pisoT),M,ty-8); ty+=28; }
+    let ty=y+44;
+    x.fillStyle=C_INK; x.font='600 50px '+SERIF; tl.forEach(function(l){ x.fillText(l,M,ty); ty+=58; });
+    if(lugar){ x.fillStyle=C_MUT; x.font='500 22px '+SANS; x.fillText(lugar,M,ty-6); ty+=32; }
+    if(pisoT){ x.fillStyle=C_MUT; x.font='500 20px '+SANS; x.fillText(capf(pisoT),M,ty-6); }
 
-    // Panel de precio
-    const pX=PW-M-420, pY=y, pW=420; let pH=150;
-    const hasOldP=d.oldPrice&&(sub==='NUEVO PRECIO'||sub==='REBAJADO');
-    if(hasOldP) pH+=40;
+    // Panel de precio (columna derecha)
+    const pX=PW-M-pW, pY=y;
     x.fillStyle=C_PANEL; rrect(x,pX,pY,pW,pH,18); x.fill();
-    x.fillStyle='#E6C77F'; x.font='700 15px '+SANS; x.fillText(op==='venta'?'PRECIO DE VENTA':'PRECIO DE ALQUILER',pX+28,pY+40);
+    const al=isWord?'center':'left', ax=isWord? pX+pW/2 : pX+padX;
+    x.textAlign=al; x.fillStyle='#E6C77F'; x.font='700 15px '+SANS; x.fillText(op==='venta'?'PRECIO DE VENTA':'PRECIO DE ALQUILER',ax,pY+40);
     let py=pY+40;
-    if(hasOldP){ py+=40; x.font='600 28px '+SERIF; x.fillStyle='rgba(255,255,255,.6)'; const ot=(d.currency||'')+d.oldPrice; x.fillText(ot,pX+28,py); const ow=x.measureText(ot).width; x.strokeStyle='#FF3B3B'; x.lineWidth=3; x.beginPath(); x.moveTo(pX+24,py-9); x.lineTo(pX+32+ow,py-11); x.stroke(); }
-    py+=62; x.fillStyle='#fff'; x.font='600 58px '+SERIF; const pt=(d.currency||'')+(d.price||''); x.fillText(pt,pX+28,py);
-    const suf=d.priceSuffix||(op==='venta'?'':'/ mes'); if(suf){ const pw2=x.measureText(pt).width; x.font='600 20px '+SANS; x.fillStyle='rgba(255,255,255,.75)'; x.fillText(suf,pX+40+pw2,py); }
-    if(op!=='venta'){ x.font='500 17px '+SANS; x.fillStyle='rgba(255,255,255,.7)'; x.fillText('Depósito: '+(num('pg-deposito')||'un mes'),pX+28,py+34); }
-    y=Math.max(ty, pY+pH)+20;
+    if(hasOldP){ py+=40; x.font='600 28px '+SERIF; x.fillStyle='rgba(255,255,255,.6)'; const ot=(d.currency||'')+d.oldPrice; const ow=x.measureText(ot).width; const ox=isWord? ax-ow/2 : ax;
+      x.textAlign='left'; x.fillText(ot,ox,py); x.strokeStyle='#FF3B3B'; x.lineWidth=3; x.beginPath(); x.moveTo(ox-4,py-9); x.lineTo(ox+ow+4,py-11); x.stroke(); x.textAlign=al; }
+    py+=Math.round(pf*1.1);
+    x.fillStyle='#fff'; x.font='600 '+pf+'px '+SERIF; const w1=x.measureText(pt).width;
+    x.font='600 20px '+SANS; const w2=(suf&&sufSame)?x.measureText(suf).width+12:0;
+    const startX = isWord? pX+(pW-(w1+w2))/2 : pX+padX;
+    x.textAlign='left'; x.font='600 '+pf+'px '+SERIF; x.fillStyle='#fff'; x.fillText(pt,startX,py);
+    if(suf){ x.font='600 20px '+SANS; x.fillStyle='rgba(255,255,255,.75)';
+      if(sufSame) x.fillText(suf,startX+w1+12,py);
+      else { py+=30; x.textAlign=al; x.fillText(suf,ax,py); } }
+    if(showDep){ x.textAlign=al; x.font='500 17px '+SANS; x.fillStyle='rgba(255,255,255,.7)'; x.fillText('Depósito: '+(num('pg-deposito')||'un mes'),ax,py+36); }
+    x.textAlign='left';
+    y=y+Math.max(titleH,pH)+36;
 
     // Datos (fila)
-    const specs=[];
-    if((d.beds||'').trim()) specs.push([d.beds,(''+d.beds).trim()==='1'?'Habitación':'Habitaciones']);
-    if((d.baths||'').trim()) specs.push([d.baths,(''+d.baths).trim()==='1'?'Baño':'Baños']);
-    if((d.parking||'').trim()) specs.push([d.parking,(''+d.parking).trim()==='1'?'Parqueo':'Parqueos']);
-    if(parseInt(d.area)>0) specs.push([parseInt(d.area)+' m²','Construcción']);
-    if(parseInt(d.lot)>0) specs.push([parseInt(d.lot)+' m²','Lote']);
+    const specs=specsList;
     if(specs.length){
       const sw=(PW-2*M)/specs.length;
       x.strokeStyle=C_LINE; x.lineWidth=2; rrect(x,M,y,PW-2*M,112,16); x.stroke();
@@ -2101,9 +2217,35 @@ function sha256_pure(ascii){
     }
     const nota=num('pg-nota').trim(); if(nota) blocks.push({t:'Nota', p:nota});
     const link=num('fc-link').trim();
-    const boxH = neutral ? (link?120:96) : 176, footerH=boxH+90;
+    const boxH = neutral ? (link?120:96) : 190, footerH=boxH+90;
     function limit(){ return pages.length===1 ? PH-footerH : PH-80; }
     function ensure(h){ if(y+h>limit()){ P=newPage(); x=P.x; pages.push(P); y=M; } }
+
+    // Si hay texto en «Texto del post», la descripción completa va sola en la página 2
+    const postTxt=postForFicha(neutral);
+    if(postTxt){
+      blocks.length=0;
+      P=newPage(); x=P.x; pages.push(P);
+      x.textAlign='left'; x.textBaseline='alphabetic';
+      x.fillStyle=C_GOLD; x.fillRect(M,M+2,4,24); x.fillStyle=C_INK; x.font='700 17px '+SANS; x.fillText('SOBRE LA PROPIEDAD',M+16,M+22);
+      const top=M+64, bottom=PH-90, maxW=PW-2*M;
+      // tamaño de letra automático para que todo quepa en la página
+      let fs=26, lines=[];
+      const paras=postTxt.split('\n');
+      for(; fs>=13; fs--){
+        x.font='400 '+fs+'px '+SANS; lines=[];
+        paras.forEach(function(pp){ if(!pp.trim()){ lines.push(''); return; } wrap(x,pp,maxW).forEach(function(l){ lines.push(l); }); });
+        const lh=Math.round(fs*1.5); let hh=0; lines.forEach(function(l){ hh+= l?lh:Math.round(lh*0.55); });
+        if(top+hh<=bottom) break;
+      }
+      const lh=Math.round(fs*1.5); let yy=top;
+      lines.forEach(function(l){
+        if(yy+lh>bottom){ P=newPage(); x=P.x; pages.push(P); yy=M; }
+        x.font='400 '+fs+'px '+SANS; x.fillStyle='#3A2B2E'; x.textAlign='left';
+        if(l){ x.fillText(l,M,yy+fs); yy+=lh; } else yy+=Math.round(lh*0.55);
+      });
+      y=yy;
+    }
     blocks.forEach(function(b){
       const need = b.l ? 48+Math.min(3,Math.ceil(b.l.length/(b.l.length>4?2:1)))*38 : 48+34*2;
       ensure(need);
@@ -2154,41 +2296,41 @@ function sha256_pure(ascii){
       fx.fillStyle='rgba(255,255,255,.8)'; fx.font='500 18px '+SANS; fx.fillText(num('broker-email')||'mario.herrera@mhfinancecr.com',tx,fy+146);
       const em=num('broker-email')||'mario.herrera@mhfinancecr.com';
       pg.links.push({x:tx,y:fy+128,w:fx.measureText(em).width,h:26,url:'mailto:'+em});
-      // botón principal + redes
-      const bw=300, bh=60, bx=PW-M-bw-28;
+      // botón principal + invitación a seguir en redes
+      const bw=330, bx=PW-M-bw-26;
       const fbU=(num('broker-fb')||'').trim(), igU=(num('broker-ig')||'').trim();
-      const hasSoc=!!(fbU||igU);
-      const by=hasSoc? fy+28 : fy+(boxH-bh)/2;
+      const items=[]; if(fbU) items.push(['fb',fbU,'Facebook']); if(igU) items.push(['ig',igU,'Instagram']);
+      const bh=items.length?54:60, by=items.length? fy+22 : fy+(boxH-bh)/2;
       button(pg,bx,by,bw,bh,'Agendar visita','#25D366','#fff',waLink('visita'));
-      if(hasSoc){
-        const items=[]; if(fbU) items.push(['fb',fbU]); if(igU) items.push(['ig',igU]);
-        const isz=46, gap=14, total=items.length*isz+(items.length-1)*gap+ (items.length?0:0);
-        fx.textAlign='right'; fx.fillStyle='rgba(255,255,255,.7)'; fx.font='600 15px '+SANS;
-        let ix=bx+bw-total; const iy=by+bh+16;
-        fx.fillText('Seguime', ix-14, iy+isz/2+5);
-        items.forEach(function(it){
-          const cxI=ix+isz/2, cyI=iy+isz/2;
-          fx.fillStyle='rgba(255,255,255,.12)'; fx.beginPath(); fx.arc(cxI,cyI,isz/2,0,7); fx.fill();
-          fx.strokeStyle='#E6C77F'; fx.lineWidth=2; fx.beginPath(); fx.arc(cxI,cyI,isz/2,0,7); fx.stroke();
+      if(items.length){
+        fx.textAlign='center'; fx.textBaseline='alphabetic'; fx.fillStyle='#E6C77F'; fx.font='700 14px '+SANS;
+        fx.fillText('SEGUINOS · VER MÁS PROPIEDADES', bx+bw/2, by+bh+28);
+        const gap=12, pw=(bw-gap*(items.length-1))/items.length, ph=44, py=by+bh+40;
+        items.forEach(function(it,k){
+          const X=bx+k*(pw+gap);
+          fx.strokeStyle='#E6C77F'; fx.lineWidth=2; rrect(fx,X,py,pw,ph,12); fx.stroke();
+          fx.font='700 17px '+SANS; const tw=fx.measureText(it[2]).width, iw=20, total=iw+10+tw, sx=X+(pw-total)/2, cy=py+ph/2;
           fx.fillStyle='#fff'; fx.strokeStyle='#fff';
-          if(it[0]==='fb'){ fx.font='800 28px '+SANS; fx.textAlign='center'; fx.textBaseline='middle'; fx.fillText('f',cxI+1,cyI+2); fx.textBaseline='alphabetic'; }
-          else { fx.lineWidth=2.6; rrect(fx,cxI-11,cyI-11,22,22,7); fx.stroke(); fx.beginPath(); fx.arc(cxI,cyI,5.5,0,7); fx.stroke(); fx.beginPath(); fx.arc(cxI+6.5,cyI-6.5,1.6,0,7); fx.fill(); }
-          pg.links.push({x:ix,y:iy,w:isz,h:isz,url:it[1]});
-          ix+=isz+gap;
+          if(it[0]==='fb'){ fx.font='800 22px '+SANS; fx.textAlign='center'; fx.textBaseline='middle'; fx.fillText('f',sx+iw/2,cy+1); }
+          else { fx.lineWidth=2.2; rrect(fx,sx+1,cy-9,18,18,6); fx.stroke(); fx.beginPath(); fx.arc(sx+10,cy,4.3,0,7); fx.stroke(); fx.beginPath(); fx.arc(sx+15,cy-5,1.3,0,7); fx.fill(); }
+          fx.font='700 17px '+SANS; fx.textAlign='left'; fx.textBaseline='middle'; fx.fillText(it[2],sx+iw+10,cy+1); fx.textBaseline='alphabetic';
+          pg.links.push({x:X,y:py,w:pw,h:ph,url:it[1]});
         });
       }
     }
 
     // Galería: el resto de fotos, 6 por página
-    const rest=photos.slice(thumbs.length+1);
+    const rest=photos.slice(1);
     footer(pages[0]);
     if(rest.length){
-      const gap=16, cw=(PW-2*M-gap*2)/3, ch=Math.round(cw);
+      const nPort=rest.filter(function(im){ return im.height>im.width; }).length;
+      const vert=nPort*2>=rest.length;
+      const cols=vert?3:2, gap=18, cw=(PW-2*M-gap*(cols-1))/cols, ch=Math.round(vert? cw*4/3 : cw*0.75);
       P=newPage(); x=P.x; pages.push(P); y=M;
       x.textAlign='left'; x.fillStyle=C_GOLD; x.fillRect(M,y+2,4,24); x.fillStyle=C_INK; x.font='700 17px '+SANS; x.fillText('GALERÍA DE FOTOS',M+16,y+22); y+=48;
-      for(let k=0;k<rest.length;k+=3){
+      for(let k=0;k<rest.length;k+=cols){
         if(y+ch>PH-80){ P=newPage(); x=P.x; pages.push(P); y=M; }
-        for(let q=0;q<3;q++) if(rest[k+q]) cover(x,rest[k+q],M+q*(cw+gap),y,cw,ch,14);
+        for(let q=0;q<cols;q++) if(rest[k+q]) cover(x,rest[k+q],M+q*(cw+gap),y,cw,ch,14);
         y+=ch+gap;
       }
     }
@@ -2232,11 +2374,7 @@ function sha256_pure(ascii){
     files.push(file);
     try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function(){}); }catch(e){}
     if(navigator.canShare && navigator.canShare({files:files})){
-      navigator.share({files:files, text:text}).catch(function(e){
-        if(e && e.name==='AbortError') return;
-        // si no acepta varios archivos con texto, intenta solo el PDF
-        if(navigator.canShare({files:[file]})) navigator.share({files:[file], text:text}).catch(function(){});
-      });
+      navigator.share({files:files, text:text}).catch(function(){});
     } else {
       const u=URL.createObjectURL(savedFicha.pdf); const a=document.createElement('a'); a.href=u; a.download=savedFicha.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },5000);
     }
@@ -2261,15 +2399,15 @@ function sha256_pure(ascii){
       const pages=buildFicha();
       const doc=new J.jsPDF({unit:'pt', format:'letter', orientation:'portrait', compress:true});
       const k=612/PW;
-      pages.forEach(function(pg,i){ if(i) doc.addPage(); doc.addImage(pg.c.toDataURL('image/jpeg',0.86),'JPEG',0,0,612,792);
+      pages.forEach(function(pg,i){ if(i) doc.addPage(); doc.addImage(pg.c.toDataURL('image/jpeg',0.9),'JPEG',0,0,612,792,undefined,'FAST');
         (pg.links||[]).forEach(function(L){ doc.link(L.x*k, L.y*k, L.w*k, L.h*k, {url:L.url}); }); });
       const safe=(num('name')||'propiedad').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]+/g,'_');
       const name='Ficha_'+safe+(state.fcmode==='neutra'?'_corredores':'')+'.pdf';
       const pdf=doc.output('blob');
       // vistas previas livianas de cada página, para ver la ficha dentro de la app
       return Promise.all(pages.map(function(pg){
-        const c=document.createElement('canvas'); c.width=850; c.height=Math.round(850*PH/PW); c.getContext('2d').drawImage(pg.c,0,0,c.width,c.height);
-        return canvasToBlob(c,0.75);
+        const c=document.createElement('canvas'); c.width=1275; c.height=Math.round(1275*PH/PW); const cx2=c.getContext('2d'); cx2.imageSmoothingQuality='high'; cx2.drawImage(pg.c,0,0,c.width,c.height);
+        return canvasToBlob(c,0.85);
       })).then(function(prev){
         return canvasToBlob(pages[0].c,0.86).then(function(cover){
         const extra={ fichaPdf:pdf, fichaPages:prev, fichaCover:cover, fichaName:name, fichaDate:Date.now(), fichaMode:state.fcmode };
@@ -2301,7 +2439,8 @@ function sha256_pure(ascii){
       return GH.api(rp+'/git/ref/heads/main').then(function(ref){ head=ref.object.sha; return GH.api(rp+'/git/commits/'+head); })
         .then(function(cm){ baseTree=cm.tree.sha;
           let chain=Promise.resolve(); const entries=[];
-          files.forEach(function(f){ chain=chain.then(function(){ return GH.api(rp+'/git/blobs',{method:'POST',body:{content:f.b64,encoding:'base64'}}).then(function(b){ entries.push({path:f.path,mode:'100644',type:'blob',sha:b.sha}); }); }); });
+          files.forEach(function(f){ chain=chain.then(function(){ return (f.blob? blobToDataURL(f.blob).then(function(u){ return u.split(',')[1]; }) : Promise.resolve(f.b64)).then(function(b64){
+            return GH.api(rp+'/git/blobs',{method:'POST',body:{content:b64,encoding:'base64'}}); }).then(function(b){ entries.push({path:f.path,mode:'100644',type:'blob',sha:b.sha}); }); }); });
           return chain.then(function(){
             (del||[]).forEach(function(p){ entries.push({path:p,mode:'100644',type:'blob',sha:null}); });
             return GH.api(rp+'/git/trees',{method:'POST',body:{base_tree:baseTree,tree:entries}});
@@ -2356,8 +2495,10 @@ function sha256_pure(ascii){
   function pageHTML(o){
     const d=o.d, neutral=o.neutral, e=esc;
     const op=o.op, sub=o.sub;
+    const isWord=!/\d/.test(d.price||'');
     const oldP=(d.oldPrice&&(sub==='NUEVO PRECIO'||sub==='REBAJADO'))?(d.currency||'')+d.oldPrice:'';
-    const suf=d.priceSuffix||(op==='venta'?'':'/ mes');
+    const priceTxt=(isWord?'':(d.currency||''))+(d.price||'');
+    const suf=isWord?(d.priceSuffix||''):(d.priceSuffix||(op==='venta'?'':'/ mes'));
     const specs=[];
     if((d.beds||'').trim()) specs.push([d.beds,(''+d.beds).trim()==='1'?'Habitación':'Habitaciones']);
     if((d.baths||'').trim()) specs.push([d.baths,(''+d.baths).trim()==='1'?'Baño':'Baños']);
@@ -2365,49 +2506,94 @@ function sha256_pure(ascii){
     if(parseInt(d.area)>0) specs.push([parseInt(d.area)+' m²','Construcción']);
     if(parseInt(d.lot)>0) specs.push([parseInt(d.lot)+' m²','Lote']);
     const lugar=[o.condo, d.location].filter(Boolean).join(' · ');
-    const list=function(t,arr){ return arr.length?'<section><h2>'+e(t)+'</h2><ul>'+arr.map(function(i){ return '<li>'+e(capf(i))+'</li>'; }).join('')+'</ul></section>':''; };
-    const cond=[]; if(op!=='venta'){ cond.push('Depósito: '+(o.deposito||'un mes')); if(o.contrato) cond.push('Contrato mínimo: '+o.contrato); if(o.mascotas==='si') cond.push('Se aceptan mascotas'); if(o.mascotas==='no') cond.push('No se aceptan mascotas'); }
-    const tags='<span class="tag">'+(op==='venta'?'EN VENTA':'EN ALQUILER')+'</span>'+(sub?'<span class="tag t2">'+e(sub)+'</span>':'');
-    const gal=o.photos.map(function(p,i){ return '<button class="ph" data-i="'+i+'" aria-label="Ver foto '+(i+1)+'"><img loading="'+(i<3?'eager':'lazy')+'" src="'+p+'" alt="Foto '+(i+1)+' de la propiedad"></button>'; }).join('');
-    const desc=o.desc?'<section><h2>Sobre la propiedad</h2><p>'+e(o.desc).replace(/\n/g,'<br>')+'</p></section>':'';
-    const contact = neutral
-      ? '<div class="ct n"><b>¿Te interesa esta propiedad?</b><span>Escribile a la persona que te compartió esta ficha para coordinar una visita.</span></div>'
-      : '<div class="ct"><img class="av" src="'+AGENT_PHOTO+'" alt="Mario Herrera"><div class="ci"><b>Mario Herrera</b><small>MH FINANCE COSTA RICA · CORREDOR INMOBILIARIO</small><a href="mailto:'+e(o.email)+'">'+e(o.email)+'</a></div>'
-        +'<a class="btn" href="'+e(o.wa)+'">Agendar visita</a>'
-        +((o.fb||o.ig)?'<div class="soc">'+(o.fb?'<a href="'+e(o.fb)+'" aria-label="Facebook">f</a>':'')+(o.ig?'<a href="'+e(o.ig)+'" aria-label="Instagram" class="ig"><span></span></a>':'')+'</div>':'')+'</div>';
+    const tags='<span class="tag">'+(op==='venta'?'En venta':'En alquiler')+'</span>'+(sub?'<span class="tag t2">'+e(capf(sub.toLowerCase()))+'</span>':'');
+    // Descripción: respeta los renglones del texto; los que empiezan con 🔹 o • se muestran como lista
+    function descHTML(t){
+      const out=[]; let ul=[];
+      function flush(){ if(ul.length){ out.push('<ul>'+ul.map(function(i){ return '<li>'+e(i)+'</li>'; }).join('')+'</ul>'); ul=[]; } }
+      t.split('\n').forEach(function(l){
+        const tl=l.trim();
+        if(!tl){ flush(); return; }
+        const m=tl.match(/^(?:🔹|🔸|•|-|\*|·)\s*(.+)$/);
+        if(m){ ul.push(m[1]); return; }
+        flush(); out.push('<p>'+e(tl)+'</p>');
+      });
+      flush(); return out.join('');
+    }
+    const lists=function(t,arr){ return arr.length?'<h3>'+e(t)+'</h3><ul>'+arr.map(function(i){ return '<li>'+e(capf(i))+'</li>'; }).join('')+'</ul>':''; };
+    const cond=[]; if(op!=='venta' && !o.fromPost){ cond.push('Depósito: '+(o.deposito||'un mes')); if(o.contrato) cond.push('Contrato mínimo: '+o.contrato); if(o.mascotas==='si') cond.push('Se aceptan mascotas'); if(o.mascotas==='no') cond.push('No se aceptan mascotas'); }
+    const descBlock=(o.desc?descHTML(o.desc):'')+lists('Características',o.car)+lists(o.condo?'Amenidades del condominio':'Amenidades',o.am)+lists('Condiciones de alquiler',cond)+(o.nota?'<p class="nota">'+e(o.nota)+'</p>':'');
+    const gal=o.photos.slice(1).map(function(p,i){ return '<button class="ph" data-i="'+(i+1)+'" aria-label="Ampliar foto '+(i+2)+'"><img loading="lazy" src="'+p+'" alt="Foto '+(i+2)+' de la propiedad"></button>'; }).join('');
+    const fbI='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 8.5V6.8c0-.8.5-1 .9-1H17V2.2L14.1 2C10.9 2 10 4.4 10 6v2.5H7.5V12H10v10h4V12h2.7l.4-3.5H14z"/></svg>';
+    const igI='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>';
+    const social=(!neutral&&(o.fb||o.ig))?'<div class="follow"><p>¿Te gustó? <b>Seguinos</b> para ver más propiedades como esta.</p><div class="fbtns">'+(o.fb?'<a href="'+e(o.fb)+'" target="_blank" rel="noopener">'+fbI+'Facebook</a>':'')+(o.ig?'<a href="'+e(o.ig)+'" target="_blank" rel="noopener">'+igI+'Instagram</a>':'')+'</div></div>':'';
+    const agent=neutral
+      ? '<div class="card cta n"><b>¿Te interesa esta propiedad?</b><span>Escribile a la persona que te compartió esta ficha para coordinar una visita.</span></div>'
+      : '<div class="card cta"><div class="who"><img class="av" src="'+AGENT_PHOTO+'" alt="Mario Herrera"><div><b>Mario Herrera</b><small>MH Finance Costa Rica · Corredor inmobiliario</small></div></div>'
+        +'<a class="btn" href="'+e(o.wa)+'">Agendar visita por WhatsApp</a>'
+        +'<div class="mini"><a href="'+e(o.wa)+'">WhatsApp '+e(o.phone)+'</a><a href="mailto:'+e(o.email)+'">'+e(o.email)+'</a></div>'+social+'</div>';
     const title=(d.name||'Propiedad')+(d.location?' · '+d.location:'');
-    const ogDesc=[(d.currency||'')+(d.price||'')+(suf?' '+suf:'')].concat(specs.slice(0,3).map(function(s){ return s[0]+' '+s[1].toLowerCase(); })).join(' · ');
-    const logo = neutral ? '' : logoSVG('#ffffff',54);
+    const ogDesc=[priceTxt+(suf?' '+suf:'')].concat(specs.slice(0,3).map(function(s){ return s[0]+' '+s[1].toLowerCase(); })).join(' · ');
+    const logo = neutral ? '' : '<div class="logo">'+logoSVG('#ffffff',62)+'</div>';
+    const priceCard='<div class="card price"><small>'+(op==='venta'?'Precio de venta':'Precio de alquiler')+'</small>'
+      +(oldP?'<s>'+e(oldP)+'</s>':'')+'<div class="pv'+(isWord?' w':'')+'"><b>'+e(priceTxt)+'</b>'+(suf?'<span>'+e(suf)+'</span>':'')+'</div>'
+      +(op!=='venta'&&!o.fromPost?'<em>Depósito: '+e(o.deposito||'un mes')+'</em>':'')+'</div>';
     return '<!DOCTYPE html><html lang="es-CR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
       +'<meta name="robots" content="noindex, nofollow"><title>'+e(title)+'</title>'
       +'<meta property="og:type" content="website"><meta property="og:title" content="'+e(title)+'"><meta property="og:description" content="'+e(ogDesc)+'">'
       +'<meta property="og:image" content="'+e(o.ogURL)+'"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="'+e(o.url)+'">'
-      +'<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="'+(neutral?'#2A1418':'#b3122a')+'">'
-      +'<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">'
-      +'<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Plus Jakarta Sans",-apple-system,sans-serif;background:#F5F2F2;color:#2A1418;line-height:1.5}'
-      +'header{background:'+(neutral?'#2A1418':'linear-gradient(90deg,#8E0E21,#b3122a)')+';color:#fff;padding:max(14px,env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;gap:14px;border-bottom:3px solid #b08428}header h1{font-family:Newsreader,serif;font-weight:600;font-size:22px}header small{margin-left:auto;font-size:11px;opacity:.75;text-align:right}'
-      +'main{max-width:760px;margin:0 auto;padding:16px 16px 40px}.hero{position:relative;border-radius:18px;overflow:hidden;background:#ddd}.hero img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.tags{position:absolute;top:12px;left:12px;display:flex;gap:6px}.tag{background:#fff;color:#2A1418;font-size:11px;font-weight:700;letter-spacing:.05em;padding:6px 10px;border-radius:999px}.t2{background:#b08428;color:#fff}'
-      +'h1.t{font-family:Newsreader,serif;font-size:30px;font-weight:600;margin:16px 0 2px;line-height:1.15}.loc{color:#7C6066;font-size:14px}'
-      +'.price{margin:14px 0;background:#2A1418;color:#fff;border-radius:16px;padding:14px 18px}.price small{display:block;color:#E6C77F;font-size:11px;font-weight:700;letter-spacing:.1em}.price s{color:rgba(255,255,255,.6);text-decoration-color:#FF3B3B;text-decoration-thickness:2px;font-family:Newsreader,serif;font-size:20px;margin-right:8px}.price b{font-family:Newsreader,serif;font-size:36px;font-weight:600}.price span{opacity:.8;font-size:14px;margin-left:6px}'
-      +'.specs{display:grid;grid-template-columns:repeat('+Math.max(1,Math.min(specs.length,5))+',1fr);background:#fff;border:1px solid #ECE6E8;border-radius:14px;margin-bottom:6px}.specs div{text-align:center;padding:12px 4px}.specs b{display:block;font-family:Newsreader,serif;font-size:22px}.specs span{font-size:10px;color:#7C6066;letter-spacing:.06em;text-transform:uppercase;font-weight:600}'
-      +'section{margin-top:22px}h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}h2:before{content:"";width:3px;height:14px;background:#b08428;border-radius:2px}ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}li{font-size:15px;padding-left:16px;position:relative}li:before{content:"";position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:50%;background:#b08428}p{font-size:15px}'
-      +'.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ph{border:0;padding:0;background:#EFE8E4;border-radius:10px;overflow:hidden;cursor:pointer}.ph img{width:100%;aspect-ratio:1;object-fit:cover;display:block}'
-      +'.ct{margin-top:26px;background:#2A1418;color:#fff;border-radius:18px;padding:18px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}.ct .av{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #E6C77F}.ci b{font-family:Newsreader,serif;font-size:22px;font-weight:600;display:block}.ci small{color:#E6C77F;font-size:10px;font-weight:700;letter-spacing:.06em;display:block;margin:2px 0 4px}.ci a{color:rgba(255,255,255,.8);font-size:13px}'
-      +'.btn{grid-column:1/-1;display:block;text-align:center;background:#25D366;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:14px}.soc{grid-column:1/-1;display:flex;justify-content:center;gap:12px}.soc a{width:42px;height:42px;border-radius:50%;border:2px solid #E6C77F;color:#fff;text-decoration:none;font-weight:800;font-size:20px;display:grid;place-items:center}.soc .ig span{width:18px;height:18px;border:2.4px solid #fff;border-radius:6px;position:relative}.soc .ig span:after{content:"";position:absolute;inset:3.5px;border:2.4px solid #fff;border-radius:50%}'
-      +'.ct.n{display:block;background:#fff;color:#2A1418;border:1px solid #ECE6E8}.ct.n b{display:block;font-size:17px}.ct.n span{color:#7C6066;font-size:14px}'
-      +'.lb{position:fixed;inset:0;background:rgba(10,6,7,.96);display:none;align-items:center;justify-content:center;z-index:9}.lb img{max-width:100%;max-height:86vh}.lb button{position:absolute;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:46px;height:46px;font-size:22px}.lb .x{top:max(14px,env(safe-area-inset-top));right:14px}.lb .p{left:10px}.lb .nx{right:10px}'
-      +'footer{text-align:center;font-size:11px;color:#A98E94;margin-top:24px}</style></head><body>'
-      +'<header>'+logo+'<h1>Ficha de propiedad</h1><small>Actualizada<br>'+e(fechaHoy())+'</small></header><main>'
-      +'<div class="hero"><img src="'+o.photos[0]+'" alt="Foto principal"><div class="tags">'+tags+'</div></div>'
-      +'<h1 class="t">'+e(d.name||'Propiedad')+'</h1><div class="loc">'+e(lugar)+(o.piso?' · '+e(o.piso):'')+'</div>'
-      +'<div class="price"><small>'+(op==='venta'?'PRECIO DE VENTA':'PRECIO DE ALQUILER')+'</small>'+(oldP?'<s>'+e(oldP)+'</s>':'')+'<b>'+e((d.currency||'')+(d.price||''))+'</b><span>'+e(suf)+'</span></div>'
-      +(specs.length?'<div class="specs">'+specs.map(function(s){ return '<div><b>'+e(''+s[0])+'</b><span>'+e(s[1])+'</span></div>'; }).join('')+'</div>':'')
-      +desc+list('Características',o.car)+list(o.condo?'Amenidades del condominio':'Amenidades',o.am)+list('Condiciones de alquiler',cond)
-      +(o.nota?'<section><h2>Nota</h2><p>'+e(o.nota)+'</p></section>':'')
-      +(o.photos.length>1?'<section><h2>Fotos ('+o.photos.length+')</h2><div class="gal">'+gal+'</div></section>':'')
-      +contact+'<footer>'+(neutral?'':'MH Finance Costa Rica · ')+'Ficha de propiedad</footer></main>'
-      +'<div class="lb" id="lb"><button class="x" aria-label="Cerrar">×</button><button class="p" aria-label="Anterior">‹</button><img alt="Foto ampliada"><button class="nx" aria-label="Siguiente">›</button></div>'
-      +'<script>(function(){var P='+JSON.stringify(o.photos)+',i=0,lb=document.getElementById("lb"),im=lb.querySelector("img");function s(n){i=(n+P.length)%P.length;im.src=P[i];lb.style.display="flex";}document.querySelectorAll(".ph").forEach(function(b){b.onclick=function(){s(+b.dataset.i);};});document.querySelector(".hero img").onclick=function(){s(0);};lb.querySelector(".x").onclick=function(){lb.style.display="none";};lb.querySelector(".p").onclick=function(e){e.stopPropagation();s(i-1);};lb.querySelector(".nx").onclick=function(e){e.stopPropagation();s(i+1);};})();<\/script>'
+      +'<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1F1416">'
+      +'<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">'
+      +'<style>*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}body{font-family:"Plus Jakarta Sans",-apple-system,sans-serif;background:#F6F2EF;color:#2A1418;line-height:1.55}'
+      +'a{color:inherit}.hero{position:relative;height:min(78vh,640px);min-height:420px;background:#1F1416 center/cover no-repeat;cursor:zoom-in}'
+      +'.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,12,.55) 0%,rgba(20,10,12,0) 28%,rgba(20,10,12,0) 45%,rgba(20,10,12,.88) 100%)}'
+      +'.hero .in{position:absolute;inset:0;z-index:1;max-width:1120px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 22px 30px;display:flex;flex-direction:column;color:#fff}'
+      +'.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.logo{filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}.upd{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;text-align:right}'
+      +'.bot{margin-top:auto}.tags{display:flex;gap:8px;margin-bottom:12px}.tag{background:#fff;color:#2A1418;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px}.t2{background:#b08428;color:#fff}'
+      +'.bot h1{font-family:Newsreader,serif;font-weight:600;font-size:clamp(32px,6vw,54px);line-height:1.05;letter-spacing:-.01em}.bot .loc{margin-top:8px;font-size:15px;opacity:.9}'
+      +'.facts{position:relative;z-index:2;max-width:1120px;margin:-26px auto 0;padding:0 16px}.facts .row{background:#fff;border-radius:18px;box-shadow:0 14px 34px -18px rgba(42,20,24,.45);display:grid;grid-template-columns:repeat('+Math.max(1,specs.length)+',1fr)}.facts .row div{text-align:center;padding:14px 6px;border-left:1px solid #EFE7E9}.facts .row div:first-child{border-left:0}.facts b{display:block;font-family:Newsreader,serif;font-size:24px;font-weight:600}.facts span{font-size:10.5px;color:#7C6066;letter-spacing:.07em;text-transform:uppercase;font-weight:600}'
+      +'.wrap{max-width:1120px;margin:0 auto;padding:22px 16px 120px;display:grid;gap:22px}@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) 360px;align-items:start;padding-bottom:60px}.side{position:sticky;top:20px}.bar{display:none!important}}'
+      +'.card{background:#fff;border-radius:18px;padding:20px;box-shadow:0 10px 28px -22px rgba(42,20,24,.5)}.side{display:grid;gap:14px}'
+      +'.price{background:#1F1416;color:#fff}.price small{display:block;color:#E6C77F;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.price s{display:block;margin-top:6px;color:rgba(255,255,255,.55);text-decoration-color:#FF4B4B;text-decoration-thickness:2px;font-family:Newsreader,serif;font-size:20px}'
+      +'.pv{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:4px}.pv b{font-family:Newsreader,serif;font-size:clamp(30px,8vw,42px);font-weight:600;line-height:1.1}.pv span{font-size:14px;opacity:.8}.pv.w{justify-content:center;text-align:center}.price em{display:block;font-style:normal;font-size:13px;opacity:.7;margin-top:6px}'
+      +'h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:10px}h2:before{content:"";width:22px;height:2px;background:#b08428}'
+      +'h3{font-size:14px;font-weight:700;margin:16px 0 6px}.desc p{font-size:15.5px;margin:0 0 8px}.desc ul{list-style:none;margin:0 0 10px;display:grid;gap:4px}.desc li{font-size:15.5px;padding-left:18px;position:relative}.desc li:before{content:"";position:absolute;left:3px;top:10px;width:7px;height:7px;border-radius:2px;background:#b08428;transform:rotate(45deg)}.nota{margin-top:10px;color:#7C6066}'
+      +'.gal{columns:2 220px;column-gap:10px}.ph{display:block;width:100%;border:0;padding:0;margin:0 0 10px;background:#EFE8E4;border-radius:12px;overflow:hidden;cursor:zoom-in;break-inside:avoid}.ph img{width:100%;height:auto;display:block}'
+      +'.cta .who{display:flex;align-items:center;gap:14px}.cta .av{width:64px;height:64px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fff,0 0 0 5px #E6C77F}.cta b{font-family:Newsreader,serif;font-size:21px;font-weight:600;display:block}.cta small{color:#9A7B30;font-size:11px;font-weight:700;letter-spacing:.04em}'
+      +'.btn{display:block;text-align:center;background:#25D366;color:#fff;text-decoration:none;font-weight:700;border-radius:14px;padding:15px;margin-top:16px}.mini{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:10px;font-size:13px;color:#7C6066}.mini a{text-decoration:none}'
+      +'.follow{margin-top:16px;padding-top:16px;border-top:1px solid #EFE7E9;text-align:center}.follow p{font-size:14px;margin-bottom:10px}.cta .follow b{display:inline;font-family:inherit;font-size:inherit;font-weight:700}.m-only{display:block}@media(min-width:900px){.m-only{display:none}.side .price{display:block}}@media(max-width:899px){.side .price{display:none}}.fbtns{display:flex;gap:10px;justify-content:center}.fbtns a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;font-size:14px;border:1.5px solid #2A1418;border-radius:12px;padding:11px 10px}.fbtns svg{width:19px;height:19px}'
+      +'.cta.n b{font-family:inherit;font-size:17px}.cta.n span{display:block;color:#7C6066;font-size:14px;margin-top:4px}'
+      +'.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid #EFE7E9;padding:10px 16px max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}.bar .bp{flex:1;line-height:1.2}.bar .bp b{font-family:Newsreader,serif;font-size:22px}.bar .bp span{font-size:12px;color:#7C6066;margin-left:4px}.bar a{background:#25D366;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:12px 16px;white-space:nowrap}'
+      +'.lb{position:fixed;inset:0;background:#0B0607;display:none;z-index:9}.lb.on{display:block}.lb .tr{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.lb .tr::-webkit-scrollbar{display:none}'
+      +'.lb .sl{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:64px 0 54px}.lb .sl img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}'
+      +'.lb .bt{position:absolute;z-index:2;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:50%;width:46px;height:46px;font-size:24px;cursor:pointer}.lb .x{top:max(12px,env(safe-area-inset-top));right:12px}.lb .p,.lb .nx{top:50%;transform:translateY(-50%);width:38px;height:38px;font-size:22px;background:rgba(255,255,255,.12)}.lb .p{left:8px}.lb .nx{right:8px}'
+      +'.lb .ct2{position:absolute;z-index:2;top:max(22px,calc(env(safe-area-inset-top) + 10px));left:0;right:0;text-align:center;color:#fff;font-size:14px;font-weight:600;pointer-events:none}.lb .hint{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:700;padding:9px 16px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .4s;animation:nudge 1.2s ease-in-out 2}@keyframes nudge{0%,100%{transform:translateX(-50%)}50%{transform:translateX(calc(-50% - 10px))}}.lb .hint.off{opacity:0}'
+      +'.zoomhint{display:inline-block;margin-top:10px;background:rgba(20,10,12,.6);color:#fff;font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;pointer-events:none}'
+      +'footer{text-align:center;font-size:11px;color:#A98E94;padding:10px 0 30px}</style></head><body>'
+      +'<header class="hero" style="background-image:url(\''+o.photos[0]+'\')" id="hero"><div class="in"><div class="top">'+logo+'<div class="upd">Ficha actualizada<br>'+e(fechaHoy())+(o.photos.length>1?'<br><span class="zoomhint">Ver las '+o.photos.length+' fotos ›</span>':'')+'</div></div>'
+      +'<div class="bot"><div class="tags">'+tags+'</div><h1>'+e(d.name||'Propiedad')+'</h1><div class="loc">'+e(lugar)+(o.piso?' · '+e(o.piso):'')+'</div></div></div></header>'
+      +(specs.length?'<div class="facts"><div class="row">'+specs.map(function(s){ return '<div><b>'+e(''+s[0])+'</b><span>'+e(s[1])+'</span></div>'; }).join('')+'</div></div>':'')
+      +'<div class="wrap"><main>'
+      +'<div class="m-only" style="margin-bottom:22px">'+priceCard+'</div>'
+      +(descBlock?'<section class="card desc"><h2>Sobre la propiedad</h2>'+descBlock+'</section>':'')
+      +(gal?'<section class="card" style="margin-top:22px"><h2>Fotos ('+o.photos.length+')</h2><p style="font-size:13px;color:#7C6066;margin:-6px 0 12px">Tocá una foto para verlas en pantalla completa y deslizá para pasar de una a otra.</p><div class="gal">'+gal+'</div></section>':'')
+      +'</main><aside class="side">'+priceCard+agent+'</aside></div>'
+      +(neutral?'':'<div class="bar"><div class="bp"><b>'+e(priceTxt)+'</b><span>'+e(suf)+'</span></div><a href="'+e(o.wa)+'">Agendar visita</a></div>')
+      +'<footer>'+(neutral?'':'MH Finance Costa Rica · ')+'Ficha de propiedad</footer>'
+      +'<div class="lb" id="lb" role="dialog" aria-label="Fotos de la propiedad"><div class="ct2" id="lbc"></div><div class="tr" id="lbt"></div><button class="bt x" aria-label="Cerrar">×</button><button class="bt p" aria-label="Foto anterior">‹</button><button class="bt nx" aria-label="Foto siguiente">›</button><div class="hint" id="lbh">Deslizá para ver más fotos</div></div>'
+      +'<script>(function(){var P='+JSON.stringify(o.photos)+',lb=document.getElementById("lb"),tr=document.getElementById("lbt"),ct=document.getElementById("lbc"),built=false;'
+      +'function build(){if(built)return;built=true;tr.innerHTML=P.map(function(p,k){return \'<div class="sl"><img alt="Foto \'+(k+1)+\'" src="\'+p+\'"></div>\';}).join("");}'
+      +'function cur(){return Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));}function upd(){ct.textContent=(cur()+1)+" / "+P.length;}'
+      +'function go(n){n=(n+P.length)%P.length;tr.scrollTo({left:n*tr.clientWidth,behavior:"smooth"});}'
+      +'var ht;function open(n){build();moved=-4;h.classList.remove("off");clearTimeout(ht);ht=setTimeout(function(){h.classList.add("off");},2500);lb.classList.add("on");document.body.style.overflow="hidden";tr.scrollLeft=n*tr.clientWidth;upd();}'
+      +'function close(){lb.classList.remove("on");document.body.style.overflow="";}'
+      +'var h=document.getElementById("lbh"),moved=0;tr.addEventListener("scroll",function(){upd();if(++moved>8)h.classList.add("off");},{passive:true});'
+      +'document.querySelectorAll(".ph").forEach(function(b){b.onclick=function(){open(+b.dataset.i);};});'
+      +'document.getElementById("hero").onclick=function(ev){if(ev.target.closest("a"))return;open(0);};'
+      +'lb.querySelector(".x").onclick=close;lb.querySelector(".p").onclick=function(){go(cur()-1);};lb.querySelector(".nx").onclick=function(){go(cur()+1);};'
+      +'tr.addEventListener("click",function(ev){if(ev.target.tagName!=="IMG")close();});'
+      +'document.addEventListener("keydown",function(ev){if(!lb.classList.contains("on"))return;if(ev.key==="Escape")close();if(ev.key==="ArrowRight")go(cur()+1);if(ev.key==="ArrowLeft")go(cur()-1);});'
+      +'})();<\/script>'
       +'</body></html>';
   }
 
@@ -2438,16 +2624,16 @@ function sha256_pure(ascii){
       const imgs=fcPhotos.length? fcPhotos.map(function(p){ return p.img; }) : null;
       const stamp=Date.now().toString(36);
       if(imgs){
-        photos=imgs.map(function(im,i){ const n=stamp+'-'+(i+1)+'.jpg'; files.push({path:slug+'/'+n, b64:canvasB64(imgToCanvas(im,1600),0.82)}); return n; });
+        photos=fcPhotos.map(function(p,i){ const n=stamp+'-'+(i+1)+'.jpg'; files.push({path:slug+'/'+n, b64:canvasB64(imgToCanvas(p.img,2400),0.9), blob:(p.orig&&/jpe?g/i.test(p.orig.type)&&p.orig.size<3500000)?p.orig:null}); return n; });
       } else if(prev&&prev.photos&&prev.photos.length){
         photos=prev.photos.slice();
       } else if(state.photo){
-        const n=stamp+'-1.jpg'; files.push({path:slug+'/'+n, b64:canvasB64(imgToCanvas(state.photo,1600),0.82)}); photos=[n];
+        const n=stamp+'-1.jpg'; files.push({path:slug+'/'+n, b64:canvasB64(imgToCanvas(state.photo,2400),0.9), blob:state.photoBlob||null}); photos=[n];
       } else { throw new Error('Cargá al menos una foto (en la portada o en «Fotos de la ficha»).'); }
       const ogName='og-'+stamp+'.jpg';
       files.push({path:slug+'/'+ogName, b64:canvasB64(makeOG((imgs&&imgs[0])||state.photo, d, neutral),0.84)});
       const html=pageHTML({ d:d, neutral:neutral, op:num('pg-op'), sub:num('status-sub'), condo:num('pg-condo'), piso:num('pg-piso'), deposito:num('pg-deposito'), contrato:num('fc-contrato'), mascotas:num('fc-mascotas'),
-        desc:num('fc-desc').trim(), car:itemsOf('pg-interior'), am:itemsOf('pg-amenidades'), nota:num('pg-nota').trim(), photos:photos,
+        fromPost:!!postForFicha(neutral), phone:num('broker-phone')||'6040-1917', desc:(postForFicha(neutral)||num('fc-desc').trim()), car:postForFicha(neutral)?[]:itemsOf('pg-interior'), am:postForFicha(neutral)?[]:itemsOf('pg-amenidades'), nota:postForFicha(neutral)?'':num('pg-nota').trim(), photos:photos,
         email:num('broker-email')||'mario.herrera@mhfinancecr.com', wa:waLink('visita'), fb:(num('broker-fb')||'').trim(), ig:(num('broker-ig')||'').trim(), ogURL:base+ogName, url:base });
       files.push({path:slug+'/index.html', b64:utf8B64(html)});
       if(!prev) files.push({path:'.nojekyll', b64:''});
