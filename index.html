@@ -75,6 +75,9 @@
   canvas.drop{outline:3px dashed var(--brand-2);outline-offset:4px}
   .canvas-wrap.feed canvas{width:330px;max-width:78vw}
   .canvas-wrap.story canvas{width:248px;max-width:62vw}
+  .canvas-wrap.portrait canvas{width:290px;max-width:70vw}
+  .canvas-wrap.iki canvas{width:380px;max-width:84vw}
+  .seg.fmt4{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 
   /* ===== CARD ===== */
   .card{background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:13px;box-shadow:var(--shadow-sm)}
@@ -122,6 +125,8 @@
   .dl .s{font-size:10.5px;font-weight:500;opacity:.85;letter-spacing:.04em}
   .dl.feed{background:linear-gradient(180deg,var(--brand-2),var(--brand))}
   .dl.story{background:linear-gradient(180deg,#2A1418,#160a0c);box-shadow:0 10px 26px -10px rgba(42,20,24,.6)}
+  .dl.portrait{background:linear-gradient(180deg,#9E1A2E,#6E0A18)}
+  .dl.iki{background:linear-gradient(180deg,#4A2A30,#2A1418);box-shadow:0 10px 26px -10px rgba(42,20,24,.6)}
 
   .acc-head{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
   .acc-head .chev{transition:transform .25s var(--ease);color:var(--muted2)}
@@ -230,9 +235,11 @@
   <!-- FORMATO -->
   <div class="card">
     <div class="ttl"><span class="n">1</span> Formato</div>
-    <div class="seg" data-seg="format">
-      <button class="on" data-val="feed">Feed 1:1<span class="sm">Posts IG/FB</span></button>
-      <button data-val="story">Historia 9:16<span class="sm">Stories/WhatsApp</span></button>
+    <div class="seg fmt4" data-seg="format">
+      <button class="on" data-val="feed">Carrusel<span class="sm">Portada + fotos · IG y FB</span></button>
+      <button data-val="portrait">Imagen única<span class="sm">Solo la portada · más grande</span></button>
+      <button data-val="iki">IkiHomes<span class="sm">Portales y Marketplace</span></button>
+      <button data-val="story">Historias<span class="sm">Instagram y WhatsApp</span></button>
     </div>
   </div>
 
@@ -277,17 +284,29 @@
   <div class="card">
     <div class="ttl"><span class="n">4</span> Datos de la propiedad</div>
     <div class="field">
-      <label class="lab">Estado / etiqueta</label>
-      <select id="status" class="inp">
-        <option>SE VENDE</option>
-        <option selected>SE ALQUILA</option>
-        <option>DISPONIBLE</option>
-        <option>EXCLUSIVO</option>
-        <option>NUEVO</option>
-        <option>NUEVO PRECIO</option>
-        <option>VENDIDO</option>
-        <option>ALQUILADO</option>
-      </select>
+      <div class="grid2">
+        <div>
+          <label class="lab">Operación</label>
+          <select id="status" class="inp">
+            <option>SE VENDE</option>
+            <option selected>SE ALQUILA</option>
+          </select>
+        </div>
+        <div>
+          <label class="lab">Etiqueta extra</label>
+          <select id="status-sub" class="inp">
+            <option value="">Ninguna</option>
+            <option>NUEVO PRECIO</option>
+            <option>REBAJADO</option>
+            <option>DISPONIBLE</option>
+            <option>EXCLUSIVO</option>
+            <option>NUEVO</option>
+            <option>VENDIDO</option>
+            <option>ALQUILADO</option>
+          </select>
+        </div>
+      </div>
+      <div class="hint">La etiqueta extra es opcional: si elegís una, la portada muestra las dos.</div>
     </div>
     <div class="field">
       <label class="lab">Nombre / proyecto</label>
@@ -303,9 +322,13 @@
         <select id="currency" class="inp"><option>$</option><option>₡</option></select>
       </div>
       <div>
-        <label class="lab">Precio</label>
+        <label class="lab" id="price-lab">Precio</label>
         <input id="price" class="inp num" value="950">
       </div>
+    </div>
+    <div class="field" id="old-price-wrap" style="display:none">
+      <label class="lab">Precio anterior (se muestra tachado en rojo)</label>
+      <input id="old-price" class="inp num" placeholder="ej: 1,050">
     </div>
     <div class="field">
       <label class="lab">Detalle de precio (opcional)</label>
@@ -337,9 +360,11 @@
   <div class="card">
     <div class="ttl"><span class="n">6</span> Descargar portada</div>
     <div class="dlrow">
-      <button class="dl feed" id="dl-feed">Feed 1:1<span class="s">1080 × 1080</span></button>
-      <button class="dl story" id="dl-story">Historia 9:16<span class="s">1080 × 1920</span></button>
-      <button class="dl both" id="dl-both">Ambos formatos<span class="s">Feed y historia de una vez</span></button>
+      <button class="dl feed" id="dl-feed">Carrusel<span class="s">1080 × 1080</span></button>
+      <button class="dl portrait" id="dl-portrait">Imagen única<span class="s">1080 × 1350</span></button>
+      <button class="dl iki" id="dl-iki">IkiHomes<span class="s">1440 × 1080</span></button>
+      <button class="dl story" id="dl-story">Historias<span class="s">1080 × 1920</span></button>
+      <button class="dl both" id="dl-both">Todos los formatos<span class="s">Los cuatro de una vez</span></button>
     </div>
     <div class="hint">Se descarga en alta resolución (PNG), lista para IG, Facebook y WhatsApp.</div>
   </div>
@@ -351,12 +376,8 @@
       <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </div>
     <div class="acc-body">
-      <div class="ophint">La ubicación, el precio, el área, las habitaciones, los baños y los parqueos se toman de la portada. El texto se arma según la etiqueta: alquiler, venta, nuevo precio o cierre (vendido / alquilado).</div>
-      <div class="field">
-        <label class="lab">Operación</label>
-        <select id="pg-op" class="inp"><option value="alquiler">Alquiler</option><option value="venta">Venta</option></select>
-        <div class="hint">Se ajusta sola con «Se vende», «Se alquila», «Vendido» y «Alquilado».</div>
-      </div>
+      <div class="ophint">La ubicación, el precio, el área, las habitaciones, los baños y los parqueos se toman de la portada. El texto se arma según la operación y la etiqueta extra: venta o alquiler, nuevo precio o rebaja (con el precio anterior) y cierre (vendido / alquilado).</div>
+      <input type="hidden" id="pg-op" value="alquiler">
       <div class="field">
         <label class="lab">Tipo de propiedad</label>
         <input id="pg-tipo" class="inp" placeholder="ej: casa de dos plantas">
@@ -491,11 +512,28 @@ const MHTrends = (function () {
     'DISPONIBLE': { light:'#d9b86a', dark:'#8a6d2a', main:'#b08428' },
     'EXCLUSIVO':  { light:'#d9b86a', dark:'#8a6d2a', main:'#b08428' },
     'NUEVO':      { light:'#d9b86a', dark:'#8a6d2a', main:'#b08428' },
-    'NUEVO PRECIO':{ light:'#e0362f', dark:'#6b0404', main:'#c81010' },
+    'NUEVO PRECIO':{ light:'#d9b86a', dark:'#8a6d2a', main:'#b08428' },
+    'REBAJADO':   { light:'#d9b86a', dark:'#8a6d2a', main:'#b08428' },
     'VENDIDO':    { light:'#3d3d3d', dark:'#0d0d0d', main:'#1a1a1a' },
     'ALQUILADO':  { light:'#3d3d3d', dark:'#0d0d0d', main:'#1a1a1a' }
   };
   function statusCol(s){ return STATUS_COLORS[s] || STATUS_COLORS['DISPONIBLE']; }
+  function tags(d){ const a=[(d.status||'').toUpperCase()]; if(d.sub) a.push((''+d.sub).toUpperCase()); return a.filter(Boolean); }
+  function hasOld(d){ return !!(d.oldPrice && (''+d.oldPrice).trim() && (d.sub==='NUEVO PRECIO'||d.sub==='REBAJADO')); }
+  function oldTxt(d){ return (d.currency||'')+(''+d.oldPrice).trim(); }
+  // Precio anterior tachado con línea roja. align: 'left' | 'right' | 'center'
+  function struck(txt,x,y,px,family,color,lineColor,align){
+    ctx.save();
+    ctx.font=`600 ${px}px ${family}`;ctx.textAlign=align||'left';ctx.textBaseline='alphabetic';
+    ctx.fillStyle=color;ctx.fillText(txt,x,y);
+    const w=ctx.measureText(txt).width;
+    const x0= align==='right'? x-w : align==='center'? x-w/2 : x;
+    ctx.shadowColor='transparent';
+    ctx.strokeStyle=lineColor;ctx.lineWidth=Math.max(3,px*0.085);ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x0-px*0.08,y-px*0.30);ctx.lineTo(x0+w+px*0.08,y-px*0.36);ctx.stroke();
+    ctx.restore();
+  }
+  const STRIKE_RED='#FF3B3B';
 
   let ctx;
   function hx(h){h=h.replace('#','');return{r:parseInt(h.substr(0,2),16),g:parseInt(h.substr(2,2),16),b:parseInt(h.substr(4,2),16)};}
@@ -674,12 +712,12 @@ const MHTrends = (function () {
     // kicker estado (texto, sin caja)
     ctx.fillStyle='#fff';ctx.font=`700 ${story?26:24}px ${JK}`;ctx.textAlign='left';ctx.textBaseline='middle';
     ctx.save();ctx.shadowColor='rgba(0,0,0,0.4)';ctx.shadowBlur=12;
-    ctx.fillText((d.status||'').toUpperCase(), pad, topY);
-    // subrayado rojo
-    const sw=ctx.measureText((d.status||'').toUpperCase()).width;
-    ctx.restore();ctx.fillStyle=statusCol(d.status).main;ctx.fillRect(pad,topY+ (story?20:18), sw, 4);
+    let kx=pad; const kw=[];
+    tags(d).forEach(function(t){ ctx.fillText(t, kx, topY); const w=ctx.measureText(t).width; kw.push([kx,w,t]); kx+=w+(story?40:34); });
+    ctx.restore();
+    kw.forEach(function(k,i){ ctx.fillStyle=statusCol(i===0?d.status:d.sub).main; ctx.fillRect(k[0],topY+(story?20:18),k[1],4); });
     // logo blanco arriba-der
-    logoAt(d.logoWhite, W-pad, topY-(story?30:26), story?92:78);
+    logoAt(d.logoWhite, W-pad, topY-(story?30:26), story?110:94);
 
     // panel marfil
     ctx.fillStyle=IVORY;ctx.fillRect(0,photoH,W,panelH);
@@ -700,6 +738,7 @@ const MHTrends = (function () {
     // regla fina
     ctx.strokeStyle='rgba(26,26,26,0.18)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ix,y);ctx.lineTo(W-pad,y);ctx.stroke();
     y+= story?64:54;
+    if(hasOld(d)){ y-= story?8:10; struck(oldTxt(d), ix, y, story?40:32, NR, 'rgba(26,26,26,0.5)', RED, 'left'); y+= story?62:52; }
     // precio + specs en una fila
     ctx.fillStyle=INK;ctx.font=`600 ${story?60:54}px ${NR}`;
     const pTxt=(d.currency||'')+(d.price||'');
@@ -738,8 +777,8 @@ const MHTrends = (function () {
     ctx.strokeStyle='rgba(26,26,26,0.03)';ctx.lineWidth=1;
     for(let i=0;i<W;i+=8){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke();}
     const m = story?96:80;                          // margen del marco
-    const topMat = story?300:m;                     // espacio superior
-    const botMat = story?440:Math.round(H*0.33);    // margen inferior para texto
+    const topMat = story?300:m+70;                  // espacio superior (deja aire al logo)
+    const botMat = (story?440:Math.round(H*0.33)) + (hasOld(d)?(story?56:46):0);    // margen inferior para texto
     const fx=m, fy=topMat, fw=W-m*2, fh=H-topMat-botMat;
     // sombra de la foto
     ctx.save();ctx.shadowColor='rgba(26,20,16,0.28)';ctx.shadowBlur=40;ctx.shadowOffsetY=20;
@@ -754,7 +793,7 @@ const MHTrends = (function () {
     // estado como etiqueta de galería (texto pequeño tracked) arriba-izq dentro de foto
     ctx.fillStyle='#fff';ctx.font=`700 ${story?24:22}px ${JK}`;ctx.textAlign='left';ctx.textBaseline='middle';
     ctx.save();ctx.shadowColor='rgba(0,0,0,0.5)';ctx.shadowBlur=10;
-    ctx.fillText((d.status||'').toUpperCase().split('').join(' '), fx+ (story?40:30), fy+(story?56:44));
+    ctx.fillText(tags(d).map(function(t){ return t.split('').join(' '); }).join('   ·   '), fx+ (story?40:30), fy+(story?56:44));
     ctx.restore();
 
     // texto en el margen inferior (estilo cartela de museo)
@@ -777,6 +816,7 @@ const MHTrends = (function () {
     let xx=cx-total/2;
     seg.forEach((p,i)=>{ic(p.k,xx,y-(story?28:24),story?30:26,GOLD);ctx.fillStyle=INK;ctx.font=`600 ${story?28:24}px ${JK}`;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(p.txt,xx+(story?40:34),y);xx+=p.w+gap; if(i<seg.length-1){ctx.fillStyle='rgba(26,26,26,0.2)';ctx.fillText('·',xx-gap*0.7,y);} });
     y+= story?72:54;
+    if(hasOld(d)){ struck(oldTxt(d), cx, y-(story?6:4), story?38:30, NR, 'rgba(26,26,26,0.5)', RED, 'center'); y+= story?56:46; }
     // precio grande + whatsapp
     ctx.textAlign='center';ctx.fillStyle=RED;ctx.font=`600 ${story?64:52}px ${NR}`;
     const pTxt=(d.currency||'')+(d.price||'')+(d.priceSuffix?('  '+d.priceSuffix):'');
@@ -806,7 +846,7 @@ const MHTrends = (function () {
     gt.addColorStop(0,'rgba(12,10,10,0.52)');gt.addColorStop(0.55,'rgba(12,10,10,0.22)');gt.addColorStop(1,'rgba(12,10,10,0)');
     ctx.fillStyle=gt;ctx.fillRect(0,0,W,_td);
     // scrim inferior CONCENTRADO solo donde va el texto (arriba queda nítido)
-    const botStart = story? H*0.56 : H*0.48;
+    const botStart = (story? H*0.56 : H*0.48) - (hasOld(d)? H*0.08 : 0);
     const gb=ctx.createLinearGradient(0,botStart,0,H);
     gb.addColorStop(0,'rgba(8,7,7,0)');
     gb.addColorStop(0.40,'rgba(8,7,7,0.42)');
@@ -817,10 +857,15 @@ const MHTrends = (function () {
     const pad=story?88:70;
     const topY=story?170:60;
     // estado: bloque rojo sólido
-    ctx.font=`700 ${story?26:24}px ${JK}`;const stw=ctx.measureText((d.status||'').toUpperCase()).width;
-    ctx.fillStyle=statusCol(d.status).main;rr(pad,topY,stw+44,story?52:48,6);ctx.fill();
-    ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText((d.status||'').toUpperCase(),pad+22,topY+(story?27:25));
-    logoAt(d.logoWhite, W-pad, topY-(story?6:4), story?96:80);
+    ctx.font=`700 ${story?26:24}px ${JK}`;
+    let bx=pad;
+    tags(d).forEach(function(t,i){
+      ctx.font=`700 ${story?26:24}px ${JK}`;const stw=ctx.measureText(t).width;
+      ctx.fillStyle=statusCol(i===0?d.status:d.sub).main;rr(bx,topY,stw+44,story?52:48,6);ctx.fill();
+      ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,bx+22,topY+(story?27:25));
+      bx+=stw+44+(story?14:12);
+    });
+    logoAt(d.logoWhite, W-pad, topY-(story?6:4), story?114:96);
 
     // sombra reforzada tras el texto (legibilidad sobre cualquier foto)
     ctx.save();
@@ -870,6 +915,7 @@ const MHTrends = (function () {
     const pTxt=(d.currency||'')+(d.price||'');
     ctx.fillText(pTxt, pad, y);
     if(d.priceSuffix){const pw=ctx.measureText(pTxt).width;ctx.fillStyle=GOLD_BRIGHT;ctx.font=`700 ${story?34:30}px ${JK}`;ctx.textBaseline='alphabetic';ctx.fillText(d.priceSuffix||'', pad+pw+22, y);}
+    if(hasOld(d)){ struck(oldTxt(d), pad+4, y-(story?122:104), story?58:50, NR, 'rgba(255,255,255,0.82)', STRIKE_RED, 'left'); }
     ctx.restore();
   }
 
@@ -898,13 +944,17 @@ const MHTrends = (function () {
     const pad=story?80:64;
     const topY=story?160:54;
     // chip de estado (píldora)
-    ctx.font=`700 ${story?24:22}px ${JK}`;const stw=ctx.measureText((d.status||'').toUpperCase()).width;
-    const chW=stw+ (story?54:46), chH=story?56:50;
-    glassChip(pad,topY,chW,chH,chH/2);
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(pad+ (story?28:24),topY+chH/2,5,0,7);ctx.fillStyle=statusCol(d.status).main;ctx.fill();
-    ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.font=`700 ${story?24:22}px ${JK}`;
-    ctx.fillText((d.status||'').toUpperCase(),pad+(story?44:40),topY+chH/2+1);
-    logoAt(d.logoWhite, W-pad, topY-(story?4:2), story?94:78);
+    let gx=pad; const chH=story?56:50;
+    tags(d).forEach(function(t,i){
+      ctx.font=`700 ${story?24:22}px ${JK}`;const stw=ctx.measureText(t).width;
+      const chW=stw+ (story?54:46);
+      glassChip(gx,topY,chW,chH,chH/2);
+      ctx.beginPath();ctx.arc(gx+ (story?28:24),topY+chH/2,5,0,7);ctx.fillStyle=statusCol(i===0?d.status:d.sub).main;ctx.fill();
+      ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.font=`700 ${story?24:22}px ${JK}`;
+      ctx.fillText(t,gx+(story?44:40),topY+chH/2+1);
+      gx+=chW+(story?14:12);
+    });
+    logoAt(d.logoWhite, W-pad, topY-(story?4:2), story?112:94);
 
     // panel inferior: nombre/ubic/precio + fila de chips de specs
     const botSafe=story?290:0;
@@ -929,7 +979,9 @@ const MHTrends = (function () {
     // precio a la derecha grande
     ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font=`600 ${story?62:52}px ${NR}`;
     ctx.fillText(pTxt, W-pad, y);
-    if(d.priceSuffix){ctx.font=`600 ${story?20:17}px ${JK}`;ctx.fillStyle='rgba(255,255,255,0.8)';ctx.fillText((d.priceSuffix||'').toUpperCase(),W-pad,y-(story?60:50));}
+    const _old=hasOld(d);
+    if(_old){ struck(oldTxt(d), W-pad, y-(story?64:54), story?38:32, NR, 'rgba(255,255,255,0.8)', STRIKE_RED, 'right'); }
+    if(d.priceSuffix){ctx.textAlign='right';ctx.font=`600 ${story?20:17}px ${JK}`;ctx.fillStyle='rgba(255,255,255,0.8)';ctx.fillText((d.priceSuffix||'').toUpperCase(),W-pad,y-(_old?(story?112:96):(story?60:50)));}
     ctx.textAlign='left';
     ctx.fillStyle='#fff';ctx.font=`600 ${story?52:44}px ${NR}`;ctx.fillText(d.name||'', pad, y);
     y-= story?56:48;
@@ -949,7 +1001,8 @@ const MHTrends = (function () {
   function render(canvas,d){
     ctx=canvas.getContext('2d');
     const story=d.format==='story';
-    const W=1080,H=story?1920:1080;
+    const SZ={feed:[1080,1080],portrait:[1080,1350],iki:[1440,1080],story:[1080,1920]}[d.format]||[1080,1080];
+    const W=SZ[0],H=SZ[1];
     canvas.width=W;canvas.height=H;
     ctx.clearRect(0,0,W,H);
     (DESIGNS[d.design]||dEditorial)(W,H,d,{story});
@@ -1014,10 +1067,11 @@ const MHPost = (function () {
   function plz(n,a,b){ return (''+n).trim()==='1'?a:b; }
 
   function generate(){
-    const status=val('status');
+    const sub=val('status-sub');
     const op=val('pg-op')||'alquiler';
-    const closed=(status==='VENDIDO'||status==='ALQUILADO');
-    const newPrice=(status==='NUEVO PRECIO');
+    const closed=(sub==='VENDIDO'||sub==='ALQUILADO');
+    const newPrice=(sub==='NUEVO PRECIO'||sub==='REBAJADO');
+    const oldP=val('old-price');
     const tipo=val('pg-tipo')||val('name');
     const piso=val('pg-piso'), condo=val('pg-condo');
     const ubicacion=val('location');
@@ -1047,7 +1101,9 @@ const MHPost = (function () {
     const highlightRe=/amueblad[ao]|incluido|incluidos|incluye|cable|internet|wifi|vista|full\b|completo|equipad[ao]|jacuzzi|terraza|balc[oó]n|piscina|jard[ií]n/i;
     const highlights=interior.filter(function(i){ return highlightRe.test(i); });
 
-    if(newPrice) post+='📉 ¡NUEVO PRECIO!\n\n';
+    if(newPrice) post+=(sub==='REBAJADO'?'📉 ¡PRECIO REBAJADO!':'📉 ¡NUEVO PRECIO!')+'\n\n';
+    else if(sub==='EXCLUSIVO') post+='⭐ EXCLUSIVO\n\n';
+    else if(sub==='NUEVO') post+='🆕 ¡NUEVO!\n\n';
     post+=(op==='venta'?'🏡 Se vende ':'🔑 Se alquila ')+cap(tipo);
     if(area) post+=' - '+area+' M²';
     post+='‼️\n';
@@ -1060,11 +1116,12 @@ const MHPost = (function () {
 
     if(lugar) post+='\n📍 Ubicación: '+lugar+'\n'; else post+='\n';
     if(precio){
+      const antes=(newPrice&&oldP)?'Antes '+moneda+oldP+' → ahora ':'';
       if(op==='venta'){
-        post+='💰 Precio'+(newPrice?' nuevo':'')+': '+moneda+precio+(suffix?' '+suffix:'')+'\n';
+        post+='💰 Precio: '+antes+moneda+precio+(suffix?' '+suffix:'')+'\n';
       } else {
         const suf=suffix||'/ mes';
-        post+='💰 Precio'+(newPrice?' nuevo':'')+': '+moneda+precio+' '+suf+', depósito '+deposito+'\n';
+        post+='💰 Precio: '+antes+moneda+precio+' '+suf+', depósito '+deposito+'\n';
       }
     }
     const sp=[];
@@ -1229,7 +1286,7 @@ function sha256_pure(ascii){
   function getData(){
     return {
       design:state.design||'tipografica', format:state.format,
-      status:num('status'), currency:num('currency'),
+      status:num('status'), sub:num('status-sub'), oldPrice:num('old-price'), currency:num('currency'),
       price:num('price'), priceSuffix:num('price-suffix').trim(),
       name:num('name'), location:num('location'),
       beds:num('beds'), baths:num('baths'), parking:num('parking'),
@@ -1246,7 +1303,7 @@ function sha256_pure(ascii){
   }
 
   /* ===== Persistencia de datos (localStorage) ===== */
-  const FIELDS=['status','currency','price','price-suffix','name','location','beds','baths','parking','area','lot','broker-phone'];
+  const FIELDS=['status','status-sub','old-price','currency','price','price-suffix','name','location','beds','baths','parking','area','lot','broker-phone'];
   const POST_FIELDS=['pg-op','pg-tipo','pg-piso','pg-deposito','pg-condo','pg-interior','pg-amenidades','pg-nota'];
   function snapshot(){
     const o={}; FIELDS.concat(POST_FIELDS).forEach(function(id){ o[id]=num(id); });
@@ -1264,6 +1321,13 @@ function sha256_pure(ascii){
     zoomV.textContent=zoom.value+'%'; pxV.textContent=px.value; pyV.textContent=py.value;
   }
   function applySnapshot(o){
+    // Compatibilidad: antes la etiqueta extra iba en la misma lista que la operación
+    if(o.status && o.status!=='SE VENDE' && o.status!=='SE ALQUILA'){
+      o['status-sub']=o.status;
+      o.status=(o.status==='VENDIDO'||o['pg-op']==='venta')?'SE VENDE':'SE ALQUILA';
+    }
+    if(o['status-sub']===undefined) o['status-sub']='';
+    if(o['old-price']===undefined) o['old-price']='';
     FIELDS.concat(POST_FIELDS).forEach(function(id){ if(o[id]!==undefined){ const el=document.getElementById(id); if(el) el.value=o[id]; } });
     if(o.format){ state.format=o.format; setSeg('format',o.format); document.getElementById('canvas-wrap').className='canvas-wrap '+o.format; }
     if(o.design){ state.design=o.design; setSeg('design',o.design); }
@@ -1281,13 +1345,15 @@ function sha256_pure(ascii){
 
   /* ===== Operación del texto del post (sigue a la etiqueta) ===== */
   function syncOp(){
-    const st=num('status'), op=document.getElementById('pg-op');
-    if(st==='SE VENDE'||st==='VENDIDO') op.value='venta';
-    else if(st==='SE ALQUILA'||st==='ALQUILADO') op.value='alquiler';
+    const st=num('status'), sub=num('status-sub'), op=document.getElementById('pg-op');
+    op.value = sub==='VENDIDO' ? 'venta' : sub==='ALQUILADO' ? 'alquiler' : (st==='SE VENDE' ? 'venta' : 'alquiler');
     document.getElementById('pg-deposito-wrap').style.visibility = op.value==='venta' ? 'hidden' : 'visible';
+    const pc=(sub==='NUEVO PRECIO'||sub==='REBAJADO');
+    document.getElementById('old-price-wrap').style.display = pc ? 'block' : 'none';
+    document.getElementById('price-lab').textContent = pc ? 'Precio nuevo' : 'Precio';
   }
   document.getElementById('status').addEventListener('change', function(){ syncOp(); persist(); });
-  document.getElementById('pg-op').addEventListener('change', function(){ syncOp(); persist(); });
+  document.getElementById('status-sub').addEventListener('change', function(){ syncOp(); persist(); });
   POST_FIELDS.forEach(function(id){ const el=document.getElementById(id); if(el) el.addEventListener('input', persist); });
 
   /* ===== Selector de formato ===== */
@@ -1391,7 +1457,7 @@ function sha256_pure(ascii){
   function renderFmt(fmt){
     const prev=state.format; state.format=fmt; MHTrends.render(canvas, getData());
     const safe=(num('name')||'portada').replace(/[^a-zA-Z0-9]/g,'_');
-    const out={ filename:'MH_'+(fmt==='story'?'historia':'feed')+'_'+safe+'.png', dataUrl:canvas.toDataURL('image/png') };
+    const out={ filename:'MH_'+({feed:'carrusel',portrait:'imagen_unica',iki:'ikihomes',story:'historia'}[fmt]||fmt)+'_'+safe+'.png', dataUrl:canvas.toDataURL('image/png') };
     state.format=prev;
     return out;
   }
@@ -1417,8 +1483,10 @@ function sha256_pure(ascii){
     }
   }
   document.getElementById('dl-feed').addEventListener('click', function(){ download(['feed']); });
+  document.getElementById('dl-portrait').addEventListener('click', function(){ download(['portrait']); });
+  document.getElementById('dl-iki').addEventListener('click', function(){ download(['iki']); });
   document.getElementById('dl-story').addEventListener('click', function(){ download(['story']); });
-  document.getElementById('dl-both').addEventListener('click', function(){ download(['feed','story']); });
+  document.getElementById('dl-both').addEventListener('click', function(){ download(['feed','portrait','iki','story']); });
 
   /* ===== Mis propiedades (guardadas en este dispositivo) ===== */
   let currentId=null;
@@ -1471,7 +1539,7 @@ function sha256_pure(ascii){
       if(!list.length){ box.innerHTML='<div class="pempty">Todavía no guardaste propiedades.</div>'; updateCur(list); return list; }
       box.innerHTML=list.map(function(p){
         const d=p.data, dt=new Date(p.updated);
-        const meta=[d.location, d.status, (d.price?d.currency+d.price:'')].filter(Boolean).join(' · ');
+        const meta=[d.location, [d.status, d['status-sub']].filter(Boolean).join(' + '), (d.price?d.currency+d.price:'')].filter(Boolean).join(' · ');
         return '<div class="pitem'+(p.id===currentId?' cur':'')+'"><button class="pmain" data-open="'+p.id+'">'+
           (p.thumb?'<img class="th" alt="" src="'+p.thumb+'">':'<span class="th"></span>')+
           '<span class="tx"><b>'+esc(d.name||'Sin nombre')+'</b><span>'+esc(meta)+'</span><small>Guardada '+dt.toLocaleDateString('es-CR',{day:'numeric',month:'short',year:'numeric'})+'</small></span></button>'+
@@ -1492,9 +1560,10 @@ function sha256_pure(ascii){
   document.getElementById('props-new').addEventListener('click', function(){
     if(!confirm('¿Empezar una propiedad nueva? Se limpian los datos y la foto de la portada actual (lo que guardaste en la lista no se toca).')) return;
     currentId=null;
-    ['name','location','price','pg-tipo','pg-piso','pg-condo','pg-interior','pg-amenidades','pg-nota','pg-deposito'].forEach(function(id){ const e=document.getElementById(id); if(e) e.value=''; });
+    ['name','location','price','old-price','pg-tipo','pg-piso','pg-condo','pg-interior','pg-amenidades','pg-nota','pg-deposito'].forEach(function(id){ const e=document.getElementById(id); if(e) e.value=''; });
     ['beds','baths','parking','area','lot'].forEach(function(id){ document.getElementById(id).value=''; });
     document.getElementById('price-suffix').value='';
+    document.getElementById('status-sub').value=''; syncOp();
     state.photo=null; state.photoBlob=null; state.photoZoom=1; state.photoOX=0; state.photoOY=0; syncCropUI();
     DB.put('draft',{id:'draft',photo:null}).catch(function(){});
     document.getElementById('post-output').value='';
