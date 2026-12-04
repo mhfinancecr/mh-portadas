@@ -327,6 +327,13 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
 #passInput:focus{box-shadow:0 0 0 2px rgba(255,255,255,.85)!important;background:rgba(255,255,255,.22)!important}
 #unlockBtn{background:#fff!important;color:#B3122A!important;font-family:-apple-system,system-ui,sans-serif!important;font-size:17px!important;font-weight:600!important;letter-spacing:0!important;border-radius:12px!important;padding:15px!important;box-shadow:none!important}
 #lock .box::after{content:"MH Finance Costa Rica"!important;font-family:-apple-system,system-ui,sans-serif!important;font-size:12px!important;letter-spacing:.02em!important;text-transform:none!important;color:rgba(255,255,255,.6)!important;font-weight:500!important}
+
+/* iOS 26: el sistema difumina el borde superior cuando la página entera se desplaza.
+   La página queda fija y solo se desplaza este contenedor, debajo de la barra de estado. */
+html,body{height:100%!important;overflow:hidden!important;overscroll-behavior:none}
+body{padding-bottom:0!important;min-height:0!important}
+#appscroll{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:calc(110px + env(safe-area-inset-bottom));background:#F2F2F7}
+#appscroll header{padding-top:14px!important}
 </style>
 </head>
 <body>
@@ -345,6 +352,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
   </div>
 </div>
 
+<div id="appscroll">
 <!-- ===== HEADER ===== -->
 <header>
   <div id="hdrLogo"></div>
@@ -676,6 +684,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
 
   <div class="foot">MH Finance Costa Rica · Generador de portadas</div>
 </main>
+</div>
 
 <nav id="tabbar" aria-label="Secciones">
   <button data-tab="portada" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg><span>Portada</span></button>
@@ -1618,7 +1627,7 @@ function sha256_pure(ascii){
       lock.style.transition='none';
       lock.style.display='flex';
       lock.style.opacity='1'; barColor('#B3122A');
-      window.scrollTo(0,0);
+      (document.getElementById('appscroll')||{}).scrollTop=0;
       if(window.innerWidth>768) setTimeout(function(){ passInput.focus(); }, 120);
     });
   }
@@ -2745,7 +2754,7 @@ function sha256_pure(ascii){
       document.querySelectorAll('.tabpanel').forEach(function(p){ p.classList.toggle('on', p.id==='tab-'+k); });
       document.querySelectorAll('#tabbar button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab')===k); });
       try{ localStorage.setItem('mh_portadas_tab',k); }catch(e){}
-      window.scrollTo(0,0);
+      (document.getElementById('appscroll')||{}).scrollTop=0;
     };
     document.querySelectorAll('#tabbar button').forEach(function(b){ b.addEventListener('click', function(){ goTab(b.getAttribute('data-tab')); }); });
     document.getElementById('ctxbar').addEventListener('click', function(){ goTab('props'); });
