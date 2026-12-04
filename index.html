@@ -295,7 +295,7 @@ button:active{transform:none;opacity:.6}
 /* Pantalla de acceso a juego con el interior */
 /* Zona de la barra de estado: color sólido (evita el difuminado blanco en iPhone/iPad) */
 html{background:#F2F2F7!important}
-body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#F2F2F7;z-index:60;pointer-events:none}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--sbar,#F2F2F7);z-index:60;pointer-events:none}
 body{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
 /* Barra inferior tipo vidrio */
 #tabbar{position:fixed;z-index:50;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:2px;padding:6px;border-radius:26px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 30px -10px rgba(0,0,0,.25),0 1px 0 rgba(255,255,255,.6) inset}
@@ -318,7 +318,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
 #ctxbar .chev2{color:#C7C7CC;font-size:20px;line-height:1}
 .foot{margin-bottom:10px}
 
-#lock{background:radial-gradient(130% 90% at 50% 0%, #C81E36 0%, #B3122A 50%, #7A0A1A 100%)!important}
+#lock{background:radial-gradient(70% 45% at 50% 42%, rgba(214,42,67,.55) 0%, rgba(214,42,67,0) 100%),linear-gradient(180deg,#B3122A 0%,#A8112A 45%,#6E0A18 100%)!important}
 #lock .box{max-width:320px!important}
 #lock h1{font-size:30px!important;margin-bottom:6px!important}
 #lock p{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif!important;font-size:15px!important;letter-spacing:0!important;color:rgba(255,255,255,.8)!important;margin-bottom:22px!important}
@@ -1600,7 +1600,7 @@ function sha256_pure(ascii){
   const lock=document.getElementById('lock');
   const passInput=document.getElementById('passInput');
   const passErr=document.getElementById('passErr');
-  function barColor(c){ try{ document.querySelector('meta[name="theme-color"]').setAttribute('content',c); }catch(e){} }
+  function barColor(c){ try{ document.querySelector('meta[name="theme-color"]').setAttribute('content',c); }catch(e){} try{ var r=document.documentElement; r.style.setProperty('--sbar',c); r.style.setProperty('background',c,'important'); document.body&&document.body.style.setProperty('background',c,'important'); }catch(e){} }
   barColor('#B3122A');
   function tryUnlock(){
     const v=(passInput.value||'').trim();
