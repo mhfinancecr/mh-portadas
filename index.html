@@ -1890,15 +1890,22 @@ function sha256_pure(ascii){
         if(!window.indexedDB){ rej(new Error('sin IndexedDB')); return; }
         const rq=indexedDB.open('mh_portadas',1);
         rq.onupgradeneeded=function(){ const db=rq.result; if(!db.objectStoreNames.contains('props')) db.createObjectStore('props',{keyPath:'id'}); if(!db.objectStoreNames.contains('misc')) db.createObjectStore('misc',{keyPath:'id'}); };
-        rq.onsuccess=function(){ res(rq.result); }; rq.onerror=function(){ rej(rq.error); };
+        rq.onsuccess=function(){ const db=rq.result; db.onclose=function(){ dbp=null; }; db.onversionchange=function(){ try{ db.close(); }catch(e){} dbp=null; }; res(db); };
+        rq.onerror=function(){ dbp=null; rej(rq.error||new Error('No se pudo abrir la base de datos')); };
       });
       return dbp;
     }
-    function tx(store, mode, fn){
+    function once(store, mode, fn){
       return open().then(function(db){ return new Promise(function(res,rej){
-        const t=db.transaction(store,mode), st=t.objectStore(store); const r=fn(st);
-        t.oncomplete=function(){ res(r&&r.result); }; t.onerror=function(){ rej(t.error); }; t.onabort=function(){ rej(t.error); };
+        let t; try{ t=db.transaction(store,mode); }catch(e){ rej(e); return; }
+        const st=t.objectStore(store); let r; try{ r=fn(st); }catch(e){ rej(e); return; }
+        const fail=function(){ rej(t.error||(r&&r.error)||new Error('Se perdió la conexión con el almacenamiento')); };
+        t.oncomplete=function(){ res(r&&r.result); }; t.onerror=fail; t.onabort=fail;
       }); });
+    }
+    // iPhone/iPad a veces cierra la conexión cuando la app queda en segundo plano: se reabre y se intenta otra vez
+    function tx(store, mode, fn){
+      return once(store, mode, fn).catch(function(){ try{ dbp&&dbp.then(function(d){ try{ d.close(); }catch(e){} }); }catch(e){} dbp=null; return once(store, mode, fn); });
     }
     return {
       put:function(id,obj){ return tx(id==='draft'?'misc':'props','readwrite',function(st){ return st.put(obj); }); },
@@ -2672,7 +2679,12 @@ function sha256_pure(ascii){
     if(!c.token){ st.style.color='var(--brand)'; st.textContent='Primero pegá tu llave en «Ajustes de publicación web» (al final de la app).'; return; }
     const neutral=(state.fcmode==='neutra'), mode=state.fcmode;
     st.style.color='var(--muted)'; st.textContent='Preparando…';
-    saveProp().then(function(r){
+    let stage='guardar';
+    saveProp().catch(function(){
+      // si no se pudo guardar en el dispositivo, igual se publica con lo que está en pantalla
+      return { rec:{ id:currentId||('p'+Date.now()), pub:currentPub||{} }, unsaved:true };
+    }).then(function(r){
+      stage='preparar';
       const rec=r.rec; const id=rec.id; const prev=(rec.pub&&rec.pub[mode])||null;
       const d=getData();
       const slug=(prev&&prev.slug) || (slugify((d.name||'propiedad')+' '+(d.location||''))+'-'+id.slice(-4)+(neutral?'-c':''));
@@ -2698,18 +2710,22 @@ function sha256_pure(ascii){
       // borrar archivos viejos que ya no se usan
       const keep={}; files.forEach(function(f){ keep[f.path]=1; }); photos.forEach(function(n){ keep[slug+'/'+n]=1; });
       ((prev&&prev.files)||[]).forEach(function(pth){ if(!keep[pth]) del.push(pth); });
-      st.textContent='Subiendo '+files.length+' archivos a GitHub…';
+      st.textContent='Subiendo '+files.length+' archivos a GitHub…'; stage='subir';
       return GH.commit(files, del, (prev?'Actualizar':'Publicar')+' ficha: '+(d.name||slug)).then(function(){
         const allFiles=Object.keys(keep).filter(function(k){ return k!=='.nojekyll'; });
         const pub=Object.assign({}, rec.pub||{}); pub[mode]={ slug:slug, url:base, files:allFiles, photos:photos, date:Date.now() };
-        return DB.get('props',id).then(function(cur){ cur.pub=pub; return DB.put(id,cur); }).then(function(){
+        stage='registrar';
+        return DB.get('props',id).then(function(cur){ if(!cur) return; cur.pub=pub; return DB.put(id,cur); }).catch(function(){}).then(function(){
           currentPub=pub; showWeb();
           if(!neutral && !num('fc-link').trim()){ document.getElementById('fc-link').value=base; persist(); }
           refreshList();
           st.style.color='var(--ok)'; st.textContent='✓ '+(prev?'Actualizada':'Publicada')+'. Puede tardar 1 o 2 minutos en verse en internet.';
         });
       });
-    }).catch(function(e){ st.style.color='var(--brand)'; st.textContent=(e&&e.status)?ghError(e):((e&&e.message)||'No se pudo publicar.'); });
+    }).catch(function(e){ st.style.color='var(--brand)';
+      const m=(e&&e.message)||(e&&e.name)||(e?(''+e):'');
+      st.textContent=(e&&e.status)?ghError(e):('No se pudo publicar (paso: '+stage+')'+(m?': '+m:'')+'. Cerrá la app por completo, abrila de nuevo e intentá otra vez.');
+    });
   });
   document.getElementById('web-copy').addEventListener('click', function(){
     const u=document.getElementById('web-url').textContent; const st=document.getElementById('web-status');
@@ -2726,8 +2742,9 @@ function sha256_pure(ascii){
     if(!p||!currentId) return;
     if(!confirm('¿Retirar esta ficha web de internet? El enlace dejará de funcionar. La propiedad y su PDF siguen guardados en la app.')) return;
     st.style.color='var(--muted)'; st.textContent='Retirando…';
-    GH.commit([], p.files||[], 'Retirar ficha: '+p.slug).then(function(){
-      return DB.get('props',currentId).then(function(cur){ const pub=Object.assign({}, cur.pub||{}); delete pub[mode]; cur.pub=pub; return DB.put(currentId,cur).then(function(){ currentPub=pub; showWeb(); refreshList(); }); });
+    GH.commit([], p.files||[], 'Retirar ficha: '+p.slug).catch(function(e){ if(e&&e.status===422) return null; throw e; }).then(function(){
+      const pub=Object.assign({}, currentPub||{}); delete pub[mode]; currentPub=pub; showWeb();
+      return DB.get('props',currentId).then(function(cur){ if(!cur) return; cur.pub=pub; return DB.put(currentId,cur); }).catch(function(){}).then(function(){ try{ refreshList(); }catch(e){} });
     }).then(function(){ st.style.color='var(--ok)'; st.textContent='✓ Ficha web retirada. En 1 o 2 minutos deja de verse.'; })
       .catch(function(e){ st.style.color='var(--brand)'; st.textContent=ghError(e); });
   });
