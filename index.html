@@ -2117,7 +2117,7 @@ function sha256_pure(ascii){
   const PW=1275, PH=1650, M=84;
   const C_INK='#1F1416', C_MUT='#7C6066', C_LINE='#E6DCDE', C_BRAND='#b3122a', C_GOLD='#b08428', C_PANEL='#2A1418', C_IVORY='#F7F3F0';
   const SERIF="'Newsreader', Georgia, serif", SANS="'Plus Jakarta Sans', -apple-system, Helvetica, Arial, sans-serif";
-  const PS=2; // escala de render: 300 dpi
+  let PS=2; // escala de render: 300 dpi (si el iPhone se queda sin memoria, se reintenta a 225 dpi)
   function newPage(){ const c=document.createElement('canvas'); c.width=PW*PS; c.height=PH*PS; const x=c.getContext('2d'); x.scale(PS,PS); x.imageSmoothingQuality='high'; x.fillStyle='#fff'; x.fillRect(0,0,PW,PH); return {c:c,x:x,links:[]}; }
   function fechaHoy(){ return new Date().toLocaleDateString('es-CR',{day:'numeric',month:'long',year:'numeric'}); }
   function rrect(x,X,Y,w,h,r){ x.beginPath(); if(x.roundRect) x.roundRect(X,Y,w,h,r); else x.rect(X,Y,w,h); }
@@ -2473,33 +2473,53 @@ function sha256_pure(ascii){
   function canvasToBlob(c,q){ return new Promise(function(res){ c.toBlob(function(b){ res(b); },'image/jpeg',q); }); }
   document.getElementById('fc-gen').addEventListener('click', function(){
     const st=document.getElementById('fc-status'); st.textContent='Generando ficha…';
-    loadJsPDF().then(function(J){
+    let stage='cargar';
+    function freePages(pages){ (pages||[]).forEach(function(pg){ try{ pg.c.width=0; pg.c.height=0; }catch(e){} }); }
+    function make(J){
+      stage='dibujar';
       const pages=buildFicha();
+      pages.forEach(function(pg){ if(!pg.x||!pg.c.width) throw new Error('memoria'); });
+      stage='armar PDF';
       const doc=new J.jsPDF({unit:'pt', format:'letter', orientation:'portrait', compress:true});
-      const k=612/PW;
-      pages.forEach(function(pg,i){ if(i) doc.addPage(); doc.addImage(pg.c.toDataURL('image/jpeg',0.9),'JPEG',0,0,612,792,undefined,'FAST');
-        (pg.links||[]).forEach(function(L){ doc.link(L.x*k, L.y*k, L.w*k, L.h*k, {url:L.url}); }); });
+      const k=612/PW, prev=[]; let cover=null;
+      // página por página: se pasa al PDF, se hace la vista previa y se libera la memoria
+      let chain=Promise.resolve();
+      pages.forEach(function(pg,i){ chain=chain.then(function(){
+        if(i) doc.addPage();
+        const u=pg.c.toDataURL('image/jpeg',0.9); if(u.length<1000) throw new Error('memoria');
+        doc.addImage(u,'JPEG',0,0,612,792,undefined,'FAST');
+        (pg.links||[]).forEach(function(L){ doc.link(L.x*k, L.y*k, L.w*k, L.h*k, {url:L.url}); });
+        const c=document.createElement('canvas'); c.width=1275; c.height=Math.round(1275*PH/PW); const cx2=c.getContext('2d'); cx2.imageSmoothingQuality='high'; cx2.drawImage(pg.c,0,0,c.width,c.height);
+        return canvasToBlob(c,0.85).then(function(b){ prev.push(b); c.width=0; c.height=0;
+          return i===0? canvasToBlob(pg.c,0.86).then(function(cv){ cover=cv; }) : null;
+        }).then(function(){ pg.c.width=0; pg.c.height=0; });
+      }); });
+      return chain.then(function(){ return { doc:doc, prev:prev, cover:cover, n:pages.length }; }, function(e){ freePages(pages); throw e; });
+    }
+    loadJsPDF().then(function(J){
+      return Promise.resolve().then(function(){ return make(J); }).catch(function(e){
+        if(PS>1.5){ PS=1.5; st.textContent='Generando ficha (modo liviano)…'; return Promise.resolve().then(function(){ return make(J); }).finally(function(){ PS=2; }); }
+        throw e;
+      }).then(function(res){
+      stage='guardar';
       const safe=(num('name')||'propiedad').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]+/g,'_');
       const name='Ficha_'+safe+(state.fcmode==='neutra'?'_corredores':'')+'.pdf';
-      const pdf=doc.output('blob');
-      // vistas previas livianas de cada página, para ver la ficha dentro de la app
-      return Promise.all(pages.map(function(pg){
-        const c=document.createElement('canvas'); c.width=1275; c.height=Math.round(1275*PH/PW); const cx2=c.getContext('2d'); cx2.imageSmoothingQuality='high'; cx2.drawImage(pg.c,0,0,c.width,c.height);
-        return canvasToBlob(c,0.85);
-      })).then(function(prev){
-        return canvasToBlob(pages[0].c,0.86).then(function(cover){
+      const pdf=res.doc.output('blob'), prev=res.prev, cover=res.cover;
         const mode=state.fcmode||'contacto';
         return (currentId? DB.get('props',currentId).catch(function(){ return lastFichaRec; }) : Promise.resolve(null)).then(function(old){
         const fichas=fichasOf(old); fichas[mode]={ pdf:pdf, pages:prev, cover:cover, name:name, date:Date.now() };
         const extra={ fichas:fichas, fichaPdf:pdf, fichaPages:prev, fichaCover:cover, fichaName:name, fichaDate:Date.now(), fichaMode:mode };
         return saveProp(extra); }).then(function(r){
           showSavedFicha(r.rec);
-          st.textContent='✓ Ficha guardada en «'+(num('name')||'la propiedad')+'» ('+pages.length+(pages.length===1?' página':' páginas')+')'+(r.isNew?'. La propiedad también quedó guardada en tu lista.':'');
-          window.__lastFicha=pages;
-        });
+          st.textContent='✓ Ficha guardada en «'+(num('name')||'la propiedad')+'» ('+res.n+(res.n===1?' página':' páginas')+')'+(r.isNew?'. La propiedad también quedó guardada en tu lista.':'');
         });
       });
-    }).catch(function(){ st.textContent='No se pudo generar: revisá la conexión a internet e intentá de nuevo.'; });
+    }).catch(function(e){
+      const m=(e&&e.message)||(e&&e.name)||(e?(''+e):'');
+      st.textContent= stage==='cargar' ? 'No se pudo cargar el generador de PDF. Revisá la conexión e intentá de nuevo.'
+        : (m==='memoria'||/memory|memoria/i.test(m)) ? 'El iPhone se quedó sin memoria con tantas fotos. Cerrá la app, abrila de nuevo e intentá otra vez (o usá menos fotos).'
+        : 'No se pudo generar (paso: '+stage+')'+(m?': '+m:'')+'. Cerrá la app, abrila de nuevo e intentá otra vez.';
+    });
   });
 
 
