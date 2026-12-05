@@ -2506,12 +2506,20 @@ function sha256_pure(ascii){
           files.forEach(function(f){ chain=chain.then(function(){ return (f.blob? blobToDataURL(f.blob).then(function(u){ return u.split(',')[1]; }) : Promise.resolve(f.b64)).then(function(b64){
             return GH.api(rp+'/git/blobs',{method:'POST',body:{content:b64,encoding:'base64'}}); }).then(function(b){ entries.push({path:f.path,mode:'100644',type:'blob',sha:b.sha}); }); }); });
           return chain.then(function(){
-            (del||[]).forEach(function(p){ entries.push({path:p,mode:'100644',type:'blob',sha:null}); });
+            if(!(del||[]).length) return null;
+            // solo se borran archivos que de verdad existen (si alguno ya no está, GitHub da error)
+            return GH.api(rp+'/git/trees/'+baseTree+'?recursive=1').then(function(t){
+              const ex={}; ((t&&t.tree)||[]).forEach(function(x){ ex[x.path]=1; });
+              const upl={}; entries.forEach(function(x){ upl[x.path]=1; });
+              del.forEach(function(p){ if(ex[p]&&!upl[p]) entries.push({path:p,mode:'100644',type:'blob',sha:null}); });
+            });
+          }).then(function(){
+            if(!entries.length) return { sha:baseTree, same:true };
             return GH.api(rp+'/git/trees',{method:'POST',body:{base_tree:baseTree,tree:entries}});
           });
         })
-        .then(function(tr){ return GH.api(rp+'/git/commits',{method:'POST',body:{message:msg,tree:tr.sha,parents:[head]}}); })
-        .then(function(nc){ return GH.api(rp+'/git/refs/heads/main',{method:'PATCH',body:{sha:nc.sha}}); });
+        .then(function(tr){ if(tr.same) return null; return GH.api(rp+'/git/commits',{method:'POST',body:{message:msg,tree:tr.sha,parents:[head]}}); })
+        .then(function(nc){ if(!nc) return null; return GH.api(rp+'/git/refs/heads/main',{method:'PATCH',body:{sha:nc.sha}}); });
     }
   };
   (function(){ const c=GH.cfg(); if(c.owner) document.getElementById('gh-owner').value=c.owner; if(c.repo) document.getElementById('gh-repo').value=c.repo; if(c.token) document.getElementById('gh-token').placeholder='Llave guardada (pegá otra para reemplazarla)'; })();
@@ -2684,6 +2692,15 @@ function sha256_pure(ascii){
       // si no se pudo guardar en el dispositivo, igual se publica con lo que está en pantalla
       return { rec:{ id:currentId||('p'+Date.now()), pub:currentPub||{} }, unsaved:true };
     }).then(function(r){
+      // si se van a reutilizar las fotos ya publicadas, revisar que sigan en GitHub
+      const pv=(r.rec.pub&&r.rec.pub[state.fcmode])||null;
+      if(fcPhotos.length||!pv||!pv.photos||!pv.photos.length) return r;
+      stage='revisar';
+      const rp=GH.repoPath();
+      return GH.api(rp+'/git/ref/heads/main').then(function(ref){ return GH.api(rp+'/git/commits/'+ref.object.sha); })
+        .then(function(cm){ return GH.api(rp+'/git/trees/'+cm.tree.sha+'?recursive=1'); })
+        .then(function(t){ const ex={}; ((t&&t.tree)||[]).forEach(function(x){ ex[x.path]=1; }); const miss={}; pv.photos.forEach(function(n){ const p=pv.slug+'/'+n; if(!ex[p]) miss[p]=1; }); r.missing=miss; return r; });
+    }).then(function(r){
       stage='preparar';
       const rec=r.rec; const id=rec.id; const prev=(rec.pub&&rec.pub[mode])||null;
       const d=getData();
@@ -2695,7 +2712,7 @@ function sha256_pure(ascii){
       const stamp=Date.now().toString(36);
       if(imgs){
         photos=fcPhotos.map(function(p,i){ const n=stamp+'-'+(i+1)+'.jpg'; files.push({path:slug+'/'+n, b64:canvasB64(imgToCanvas(p.img,2400),0.9), blob:(p.orig&&/jpe?g/i.test(p.orig.type)&&p.orig.size<3500000)?p.orig:null}); return n; });
-      } else if(prev&&prev.photos&&prev.photos.length){
+      } else if(prev&&prev.photos&&prev.photos.length&&!(r.missing&&prev.photos.some(function(n){ return r.missing[slug+'/'+n]; }))){
         photos=prev.photos.slice();
       } else if(state.photo){
         const n=stamp+'-1.jpg'; files.push({path:slug+'/'+n, b64:canvasB64(imgToCanvas(state.photo,2400),0.9), blob:state.photoBlob||null}); photos=[n];
