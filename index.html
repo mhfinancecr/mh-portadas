@@ -1992,7 +1992,10 @@ function sha256_pure(ascii){
       if(!list.length){ fb('No hay propiedades guardadas para respaldar'); return; }
       return Promise.all(list.map(function(p){
         return Promise.all([blobToDataURL(p.photo), blobToDataURL(p.fichaPdf), Promise.all((p.fichaPages||[]).map(blobToDataURL)), blobToDataURL(p.fichaCover)]).then(function(r){
-          return { id:p.id, updated:p.updated, data:p.data, thumb:p.thumb, photo:r[0], fichaPdf:r[1], fichaPages:r[2], fichaCover:r[3], fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, pub:p.pub||null };
+          const o={ id:p.id, updated:p.updated, data:p.data, thumb:p.thumb, photo:r[0], fichaPdf:r[1], fichaPages:r[2], fichaCover:r[3], fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, pub:p.pub||null };
+          const fs=p.fichas||{}, ks=Object.keys(fs).filter(function(k){ return fs[k]&&fs[k].pdf; });
+          return Promise.all(ks.map(function(k){ const f=fs[k]; return Promise.all([blobToDataURL(f.pdf), Promise.all((f.pages||[]).map(blobToDataURL)), blobToDataURL(f.cover)]).then(function(x){ return [k,{ pdf:x[0], pages:x[1], cover:x[2], name:f.name||null, date:f.date||null }]; }); }))
+            .then(function(arr){ if(arr.length){ o.fichas={}; arr.forEach(function(a){ o.fichas[a[0]]=a[1]; }); } return o; });
         }); }))
         .then(function(items){
           const json=JSON.stringify({ app:'MH Portadas', version:1, exported:new Date().toISOString(), props:items });
@@ -2020,7 +2023,8 @@ function sha256_pure(ascii){
       if(!confirm('¿Restaurar '+items.length+' propiedades? Las que ya estén en tu lista con el mismo registro se reemplazan por la versión del respaldo; las demás se mantienen.')) return;
       Promise.all(items.map(function(p){
         return DB.put(p.id, { id:p.id, updated:p.updated||Date.now(), data:p.data||{}, thumb:p.thumb||'', photo:p.photo?dataURLtoBlob2(p.photo):null,
-          fichaPdf:p.fichaPdf?dataURLtoBlob2(p.fichaPdf):null, fichaPages:(p.fichaPages||[]).map(dataURLtoBlob2).filter(Boolean), fichaCover:p.fichaCover?dataURLtoBlob2(p.fichaCover):null, fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, pub:p.pub||null });
+          fichaPdf:p.fichaPdf?dataURLtoBlob2(p.fichaPdf):null, fichaPages:(p.fichaPages||[]).map(dataURLtoBlob2).filter(Boolean), fichaCover:p.fichaCover?dataURLtoBlob2(p.fichaCover):null, fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, pub:p.pub||null,
+          fichas:p.fichas? Object.keys(p.fichas).reduce(function(m,k){ const f=p.fichas[k]; if(f&&f.pdf) m[k]={ pdf:dataURLtoBlob2(f.pdf), pages:(f.pages||[]).map(dataURLtoBlob2).filter(Boolean), cover:f.cover?dataURLtoBlob2(f.cover):null, name:f.name||null, date:f.date||null }; return m; },{}) : undefined });
       })).then(function(){ refreshList(); fb('✓ '+items.length+' propiedades restauradas'); })
         .catch(function(){ fb('No se pudo restaurar el respaldo'); });
     };
@@ -2041,8 +2045,7 @@ function sha256_pure(ascii){
       const id=o.getAttribute('data-open');
       DB.get('props',id).then(function(p){
         if(!p) return;
-        currentId=id; applySnapshot(p.data); showSavedFicha(p); currentPub=p.pub||null; showWeb();
-        document.getElementById('post-output').value='';
+        currentId=id; document.getElementById('post-output').value=''; applySnapshot(p.data); showSavedFicha(p); currentPub=p.pub||null; showWeb();
         state.photoBlob=p.photo||null;
         DB.put('draft',{id:'draft',photo:state.photoBlob}).catch(function(){});
         function done(){ render(); refreshList(); try{ goTab('portada'); updateCtx(); }catch(e){} fb('✓ «'+(p.data.name||'Propiedad')+'» abierta'); }
@@ -2405,12 +2408,23 @@ function sha256_pure(ascii){
   }
 
   let savedFicha=null; // {pdf, pages, name, date, mode}
+  let lastFichaRec=null;
+  // Cada propiedad guarda dos fichas PDF: una con tus datos (contacto) y otra para corredores (neutra)
+  function fichasOf(p){
+    const f={};
+    if(!p) return f;
+    if(p.fichaPdf && !p.fichas) f[p.fichaMode||'contacto']={ pdf:p.fichaPdf, pages:p.fichaPages||[], cover:p.fichaCover||null, name:p.fichaName||'Ficha.pdf', date:p.fichaDate||null };
+    if(p.fichas) Object.keys(p.fichas).forEach(function(k){ if(p.fichas[k]&&p.fichas[k].pdf) f[k]=p.fichas[k]; });
+    return f;
+  }
   function showSavedFicha(p){
-    const box=document.getElementById('fc-saved');
-    if(p && p.fichaPdf){
-      savedFicha={ pdf:p.fichaPdf, pages:p.fichaPages||[], cover:p.fichaCover||((p.fichaPages||[])[0])||null, name:p.fichaName||'Ficha.pdf', date:p.fichaDate, mode:p.fichaMode };
-      const dt=p.fichaDate? new Date(p.fichaDate).toLocaleDateString('es-CR',{day:'numeric',month:'short',year:'numeric'}) : '';
-      document.getElementById('fc-saved-t').innerHTML='Ficha guardada'+(dt?' el <b>'+dt+'</b>':'')+' · '+(p.fichaMode==='neutra'?'para corredores':'con tus datos')+'. Si cambiás algo, tocá «Generar y guardar ficha» y la reemplaza.';
+    lastFichaRec=p||null;
+    const box=document.getElementById('fc-saved'), mode=state.fcmode||'contacto';
+    const f=fichasOf(p)[mode];
+    if(f){
+      savedFicha={ pdf:f.pdf, pages:f.pages||[], cover:f.cover||((f.pages||[])[0])||null, name:f.name||'Ficha.pdf', date:f.date, mode:mode };
+      const dt=f.date? new Date(f.date).toLocaleDateString('es-CR',{day:'numeric',month:'short',year:'numeric'}) : '';
+      document.getElementById('fc-saved-t').innerHTML='Ficha '+(mode==='neutra'?'para corredores':'con tus datos')+' guardada'+(dt?' el <b>'+dt+'</b>':'')+'. Si cambiás algo, tocá «Generar y guardar ficha» y la reemplaza.';
       box.style.display='block';
     } else { savedFicha=null; box.style.display='none'; }
   }
@@ -2474,8 +2488,11 @@ function sha256_pure(ascii){
         return canvasToBlob(c,0.85);
       })).then(function(prev){
         return canvasToBlob(pages[0].c,0.86).then(function(cover){
-        const extra={ fichaPdf:pdf, fichaPages:prev, fichaCover:cover, fichaName:name, fichaDate:Date.now(), fichaMode:state.fcmode };
-        return saveProp(extra).then(function(r){
+        const mode=state.fcmode||'contacto';
+        return (currentId? DB.get('props',currentId).catch(function(){ return lastFichaRec; }) : Promise.resolve(null)).then(function(old){
+        const fichas=fichasOf(old); fichas[mode]={ pdf:pdf, pages:prev, cover:cover, name:name, date:Date.now() };
+        const extra={ fichas:fichas, fichaPdf:pdf, fichaPages:prev, fichaCover:cover, fichaName:name, fichaDate:Date.now(), fichaMode:mode };
+        return saveProp(extra); }).then(function(r){
           showSavedFicha(r.rec);
           st.textContent='✓ Ficha guardada en «'+(num('name')||'la propiedad')+'» ('+pages.length+(pages.length===1?' página':' páginas')+')'+(r.isNew?'. La propiedad también quedó guardada en tu lista.':'');
           window.__lastFicha=pages;
@@ -2549,6 +2566,7 @@ function sha256_pure(ascii){
     return 'No se pudo conectar: '+((e&&e.message)||'revisá la conexión a internet')+'.';
   }
 
+  function photoSig(){ return fcPhotos.map(function(p){ return (p.orig?(p.orig.size+':'+(p.orig.name||'')):'')+'/'+p.img.width+'x'+p.img.height; }).join('|'); }
   function slugify(t){ return (t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48).replace(/-+$/,''); }
   function canvasB64(c,q){ return c.toDataURL('image/jpeg',q).split(',')[1]; }
   function utf8B64(str){ const bytes=new TextEncoder().encode(str); let bin=''; for(let i=0;i<bytes.length;i+=8192) bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+8192)); return btoa(bin); }
@@ -2679,7 +2697,7 @@ function sha256_pure(ascii){
     ['web-copy','web-share','web-open','web-rm'].forEach(function(id){ document.getElementById(id).style.display=has?'':'none'; });
     document.getElementById('web-pub').textContent=has?'Actualizar ficha web':'Publicar ficha web';
   }
-  document.querySelectorAll('[data-seg="fcmode"] button').forEach(function(b){ b.addEventListener('click', function(){ setTimeout(showWeb,0); }); });
+  document.querySelectorAll('[data-seg="fcmode"] button').forEach(function(b){ b.addEventListener('click', function(){ setTimeout(function(){ showWeb(); showSavedFicha(lastFichaRec); },0); }); });
   function loadPubFor(id){ currentPub=null; showWeb(); if(!id) return; DB.get('props',id).then(function(p){ currentPub=(p&&p.pub)||null; showWeb(); }).catch(function(){}); }
 
   document.getElementById('web-pub').addEventListener('click', function(){
@@ -2694,7 +2712,7 @@ function sha256_pure(ascii){
     }).then(function(r){
       // si se van a reutilizar las fotos ya publicadas, revisar que sigan en GitHub
       const pv=(r.rec.pub&&r.rec.pub[state.fcmode])||null;
-      if(fcPhotos.length||!pv||!pv.photos||!pv.photos.length) return r;
+      if(!pv||!pv.photos||!pv.photos.length||(fcPhotos.length&&pv.sig!==photoSig())) return r;
       stage='revisar';
       const rp=GH.repoPath();
       return GH.api(rp+'/git/ref/heads/main').then(function(ref){ return GH.api(rp+'/git/commits/'+ref.object.sha); })
@@ -2708,9 +2726,14 @@ function sha256_pure(ascii){
       const base=GH.siteBase()+slug+'/';
       const files=[], del=[];
       let photos;
-      const imgs=fcPhotos.length? fcPhotos.map(function(p){ return p.img; }) : null;
+      // si las fotos cargadas son las mismas que ya están publicadas, no se vuelven a subir
+      const sig=fcPhotos.length?photoSig():'';
+      const samePhotos=!!(sig&&prev&&prev.sig===sig&&prev.photos&&prev.photos.length&&!(r.missing&&prev.photos.some(function(n){ return r.missing[slug+'/'+n]; })));
+      const imgs=(fcPhotos.length&&!samePhotos)? fcPhotos.map(function(p){ return p.img; }) : null;
       const stamp=Date.now().toString(36);
-      if(imgs){
+      if(samePhotos){
+        photos=prev.photos.slice();
+      } else if(imgs){
         photos=fcPhotos.map(function(p,i){ const n=stamp+'-'+(i+1)+'.jpg'; files.push({path:slug+'/'+n, b64:canvasB64(imgToCanvas(p.img,2400),0.9), blob:(p.orig&&/jpe?g/i.test(p.orig.type)&&p.orig.size<3500000)?p.orig:null}); return n; });
       } else if(prev&&prev.photos&&prev.photos.length&&!(r.missing&&prev.photos.some(function(n){ return r.missing[slug+'/'+n]; }))){
         photos=prev.photos.slice();
@@ -2718,7 +2741,7 @@ function sha256_pure(ascii){
         const n=stamp+'-1.jpg'; files.push({path:slug+'/'+n, b64:canvasB64(imgToCanvas(state.photo,2400),0.9), blob:state.photoBlob||null}); photos=[n];
       } else { throw new Error('Cargá al menos una foto (en la portada o en «Fotos de la ficha»).'); }
       const ogName='og-'+stamp+'.jpg';
-      files.push({path:slug+'/'+ogName, b64:canvasB64(makeOG((imgs&&imgs[0])||state.photo, d, neutral),0.84)});
+      files.push({path:slug+'/'+ogName, b64:canvasB64(makeOG((fcPhotos[0]&&fcPhotos[0].img)||state.photo, d, neutral),0.84)});
       const html=pageHTML({ d:d, neutral:neutral, op:num('pg-op'), sub:num('status-sub'), condo:num('pg-condo'), piso:num('pg-piso'), deposito:num('pg-deposito'), contrato:num('fc-contrato'), mascotas:num('fc-mascotas'),
         fromPost:!!postForFicha(neutral), phone:num('broker-phone')||'6040-1917', desc:(postForFicha(neutral)||num('fc-desc').trim()), car:postForFicha(neutral)?[]:itemsOf('pg-interior'), am:postForFicha(neutral)?[]:itemsOf('pg-amenidades'), nota:postForFicha(neutral)?'':num('pg-nota').trim(), photos:photos,
         email:num('broker-email')||'mario.herrera@mhfinancecr.com', wa:waLink('visita'), fb:(num('broker-fb')||'').trim(), ig:(num('broker-ig')||'').trim(), ogURL:base+ogName, url:base });
@@ -2730,13 +2753,13 @@ function sha256_pure(ascii){
       st.textContent='Subiendo '+files.length+' archivos a GitHub…'; stage='subir';
       return GH.commit(files, del, (prev?'Actualizar':'Publicar')+' ficha: '+(d.name||slug)).then(function(){
         const allFiles=Object.keys(keep).filter(function(k){ return k!=='.nojekyll'; });
-        const pub=Object.assign({}, rec.pub||{}); pub[mode]={ slug:slug, url:base, files:allFiles, photos:photos, date:Date.now() };
+        const pub=Object.assign({}, rec.pub||{}); pub[mode]={ slug:slug, url:base, files:allFiles, photos:photos, date:Date.now(), sig:(imgs||samePhotos)?sig:((prev&&prev.sig)||'') };
         stage='registrar';
         return DB.get('props',id).then(function(cur){ if(!cur) return; cur.pub=pub; return DB.put(id,cur); }).catch(function(){}).then(function(){
           currentPub=pub; showWeb();
           if(!neutral && !num('fc-link').trim()){ document.getElementById('fc-link').value=base; persist(); }
           refreshList();
-          st.style.color='var(--ok)'; st.textContent='✓ '+(prev?'Actualizada':'Publicada')+'. Puede tardar 1 o 2 minutos en verse en internet.';
+          st.style.color='var(--ok)'; st.textContent='✓ '+(prev?'Actualizada':'Publicada')+'. Puede tardar 1 o 2 minutos en verse en internet.'+((postForFicha(neutral)||num('fc-desc').trim())?'':' Ojo: salió sin descripción porque «Texto de la publicación» está vacío.');
         });
       });
     }).catch(function(e){ st.style.color='var(--brand)';
@@ -2753,7 +2776,7 @@ function sha256_pure(ascii){
     const u=document.getElementById('web-url').textContent;
     if(navigator.share) navigator.share({ url:u }).catch(function(){}); else document.getElementById('web-copy').click();
   });
-  document.getElementById('web-open').addEventListener('click', function(){ window.open(document.getElementById('web-url').textContent,'_blank'); });
+  document.getElementById('web-open').addEventListener('click', function(){ window.open(document.getElementById('web-url').textContent+'?v='+Date.now().toString(36),'_blank'); });
   document.getElementById('web-rm').addEventListener('click', function(){
     const mode=state.fcmode, p=currentPub&&currentPub[mode]; const st=document.getElementById('web-status');
     if(!p||!currentId) return;
