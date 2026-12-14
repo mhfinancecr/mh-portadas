@@ -1972,7 +1972,14 @@ function sha256_pure(ascii){
       return once(store, mode, fn).catch(function(){ try{ dbp&&dbp.then(function(d){ try{ d.close(); }catch(e){} }); }catch(e){} dbp=null; return once(store, mode, fn); });
     }
     return {
-      put:function(id,obj){ return tx(id==='draft'?'misc':'props','readwrite',function(st){ return st.put(obj); }); },
+      put:function(id,obj){
+        const store=id==='draft'?'misc':'props';
+        return tx(store,'readwrite',function(st){ return st.put(obj); }).catch(function(err){
+          // Safari a veces no puede volver a guardar archivos que leyó antes de la base («Error preparing Blob/File data»):
+          // se copian a memoria y se intenta otra vez
+          return freshRec(obj).then(function(o2){ return tx(store,'readwrite',function(st){ return st.put(o2); }); }).catch(function(){ throw err; });
+        });
+      },
       get:function(store,id){ return tx(store,'readonly',function(st){ return st.get(id); }); },
       all:function(){ return tx('props','readonly',function(st){ return st.getAll(); }); },
       del:function(id){ return tx('props','readwrite',function(st){ return st.delete(id); }); }
@@ -2121,6 +2128,21 @@ function sha256_pure(ascii){
       updateCur(list);
       return list;
     }).catch(function(){ document.getElementById('props-list').innerHTML='<div class="pempty">Este navegador no permite guardar propiedades.</div>'; });
+  }
+  function freshBlob(b){
+    if(!b || typeof b.arrayBuffer!=='function' && !(b instanceof Blob)) return Promise.resolve(b||null);
+    const rd = b.arrayBuffer ? b.arrayBuffer() : new Promise(function(res,rej){ const r=new FileReader(); r.onload=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; r.readAsArrayBuffer(b); });
+    return rd.then(function(buf){ return new Blob([buf],{type:b.type||'application/octet-stream'}); }).catch(function(){ return null; });
+  }
+  function freshList(a){ return Promise.all((a||[]).map(freshBlob)).then(function(r){ return r.filter(Boolean); }); }
+  function freshRec(rec){
+    if(!rec||typeof rec!=='object') return Promise.resolve(rec);
+    const o=Object.assign({},rec), jobs=[];
+    ['photo','fichaPdf','fichaCover'].forEach(function(k){ if(o[k] instanceof Blob) jobs.push(freshBlob(o[k]).then(function(v){ o[k]=v; })); });
+    ['fichaPages','fcPhotos'].forEach(function(k){ if(Array.isArray(o[k])) jobs.push(freshList(o[k]).then(function(v){ o[k]=v; })); });
+    if(o.fichas){ const f2={}; Object.keys(o.fichas).forEach(function(k){ const f=o.fichas[k]; if(!f) return; const n=Object.assign({},f); f2[k]=n;
+      jobs.push(Promise.all([freshBlob(f.pdf),freshList(f.pages),freshBlob(f.cover)]).then(function(r){ n.pdf=r[0]; n.pages=r[1]; n.cover=r[2]; if(!n.pdf) delete f2[k]; })); }); o.fichas=f2; }
+    return Promise.all(jobs).then(function(){ return o; });
   }
   function saveProp(extra){
     try{ clearTimeout(_fcSaveT); }catch(e){}
@@ -3076,7 +3098,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 1.0 · 14 dic 2026';
+  window.APP_VERSION='Versión 1.1 · 14 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 </body>
