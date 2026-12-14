@@ -334,6 +334,49 @@ html,body{height:100%!important;overflow:hidden!important;overscroll-behavior:no
 body{padding-bottom:0!important;min-height:0!important}
 #appscroll{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:calc(110px + env(safe-area-inset-bottom));background:#F2F2F7}
 #appscroll header{padding-top:14px!important}
+
+.cn-csv{margin:0 16px 10px;padding:9px;border:0;border-radius:10px;background:#F2F2F7;color:#b3122a;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+/* Dónde está publicada */
+.cn-cur{font-size:14px;color:#6b6b70;margin:-2px 0 12px}
+.cn-cur b{color:#1c1c1e}
+.cn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cn-ch{display:flex;align-items:center;gap:10px;text-align:left;padding:11px 12px;border-radius:12px;border:0;background:#F2F2F7;color:#1c1c1e;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:54px}
+.cn-ch .bx{flex:0 0 22px;height:22px;border-radius:50%;border:1.8px solid #c7c7cc;display:grid;place-items:center;background:#fff}
+.cn-ch .bx svg{width:13px;height:13px;opacity:0}
+.cn-ch .lb{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.cn-ch .lb small{font-weight:500;font-size:12px;color:#8e8e93;margin-top:2px}
+.cn-ch.on{background:rgba(179,18,42,.08)}
+.cn-ch.on .bx{background:#b3122a;border-color:#b3122a;color:#fff}
+.cn-ch.on .bx svg{opacity:1}
+.cn-ch.auto{cursor:default}
+.cn-ch.auto.on .bx{background:#34c759;border-color:#34c759}
+.cn-ch.off{opacity:.55}
+.cn-mbtn{margin-top:12px;width:100%;padding:13px;border-radius:12px;border:0;background:#F2F2F7;color:#b3122a;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+#cn-ov{position:fixed;inset:0;z-index:95;background:#fff;display:none;flex-direction:column;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+#cn-ov.on{display:flex}
+.cn-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+.cn-top b{font-size:20px}
+.cn-top button{border:0;background:none;color:#b3122a;font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+.cn-filt{display:flex;gap:4px;margin:0 16px 10px;padding:3px;background:#EEEEF0;border-radius:10px}
+.cn-filt button{flex:1;border:0;background:none;padding:8px;border-radius:8px;font:inherit;font-size:14px;font-weight:600;color:#1c1c1e;cursor:pointer}
+.cn-filt button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cn-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;border-top:1px solid #e5e5ea}
+#cn-table{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
+#cn-table th{position:sticky;top:0;background:#F9F9FB;z-index:2;font-size:11px;font-weight:600;color:#6b6b70;padding:10px 4px;border-bottom:1px solid #e5e5ea;white-space:nowrap;text-align:center}
+#cn-table th:first-child,#cn-table td:first-child{position:sticky;left:0;z-index:1;background:#fff;text-align:left;min-width:150px;max-width:190px;padding:8px 10px 8px 14px;border-right:1px solid #e5e5ea}
+#cn-table th:first-child{z-index:3;background:#F9F9FB}
+#cn-table td{border-bottom:1px solid #f0f0f2;text-align:center;padding:6px 4px}
+#cn-table td:first-child b{display:block;font-size:13px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cn-table td:first-child small{display:block;color:#8e8e93;font-size:11px;margin-top:2px}
+#cn-table tr.closed td:first-child b{color:#8e8e93;text-decoration:line-through}
+.cn-c{border:0;background:none;width:52px;padding:4px 0;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 auto}
+.cn-c i{width:22px;height:22px;border-radius:50%;border:1.8px solid #d1d1d6;display:grid;place-items:center;font-style:normal;color:#fff;font-size:13px;font-weight:700}
+.cn-c.on i{background:#b3122a;border-color:#b3122a}
+.cn-c.auto.on i{background:#34c759;border-color:#34c759}
+.cn-c.auto{cursor:default}
+.cn-c small{font-size:10px;color:#8e8e93;min-height:12px}
+.cn-note{font-size:12px;color:#8e8e93;padding:10px 16px 14px;line-height:1.4;border-top:1px solid #e5e5ea}
+.cn-empty{padding:30px 16px;color:#8e8e93;text-align:center}
 </style>
 </head>
 <body>
@@ -352,6 +395,18 @@ body{padding-bottom:0!important;min-height:0!important}
   </div>
 </div>
 
+<div id="cn-ov" aria-hidden="true">
+  <div class="cn-top">
+    <b>Propiedades por canal</b>
+    <button id="cn-close" aria-label="Cerrar">Listo</button>
+  </div>
+  <div class="cn-filt">
+    <button data-f="all" class="on">Todas</button><button data-f="miss">Les faltan canales</button>
+  </div>
+  <button id="cn-csv" class="cn-csv">Descargar tabla (Excel / CSV)</button>
+  <div class="cn-scroll"><table id="cn-table"></table></div>
+  <div class="cn-note">Tocá una casilla para marcarla o desmarcarla. <b>Web</b> se marca sola al publicar la ficha web con tus datos (también sale en el catálogo); <b>Rótulo</b> se marca solo si el número del rótulo apunta a esa ficha. «Les faltan canales» no cuenta rótulo ni anuncio pagado, y deja fuera las vendidas y alquiladas.</div>
+</div>
 <div id="appscroll">
 <!-- ===== HEADER ===== -->
 <header>
@@ -398,6 +453,14 @@ body{padding-bottom:0!important;min-height:0!important}
       </div>
       <input type="file" id="bk-file" accept=".json,application/json">
     </div>
+  </div>
+
+  <!-- DÓNDE ESTÁ PUBLICADA -->
+  <div class="card" id="c-canales">
+    <div class="ttl"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span> Dónde está publicada</div>
+    <div class="cn-cur" id="cn-cur"></div>
+    <div class="cn-grid" id="cn-grid"></div>
+    <button class="cn-mbtn" id="cn-matrix">Ver todas las propiedades por canal</button>
   </div>
 
   <!-- FORMATO -->
@@ -1928,9 +1991,118 @@ function sha256_pure(ascii){
     const cur=document.getElementById('props-cur');
     const it=(list||[]).find(function(p){ return p.id===currentId; });
     try{ updateCtx(); }catch(e){}
+    try{ renderCanales(it||null); if(it&&it.pub&&it.pub.contacto&&!_rotulos) loadRotulos().then(function(){ if(_cnRec&&_cnRec.id===it.id) renderCanales(_cnRec); }); }catch(e){}
     cur.innerHTML = it ? 'Editando: <b>'+esc(it.data.name||'Sin nombre')+'</b>. «Guardar» actualiza esta propiedad.' : 'Propiedad sin guardar. «Guardar» la agrega a tu lista.';
   }
   const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+
+  /* ===== Dónde está publicada: casillas por canal y matriz de todas las propiedades ===== */
+  const CANALES=[
+    {k:'fanpage', t:'Fan page', s:'Fan page'},
+    {k:'ig', t:'Instagram', s:'Instagram'},
+    {k:'grupos', t:'Grupos de Facebook', s:'Grupos'},
+    {k:'fbmk', t:'Facebook personal y Marketplace', s:'FB y Mkt'},
+    {k:'iki', t:'IkiHomes', s:'IkiHomes'},
+    {k:'web', t:'Ficha web y catálogo', s:'Web', auto:'web'},
+    {k:'rotulo', t:'Rótulo', s:'Rótulo', auto:'rotulo'},
+    {k:'ads', t:'Anuncio pagado', s:'Pagado'}
+  ];
+  const CN_OPC={rotulo:1, ads:1}; // opcionales: no cuentan como "faltante"
+  const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg>';
+  let _rotulos=null, _rotulosT=0;
+  function loadRotulos(){
+    if(_rotulos&&Date.now()-_rotulosT<300000) return Promise.resolve(_rotulos);
+    const gh=(function(){ try{ return JSON.parse(localStorage.getItem('mh_portadas_gh')||'{}'); }catch(e){ return {}; } })();
+    const owner=gh.owner||'mhfinancecr', repo=gh.repo||'mh-fichas';
+    return fetch('https://'+owner+'.github.io/'+repo+'/rotulos.json?v='+Date.now(),{cache:'no-store'})
+      .then(function(r){ return r.ok?r.json():{}; }).catch(function(){ return {}; })
+      .then(function(j){ _rotulos=j||{}; _rotulosT=Date.now(); return _rotulos; });
+  }
+  function rotuloDe(p){
+    const pub=p&&p.pub&&p.pub.contacto; if(!pub||!_rotulos) return null;
+    const slug=pub.slug; let n=null;
+    Object.keys(_rotulos).forEach(function(k){ const v=String(_rotulos[k]||''); if(v&&slug&&v.indexOf(slug)>=0&&v.indexOf(slug+'-c')<0) n=k; });
+    return n;
+  }
+  function canalEstado(p,c){
+    // devuelve {on, auto, date, note}
+    if(c.auto==='web'){ const pub=p&&p.pub&&p.pub.contacto; return {on:!!pub, auto:true, date:pub&&pub.date, note:pub?'':'Se marca al publicar'}; }
+    const m=(p&&p.canales)||{};
+    if(c.auto==='rotulo'){ const n=rotuloDe(p); if(n) return {on:true, auto:true, date:null, note:'R-'+(String(n).length<2?'0':'')+n}; }
+    return {on:!!m[c.k], auto:false, date:m[c.k]||null, note:''};
+  }
+  function fDia(t){ return t? new Date(t).toLocaleDateString('es-CR',{day:'numeric',month:'short'}).replace('.',''):''; }
+  function cerrada(p){ return /vendid|alquilad/i.test(((p&&p.data)||{})['status-sub']||''); }
+  function faltan(p){ return CANALES.filter(function(c){ return !CN_OPC[c.k] && !canalEstado(p,c).on; }); }
+  let _cnRec=null;
+  function renderCanales(rec){
+    _cnRec=rec||null;
+    const cur=document.getElementById('cn-cur'), grid=document.getElementById('cn-grid');
+    if(!rec){ cur.innerHTML='Guardá la propiedad en tu lista para marcar dónde la publicaste.'; }
+    else { const f=faltan(rec); cur.innerHTML='<b>'+esc((rec.data&&rec.data.name)||'Sin nombre')+'</b> · '+(cerrada(rec)?'cerrada':(f.length?'falta en '+f.length+(f.length===1?' canal':' canales'):'publicada en todos los canales')); }
+    grid.innerHTML=CANALES.map(function(c){
+      const e=canalEstado(rec,c);
+      const sub=e.on?(e.note||(e.date?'Desde el '+fDia(e.date):'Publicada')):(e.note||(rec?'Tocá para marcar':''));
+      return '<button class="cn-ch'+(e.on?' on':'')+(e.auto?' auto':'')+(!rec?' off':'')+'" data-cn="'+c.k+'"><span class="bx">'+CHECK+'</span><span class="lb">'+esc(c.t)+'<small>'+esc(sub)+'</small></span></button>';
+    }).join('');
+  }
+  function toggleCanal(id,k){
+    const c=CANALES.find(function(x){ return x.k===k; }); if(!c) return Promise.resolve();
+    return DB.get('props',id).then(function(rec){
+      if(!rec) return null;
+      const e=canalEstado(rec,c); if(e.auto) return rec;
+      const m=Object.assign({}, rec.canales||{});
+      if(m[k]){ if(!confirm('¿Desmarcar «'+c.t+'» en '+((rec.data&&rec.data.name)||'esta propiedad')+'?')) return rec; delete m[k]; }
+      else m[k]=Date.now();
+      rec.canales=m; return DB.put(id,rec).then(function(){ return rec; });
+    });
+  }
+  document.getElementById('cn-grid').addEventListener('click', function(ev){
+    const b=ev.target.closest('[data-cn]'); if(!b) return;
+    if(!currentId){ fb('Primero guardá la propiedad'); return; }
+    if(b.classList.contains('auto')){ const k=b.getAttribute('data-cn'); fb(k==='web'?'Se marca sola al publicar la ficha web con tus datos':'Se marca sola cuando el rótulo apunta a esta ficha'); if(k==='web'||b.classList.contains('on')) return; }
+    toggleCanal(currentId,b.getAttribute('data-cn')).then(function(rec){ if(rec) renderCanales(rec); }).catch(function(){ fb('No se pudo guardar el cambio'); });
+  });
+  let _cnFilter='all';
+  function renderMatrix(){
+    const tb=document.getElementById('cn-table');
+    return DB.all().then(function(list){
+      list=(list||[]).filter(function(p){ return p&&p.data; }).sort(function(a,b){ return b.updated-a.updated; });
+      if(_cnFilter==='miss') list=list.filter(function(p){ return !cerrada(p)&&faltan(p).length; });
+      if(!list.length){ tb.innerHTML='<tr><td class="cn-empty">'+(_cnFilter==='miss'?'Todas tus propiedades activas están en todos los canales.':'Todavía no guardaste propiedades.')+'</td></tr>'; return; }
+      tb.innerHTML='<thead><tr><th>Propiedad</th>'+CANALES.map(function(c){ return '<th>'+esc(c.s)+'</th>'; }).join('')+'</tr></thead><tbody>'+
+        list.map(function(p){
+          const f=faltan(p).length;
+          return '<tr'+(cerrada(p)?' class="closed"':'')+'><td><b>'+esc(p.data.name||'Sin nombre')+'</b><small>'+(cerrada(p)?esc(p.data['status-sub']):(f?'Faltan '+f:'Completa'))+'</small></td>'+
+            CANALES.map(function(c){ const e=canalEstado(p,c);
+              return '<td><button class="cn-c'+(e.on?' on':'')+(e.auto?' auto':'')+'" data-id="'+p.id+'" data-k="'+c.k+'" aria-label="'+esc(c.t)+'"><i>'+(e.on?'✓':'')+'</i><small>'+esc(e.on?(e.auto&&e.note?e.note:fDia(e.date)):'')+'</small></button></td>'; }).join('')+'</tr>';
+        }).join('')+'</tbody>';
+    });
+  }
+  document.getElementById('cn-table').addEventListener('click', function(ev){
+    const b=ev.target.closest('.cn-c'); if(!b||b.classList.contains('auto')&&b.classList.contains('on')) return;
+    const id=b.getAttribute('data-id'), k=b.getAttribute('data-k'); if(k==='web') return;
+    toggleCanal(id,k).then(function(rec){ renderMatrix(); if(rec&&id===currentId) renderCanales(rec); });
+  });
+  document.querySelectorAll('.cn-filt button').forEach(function(b){ b.addEventListener('click', function(){
+    document.querySelectorAll('.cn-filt button').forEach(function(x){ x.classList.toggle('on', x===b); }); _cnFilter=b.getAttribute('data-f'); renderMatrix(); }); });
+  document.getElementById('cn-matrix').addEventListener('click', function(){
+    const ov=document.getElementById('cn-ov'); ov.classList.add('on'); ov.setAttribute('aria-hidden','false');
+    renderMatrix(); loadRotulos().then(renderMatrix);
+  });
+  document.getElementById('cn-close').addEventListener('click', function(){ const ov=document.getElementById('cn-ov'); ov.classList.remove('on'); ov.setAttribute('aria-hidden','true'); });
+
+  document.getElementById('cn-csv').addEventListener('click', function(){
+    loadRotulos().then(function(){ return DB.all(); }).then(function(list){
+      list=(list||[]).filter(function(p){ return p&&p.data; }).sort(function(a,b){ return b.updated-a.updated; });
+      const q=function(v){ v=String(v==null?'':v); return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+      const rows=[['Propiedad','Ubicación','Estado'].concat(CANALES.map(function(c){ return c.t; }))];
+      list.forEach(function(p){ const d=p.data;
+        rows.push([d.name||'Sin nombre', d.location||'', [d.status,d['status-sub']].filter(Boolean).join(' + ')].concat(CANALES.map(function(c){ const e=canalEstado(p,c); return e.on?(e.note||('Sí'+(e.date?' ('+new Date(e.date).toLocaleDateString('es-CR')+')':''))):''; }))); });
+      const csv='﻿'+rows.map(function(r){ return r.map(q).join(';'); }).join('\r\n');
+      const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); const a=document.createElement('a'); a.href=u; a.download='Propiedades por canal.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },5000);
+    });
+  });
   function refreshList(){
     return DB.all().then(function(list){
       list=(list||[]).sort(function(a,b){ return b.updated-a.updated; });
@@ -1992,7 +2164,7 @@ function sha256_pure(ascii){
       if(!list.length){ fb('No hay propiedades guardadas para respaldar'); return; }
       return Promise.all(list.map(function(p){
         return Promise.all([blobToDataURL(p.photo), blobToDataURL(p.fichaPdf), Promise.all((p.fichaPages||[]).map(blobToDataURL)), blobToDataURL(p.fichaCover)]).then(function(r){
-          const o={ id:p.id, updated:p.updated, data:p.data, thumb:p.thumb, photo:r[0], fichaPdf:r[1], fichaPages:r[2], fichaCover:r[3], fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, pub:p.pub||null };
+          const o={ id:p.id, updated:p.updated, data:p.data, thumb:p.thumb, photo:r[0], fichaPdf:r[1], fichaPages:r[2], fichaCover:r[3], fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, pub:p.pub||null, canales:p.canales||null };
           const fs=p.fichas||{}, ks=Object.keys(fs).filter(function(k){ return fs[k]&&fs[k].pdf; });
           return Promise.all(ks.map(function(k){ const f=fs[k]; return Promise.all([blobToDataURL(f.pdf), Promise.all((f.pages||[]).map(blobToDataURL)), blobToDataURL(f.cover)]).then(function(x){ return [k,{ pdf:x[0], pages:x[1], cover:x[2], name:f.name||null, date:f.date||null }]; }); }))
             .then(function(arr){ if(arr.length){ o.fichas={}; arr.forEach(function(a){ o.fichas[a[0]]=a[1]; }); } return o; });
@@ -2023,7 +2195,7 @@ function sha256_pure(ascii){
       if(!confirm('¿Restaurar '+items.length+' propiedades? Las que ya estén en tu lista con el mismo registro se reemplazan por la versión del respaldo; las demás se mantienen.')) return;
       Promise.all(items.map(function(p){
         return DB.put(p.id, { id:p.id, updated:p.updated||Date.now(), data:p.data||{}, thumb:p.thumb||'', photo:p.photo?dataURLtoBlob2(p.photo):null,
-          fichaPdf:p.fichaPdf?dataURLtoBlob2(p.fichaPdf):null, fichaPages:(p.fichaPages||[]).map(dataURLtoBlob2).filter(Boolean), fichaCover:p.fichaCover?dataURLtoBlob2(p.fichaCover):null, fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, pub:p.pub||null,
+          fichaPdf:p.fichaPdf?dataURLtoBlob2(p.fichaPdf):null, fichaPages:(p.fichaPages||[]).map(dataURLtoBlob2).filter(Boolean), fichaCover:p.fichaCover?dataURLtoBlob2(p.fichaCover):null, fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, pub:p.pub||null, canales:p.canales||null,
           fichas:p.fichas? Object.keys(p.fichas).reduce(function(m,k){ const f=p.fichas[k]; if(f&&f.pdf) m[k]={ pdf:dataURLtoBlob2(f.pdf), pages:(f.pages||[]).map(dataURLtoBlob2).filter(Boolean), cover:f.cover?dataURLtoBlob2(f.cover):null, name:f.name||null, date:f.date||null }; return m; },{}) : undefined });
       })).then(function(){ refreshList(); fb('✓ '+items.length+' propiedades restauradas'); })
         .catch(function(){ fb('No se pudo restaurar el respaldo'); });
@@ -2818,7 +2990,7 @@ function sha256_pure(ascii){
       portada:{t:'Portada', ids:['c-stage','c-formato','c-diseno','c-foto','c-datos','c-descarga']},
       post:{t:'Publicación', ids:['post-acc']},
       ficha:{t:'Ficha', ids:['fc-acc']},
-      props:{t:'Propiedades', ids:['props-acc']},
+      props:{t:'Propiedades', ids:['props-acc','c-canales']},
       ajustes:{t:'Ajustes', ids:['c-contacto','gh-acc']}
     };
     Object.keys(tabs).forEach(function(k){
