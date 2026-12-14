@@ -391,6 +391,7 @@ body{padding-bottom:0!important;min-height:0!important}
       <input id="passInput" type="password" placeholder="Contraseña" autocomplete="off" autocapitalize="off" autocorrect="off">
     </div>
     <button id="unlockBtn">Entrar</button>
+    <div class="appver" style="margin-top:14px;font-size:11px;color:rgba(255,255,255,.7);letter-spacing:.04em"></div>
     <div id="passErr">Contraseña incorrecta. Probá de nuevo.</div>
   </div>
 </div>
@@ -745,7 +746,7 @@ body{padding-bottom:0!important;min-height:0!important}
     </div>
   </div>
 
-  <div class="foot">MH Finance Costa Rica · Generador de portadas</div>
+  <div class="foot">MH Finance Costa Rica · Generador de portadas<br><span class="appver" style="font-weight:600"></span></div>
 </main>
 </div>
 
@@ -2122,6 +2123,7 @@ function sha256_pure(ascii){
     }).catch(function(){ document.getElementById('props-list').innerHTML='<div class="pempty">Este navegador no permite guardar propiedades.</div>'; });
   }
   function saveProp(extra){
+    try{ clearTimeout(_fcSaveT); }catch(e){}
     const isNew=!currentId;
     const id=currentId||('p'+Date.now());
     const data=snapshot(); delete data.currentId;
@@ -2621,6 +2623,11 @@ function sha256_pure(ascii){
     if(p.fichas) Object.keys(p.fichas).forEach(function(k){ if(p.fichas[k]&&p.fichas[k].pdf) f[k]=p.fichas[k]; });
     return f;
   }
+  function fichasResumen(p,plain){
+    const fs=fichasOf(p), fd=function(t){ return t? new Date(t).toLocaleDateString('es-CR',{day:'numeric',month:'short'}).replace('.',''):''; };
+    const t='Guardadas en esta propiedad: con tus datos '+(fs.contacto?'✓ '+fd(fs.contacto.date):'—')+' · para corredores '+(fs.neutra?'✓ '+fd(fs.neutra.date):'—')+'.';
+    return plain? ' '+t : '<br><small style="opacity:.75">'+t+'</small>';
+  }
   function showSavedFicha(p){
     lastFichaRec=p||null;
     const box=document.getElementById('fc-saved'), mode=state.fcmode||'contacto';
@@ -2628,9 +2635,11 @@ function sha256_pure(ascii){
     if(f){
       savedFicha={ pdf:f.pdf, pages:f.pages||[], cover:f.cover||((f.pages||[])[0])||null, name:f.name||'Ficha.pdf', date:f.date, mode:mode };
       const dt=f.date? new Date(f.date).toLocaleDateString('es-CR',{day:'numeric',month:'short',year:'numeric'}) : '';
-      document.getElementById('fc-saved-t').innerHTML='Ficha '+(mode==='neutra'?'para corredores':'con tus datos')+' guardada'+(dt?' el <b>'+dt+'</b>':'')+'. Si cambiás algo, tocá «Generar y guardar ficha» y la reemplaza.';
+      document.getElementById('fc-saved-t').innerHTML='Ficha '+(mode==='neutra'?'para corredores':'con tus datos')+' guardada'+(dt?' el <b>'+dt+'</b>':'')+'. Si cambiás algo, tocá «Generar y guardar ficha» y la reemplaza.'+fichasResumen(p);
       box.style.display='block';
     } else { savedFicha=null; box.style.display='none'; }
+    const st=document.getElementById('fc-status'); if(st && p && !f){ st.textContent=(Object.keys(fichasOf(p)).length? 'Esta versión todavía no tiene ficha guardada.'+fichasResumen(p,true) : ''); }
+    else if(st && f && /todavía no tiene ficha/.test(st.textContent)) st.textContent='';
   }
   function shareText(){
     const d=getData(), neutral=(savedFicha&&savedFicha.mode==='neutra');
@@ -3064,6 +3073,11 @@ function sha256_pure(ascii){
   render();
 })();
 
+</script>
+<script>
+  /* Versión de la app: cambia en cada actualización */
+  window.APP_VERSION='Versión 1.0 · 14 dic 2026';
+  document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 </body>
 </html>
