@@ -2047,7 +2047,7 @@ function sha256_pure(ascii){
       const c=ev.target.closest('[data-copy]'), s=ev.target.closest('[data-share]'); const L=myLinks();
       if(c){ const k=c.getAttribute('data-copy'); copyText(L[k].url).then(function(){ lkFb('✓ Enlace copiado: pegalo donde quieras'); }).catch(function(){ lkFb('No se pudo copiar'); }); }
       if(s){ const k=s.getAttribute('data-share'), it=L[k];
-        if(navigator.share){ navigator.share({title:'MH Finance Costa Rica', text:it.t, url:it.url}).catch(function(){}); }
+        if(navigator.share){ navigator.share({url:it.url}).catch(function(){}); }
         else copyText(it.url).then(function(){ lkFb('✓ Enlace copiado: pegalo en WhatsApp'); }); }
     });
   })();
@@ -3145,7 +3145,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 1.2 · 14 dic 2026';
+  window.APP_VERSION='Versión 1.3 · 14 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 </body>
