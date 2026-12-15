@@ -1874,7 +1874,11 @@ function sha256_pure(ascii){
     c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
     c.toBlob(function(b){ cb(b); }, 'image/jpeg', q);
   }
-  function blobToImg(blob, cb){ const u=URL.createObjectURL(blob); const im=new Image(); im.onload=function(){ cb(im); }; im.onerror=function(){ cb(null); }; im.src=u; }
+  function blobToImg(blob, cb){ const u=URL.createObjectURL(blob); const im=new Image(); let done=false; im.onload=function(){ if(done) return; done=true; im.onload=im.onerror=null; cb(im); setTimeout(function(){ URL.revokeObjectURL(u); },0); }; im.onerror=function(){ if(done) return; done=true; im.onload=im.onerror=null; URL.revokeObjectURL(u); cb(null); }; im.src=u; }
+  // Decodifica una foto, la reduce a maxDim y suelta la original (para no agotar la memoria del iPhone)
+  function decodeScaled(blob, maxDim){ return new Promise(function(res){ if(!blob){ res(null); return; } blobToImg(blob,function(im){ if(!im){ res(null); return; } let c=null; try{ c=imgToCanvas(im,maxDim); }catch(e){} try{ im.src=''; }catch(e){} res(c); }); }); }
+  function releaseFcImgs(){ fcPhotos.forEach(function(p){ if(p.img){ try{ p.img.width=0; p.img.height=0; }catch(e){} p.img=null; } }); }
+  function ensureFcImgs(){ let ch=Promise.resolve(); fcPhotos.forEach(function(p,i){ ch=ch.then(function(){ if(p.img) return; return decodeScaled(p.orig, i===0?2200:1400).then(function(c){ p.img=c; }); }); }); return ch; }
   /* ===== Aviso de foto de baja calidad ===== */
   function photoLuma(im){
     try{ const c=document.createElement('canvas'); c.width=64; c.height=64; const x=c.getContext('2d'); x.drawImage(im,0,0,64,64);
@@ -2388,7 +2392,7 @@ function sha256_pure(ascii){
         const r=new FileReader(); r.onload=function(ev){ const im=new Image(); im.onload=function(){
           shrinkToBlob(im, function(blob){ blobToImg(blob||f, function(im2){ const orig=blob||f;
             const c=document.createElement('canvas'); c.width=120; c.height=120; const x=c.getContext('2d'); const w=im2.width,h=im2.height,k=Math.max(120/w,120/h); x.drawImage(im2,(120-w*k)/2,(120-h*k)/2,w*k,h*k);
-            fcPhotos.push({img:im2, orig:orig, thumb:c.toDataURL('image/jpeg',.7)}); res();
+            fcPhotos.push({img:null, orig:orig, w:im2.width, h:im2.height, thumb:c.toDataURL('image/jpeg',.7)}); try{ im2.src=''; }catch(e){} res();
           }); }, 2600, 0.92);
         }; im.onerror=function(){ res(); }; im.src=ev.target.result; }; r.readAsDataURL(f);
       }); });
@@ -2411,7 +2415,7 @@ function sha256_pure(ascii){
     const tok=++_fcLoadTok; fcPhotos.length=0; fcRenderList();
     const list=(rec&&rec.fcPhotos)||[]; if(!list.length) return Promise.resolve();
     let chain=Promise.resolve();
-    list.forEach(function(b){ chain=chain.then(function(){ return new Promise(function(res){ if(!b){ res(); return; } blobToImg(b,function(im){ if(im&&tok===_fcLoadTok) fcPhotos.push({img:im, orig:b, thumb:fcThumb(im)}); res(); }); }); }); });
+    list.forEach(function(b){ chain=chain.then(function(){ return new Promise(function(res){ if(!b){ res(); return; } blobToImg(b,function(im){ if(im&&tok===_fcLoadTok) fcPhotos.push({img:null, orig:b, w:im.width, h:im.height, thumb:fcThumb(im)}); if(im){ try{ im.src=''; }catch(e){} } res(); }); }); }); });
     return chain.then(function(){ if(tok===_fcLoadTok) fcRenderList(); });
   }
 
@@ -2847,24 +2851,26 @@ function sha256_pure(ascii){
       return chain.then(function(){ return { doc:doc, prev:prev, cover:cover, n:pages.length }; }, function(e){ freePages(pages); throw e; });
     }
     loadJsPDF().then(function(J){
-      return Promise.resolve().then(function(){ return make(J); }).catch(function(e){
+      stage='fotos';
+      return ensureFcImgs().then(function(){ return make(J); }).catch(function(e){
         if(PS>1.5){ PS=1.5; st.textContent='Generando ficha (modo liviano)…'; return Promise.resolve().then(function(){ return make(J); }).finally(function(){ PS=2; }); }
         throw e;
       }).then(function(res){
       stage='guardar';
       const safe=(num('name')||'propiedad').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]+/g,'_');
       const name='Ficha_'+safe+(state.fcmode==='neutra'?'_corredores':'')+'.pdf';
-      const pdf=res.doc.output('blob'), prev=res.prev, cover=res.cover;
+      const pdf=res.doc.output('blob'), prev=res.prev, cover=res.cover; releaseFcImgs();
         const mode=state.fcmode||'contacto';
         return (currentId? DB.get('props',currentId).catch(function(){ return lastFichaRec; }) : Promise.resolve(null)).then(function(old){
         const fichas=fichasOf(old); fichas[mode]={ pdf:pdf, pages:prev, cover:cover, name:name, date:Date.now() };
-        const extra={ fichas:fichas, fichaPdf:pdf, fichaPages:prev, fichaCover:cover, fichaName:name, fichaDate:Date.now(), fichaMode:mode };
+        const extra={ fichas:fichas, fichaPdf:null, fichaPages:null, fichaCover:null, fichaName:name, fichaDate:Date.now(), fichaMode:mode };
         return saveProp(extra); }).then(function(r){
           showSavedFicha(r.rec);
           st.textContent='✓ Ficha guardada en «'+(num('name')||'la propiedad')+'» ('+res.n+(res.n===1?' página':' páginas')+')'+(r.isNew?'. La propiedad también quedó guardada en tu lista.':'');
         });
       });
     }).catch(function(e){
+      releaseFcImgs();
       const m=(e&&e.message)||(e&&e.name)||(e?(''+e):'');
       st.textContent= stage==='cargar' ? 'No se pudo cargar el generador de PDF. Revisá la conexión e intentá de nuevo.'
         : (m==='memoria'||/memory|memoria/i.test(m)) ? 'El iPhone se quedó sin memoria con tantas fotos. Cerrá la app, abrila de nuevo e intentá otra vez (o usá menos fotos).'
@@ -2890,7 +2896,7 @@ function sha256_pure(ascii){
       return GH.api(rp+'/git/ref/heads/main').then(function(ref){ head=ref.object.sha; return GH.api(rp+'/git/commits/'+head); })
         .then(function(cm){ baseTree=cm.tree.sha;
           let chain=Promise.resolve(); const entries=[];
-          files.forEach(function(f){ chain=chain.then(function(){ return (f.blob? blobToDataURL(f.blob).then(function(u){ return u.split(',')[1]; }) : Promise.resolve(f.b64)).then(function(b64){
+          files.forEach(function(f){ chain=chain.then(function(){ return (f.blob? blobToDataURL(f.blob).then(function(u){ return u.split(',')[1]; }) : f.mk? f.mk() : Promise.resolve(f.b64)).then(function(b64){
             return GH.api(rp+'/git/blobs',{method:'POST',body:{content:b64,encoding:'base64'}}); }).then(function(b){ entries.push({path:f.path,mode:'100644',type:'blob',sha:b.sha}); }); }); });
           return chain.then(function(){
             if(!(del||[]).length) return null;
@@ -2936,7 +2942,7 @@ function sha256_pure(ascii){
     return 'No se pudo conectar: '+((e&&e.message)||'revisá la conexión a internet')+'.';
   }
 
-  function photoSig(){ return fcPhotos.map(function(p){ return (p.orig?p.orig.size:'')+'/'+p.img.width+'x'+p.img.height; }).join('|'); }
+  function photoSig(){ return fcPhotos.map(function(p){ return (p.orig?p.orig.size:'')+'/'+(p.w||0)+'x'+(p.h||0); }).join('|'); }
   function slugify(t){ return (t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48).replace(/-+$/,''); }
   function canvasB64(c,q){ return c.toDataURL('image/jpeg',q).split(',')[1]; }
   function utf8B64(str){ const bytes=new TextEncoder().encode(str); let bin=''; for(let i=0;i<bytes.length;i+=8192) bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+8192)); return btoa(bin); }
@@ -3090,6 +3096,8 @@ function sha256_pure(ascii){
         .then(function(cm){ return GH.api(rp+'/git/trees/'+cm.tree.sha+'?recursive=1'); })
         .then(function(t){ const ex={}; ((t&&t.tree)||[]).forEach(function(x){ ex[x.path]=1; }); const miss={}; pv.photos.forEach(function(n){ const p=pv.slug+'/'+n; if(!ex[p]) miss[p]=1; }); r.missing=miss; return r; });
     }).then(function(r){
+      return (fcPhotos.length&&fcPhotos[0].orig? decodeScaled(fcPhotos[0].orig,1400) : Promise.resolve(null)).then(function(og){ r.ogSrc=og; return r; });
+    }).then(function(r){
       stage='preparar';
       const rec=r.rec; const id=rec.id; const prev=(rec.pub&&rec.pub[mode])||null;
       const d=getData();
@@ -3100,19 +3108,19 @@ function sha256_pure(ascii){
       // si las fotos cargadas son las mismas que ya están publicadas, no se vuelven a subir
       const sig=fcPhotos.length?photoSig():'';
       const samePhotos=!!(sig&&prev&&prev.sig===sig&&prev.photos&&prev.photos.length&&!(r.missing&&prev.photos.some(function(n){ return r.missing[slug+'/'+n]; })));
-      const imgs=(fcPhotos.length&&!samePhotos)? fcPhotos.map(function(p){ return p.img; }) : null;
+      const imgs=(fcPhotos.length&&!samePhotos)? fcPhotos.slice() : null;
       const stamp=Date.now().toString(36);
       if(samePhotos){
         photos=prev.photos.slice();
       } else if(imgs){
-        photos=fcPhotos.map(function(p,i){ const n=stamp+'-'+(i+1)+'.jpg'; files.push({path:slug+'/'+n, b64:canvasB64(imgToCanvas(p.img,2400),0.9), blob:(p.orig&&/jpe?g/i.test(p.orig.type)&&p.orig.size<3500000)?p.orig:null}); return n; });
+        photos=fcPhotos.map(function(p,i){ const n=stamp+'-'+(i+1)+'.jpg'; const okBlob=(p.orig&&/jpe?g/i.test(p.orig.type)&&p.orig.size<3500000)?p.orig:null; files.push({path:slug+'/'+n, blob:okBlob, mk: okBlob?null:function(){ return decodeScaled(p.orig,2400).then(function(c){ const b=canvasB64(c,0.9); c.width=0; return b; }); }}); return n; });
       } else if(prev&&prev.photos&&prev.photos.length&&!(r.missing&&prev.photos.some(function(n){ return r.missing[slug+'/'+n]; }))){
         photos=prev.photos.slice();
       } else if(state.photo){
         const n=stamp+'-1.jpg'; files.push({path:slug+'/'+n, b64:canvasB64(imgToCanvas(state.photo,2400),0.9), blob:state.photoBlob||null}); photos=[n];
       } else { throw new Error('Cargá al menos una foto (en la portada o en «Fotos de la ficha»).'); }
       const ogName='og-'+stamp+'.jpg';
-      files.push({path:slug+'/'+ogName, b64:canvasB64(makeOG((fcPhotos[0]&&fcPhotos[0].img)||state.photo, d, neutral),0.84)});
+      files.push({path:slug+'/'+ogName, b64:canvasB64(makeOG(r.ogSrc||state.photo, d, neutral),0.84)});
       const html=pageHTML({ d:d, neutral:neutral, op:num('pg-op'), sub:num('status-sub'), condo:num('pg-condo'), piso:num('pg-piso'), deposito:num('pg-deposito'), contrato:num('fc-contrato'), mascotas:num('fc-mascotas'),
         fromPost:!!postForFicha(neutral), phone:num('broker-phone')||'6040-1917', desc:(postForFicha(neutral)||num('fc-desc').trim()), car:postForFicha(neutral)?[]:itemsOf('pg-interior'), am:postForFicha(neutral)?[]:itemsOf('pg-amenidades'), nota:postForFicha(neutral)?'':num('pg-nota').trim(), photos:photos,
         email:num('broker-email')||'mario.herrera@mhfinancecr.com', wa:waLink('visita'), fb:(num('broker-fb')||'').trim(), ig:(num('broker-ig')||'').trim(), ogURL:base+ogName, url:base });
@@ -3213,7 +3221,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 1.4 · 15 dic 2026';
+  window.APP_VERSION='Versión 1.5 · 15 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 </body>
