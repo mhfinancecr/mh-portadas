@@ -170,6 +170,11 @@
   .pitem .del{flex:0 0 auto;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted2)}
   .pitem .del:hover{color:var(--brand);background:var(--brand-soft)}
   .pitem .del svg{width:17px;height:17px}
+  .pitem{flex-wrap:wrap}
+  .negsel{order:3;flex:1 0 100%;margin:0 0 0 65px;max-width:calc(100% - 65px);font-size:12.5px;font-weight:600;padding:7px 8px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--paper)}
+  .pitem.neg-cerrada .th,.pitem.neg-perdida .th{filter:grayscale(.7);opacity:.75}
+  .negchip{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:6px;margin-left:6px;vertical-align:middle;background:#1a1a1a;color:#fff}
+  .negchip.perdida{background:#8a8a8a}
   .pempty{font-size:12.5px;color:var(--muted2);text-align:center;padding:10px 0 2px}
   .pmain{display:flex;align-items:center;gap:11px;flex:1;min-width:0;text-align:left}
   .dl.both{grid-column:1 / -1;background:linear-gradient(135deg,#C29A45,#8F6A22);box-shadow:0 10px 26px -10px rgba(143,106,34,.55)}
@@ -769,6 +774,16 @@ body{padding-bottom:0!important;min-height:0!important}
         <button class="new" id="gh-clear">Borrar llave</button>
       </div>
       <div id="gh-status" style="text-align:center;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:10px;min-height:18px"></div>
+      <div class="ophint" style="margin-top:16px"><b>Conexión con MH Gestión.</b> Cada vez que guardás una propiedad o le cambiás el estado, MH Portadas publica un archivo <b>cifrado</b> con los estados de tus propiedades. Solo MH Gestión, con la misma clave, lo puede leer. Usá la misma clave en las dos apps y en cada dispositivo.</div>
+      <div class="field">
+        <label class="lab">Clave de sincronización (mínimo 10 caracteres)</label>
+        <input id="sync-key" class="inp" type="password" placeholder="Escribí una frase que solo vos sepás" autocomplete="off" autocapitalize="off" autocorrect="off">
+      </div>
+      <div class="pbtns">
+        <button class="save" id="sync-save">Guardar clave y sincronizar</button>
+        <button class="new" id="sync-now">Sincronizar ahora</button>
+      </div>
+      <div id="sync-status" style="text-align:center;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:10px;min-height:18px"></div>
     </div>
   </div>
 
@@ -2091,7 +2106,7 @@ function sha256_pure(ascii){
     return {on:!!m[c.k], auto:false, date:m[c.k]||null, note:''};
   }
   function fDia(t){ return t? new Date(t).toLocaleDateString('es-CR',{day:'numeric',month:'short'}).replace('.',''):''; }
-  function cerrada(p){ return /vendid|alquilad/i.test(((p&&p.data)||{})['status-sub']||''); }
+  function cerrada(p){ return negOf(p).estado!=='disponible'; }
   function faltan(p){ return CANALES.filter(function(c){ return !CN_OPC[c.k] && !canalEstado(p,c).on; }); }
   let _cnRec=null;
   function renderCanales(rec){
@@ -2169,11 +2184,12 @@ function sha256_pure(ascii){
       const box=document.getElementById('props-list');
       if(!list.length){ box.innerHTML='<div class="pempty">Todavía no guardaste propiedades.</div>'; updateCur(list); return list; }
       box.innerHTML=list.map(function(p){
-        const d=p.data, dt=new Date(p.updated);
+        const d=p.data, dt=new Date(p.updated), ng=negOf(p), nop=opOf(d);
         const meta=[d.location, [d.status, d['status-sub']].filter(Boolean).join(' + '), (d.price?d.currency+d.price:'')].filter(Boolean).join(' · ');
-        return '<div class="pitem'+(p.id===currentId?' cur':'')+'"><button class="pmain" data-open="'+p.id+'">'+
+        return '<div class="pitem'+(p.id===currentId?' cur':'')+' neg-'+ng.estado+'"><button class="pmain" data-open="'+p.id+'">'+
           (p.thumb?'<img class="th" alt="" src="'+p.thumb+'">':'<span class="th"></span>')+
-          '<span class="tx"><b>'+esc(d.name||'Sin nombre')+(p.fichaPdf?'<span class="pdfb">FICHA</span>':'')+((p.pub&&(p.pub.contacto||p.pub.neutra))?'<span class="pdfb">WEB</span>':'')+'</b><span>'+esc(meta)+'</span><small>Guardada '+dt.toLocaleDateString('es-CR',{day:'numeric',month:'short',year:'numeric'})+'</small></span></button>'+
+          '<span class="tx"><b>'+esc(d.name||'Sin nombre')+(p.fichaPdf?'<span class="pdfb">FICHA</span>':'')+((p.pub&&((p.pub.contacto&&!p.pub.contacto.oculta)||(p.pub.neutra&&!p.pub.neutra.oculta)))?'<span class="pdfb">WEB</span>':'')+(ng.estado!=='disponible'?'<span class="negchip '+ng.estado+'">'+negLabel(ng.estado,nop).toUpperCase()+'</span>':'')+'</b><span>'+esc(meta)+'</span><small>Guardada '+dt.toLocaleDateString('es-CR',{day:'numeric',month:'short',year:'numeric'})+'</small></span></button>'+
+          '<select class="negsel" data-neg="'+p.id+'" aria-label="Estado del negocio">'+['disponible','cerrada','perdida'].map(function(e){ return '<option value="'+e+'"'+(e===ng.estado?' selected':'')+'>'+negLabel(e,nop)+'</option>'; }).join('')+'</select>'+
           '<button class="del" data-del="'+p.id+'" aria-label="Borrar '+esc(d.name||'propiedad')+'">'+TRASH+'</button></div>';
       }).join('');
       updateCur(list);
@@ -2202,7 +2218,7 @@ function sha256_pure(ascii){
     const data=snapshot(); delete data.currentId;
     return (isNew?Promise.resolve(null):DB.get('props',id)).then(function(old){
       const rec=Object.assign({}, old||{}, { id:id, updated:Date.now(), data:data, photo:state.photoBlob||null, thumb:makeThumb(), fcPhotos:fcPhotos.map(function(p){ return p.orig; }).filter(Boolean) }, extra||{});
-      return DB.put(id, rec).then(function(){ currentId=id; persist(); refreshList(); return {isNew:isNew, rec:rec}; });
+      return DB.put(id, rec).then(function(){ currentId=id; persist(); refreshList(); try{ syncSoon(); }catch(e){} return {isNew:isNew, rec:rec}; });
     });
   }
   document.getElementById('props-save').addEventListener('click', function(){
@@ -3169,6 +3185,143 @@ function sha256_pure(ascii){
   });
 
 
+  /* ===== Estado del negocio + conexión cifrada con MH Gestión ===== */
+  // Estados: disponible (se muestra en el catálogo) · cerrada (alquilada o vendida) · perdida (negocio perdido o retirada).
+  // Las cerradas y perdidas salen del catálogo público pero quedan en tu lista. Cada reactivación abre un «ciclo» nuevo.
+  function negOf(p){
+    const n=(p&&p.neg)||{}; const d=(p&&p.data)||{};
+    let e=n.estado; if(!e) e=/vendid|alquilad/i.test(d['status-sub']||'')?'cerrada':'disponible';
+    const born=parseInt(String((p&&p.id)||'').replace(/\D/g,''),10);
+    return { estado:e, ciclo:n.ciclo||1, desde:n.desde||(born>1e12?born:((p&&p.updated)||Date.now())), u:n.u||0 };
+  }
+  function opOf(d){ d=d||{}; if(d['pg-op']==='venta'||d['pg-op']==='alquiler') return d['pg-op']; return /VENDE/i.test(d.status||'')?'venta':'alquiler'; }
+  function negLabel(e,op){ return e==='cerrada'?(op==='venta'?'Vendida':'Alquilada'):e==='perdida'?'Perdida':'Disponible'; }
+  function noDispHTML(name){
+    let ph=(num('broker-phone')||'60401917').replace(/\D/g,''); if(ph.length===8) ph='506'+ph;
+    const wa='https://wa.me/'+ph+'?text='+encodeURIComponent('Hola Mario, vi que la propiedad «'+(name||'')+'» ya no está disponible. ¿Tenés algo parecido?');
+    return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      +'<meta name="robots" content="noindex"><meta name="mh-estado" content="no-disponible">'
+      +'<title>Propiedad no disponible · MH Finance</title>'
+      +'<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#F6F1EA;color:#1a1a1a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}'
+      +'.c{max-width:420px;width:100%;background:#fff;border-radius:18px;box-shadow:0 10px 30px -12px rgba(0,0,0,.2);overflow:hidden;text-align:center}'
+      +'.h{background:linear-gradient(180deg,#B31313,#7A0606);color:#fff;padding:26px 20px;font-weight:700;letter-spacing:.06em}'
+      +'.b{padding:24px 22px 26px}h1{font-size:20px;margin:0 0 10px}p{color:#666;font-size:15px;line-height:1.5;margin:0 0 20px}'
+      +'a{display:block;text-decoration:none;font-weight:700;border-radius:12px;padding:14px;margin-top:10px}.p{background:#B31313;color:#fff}.s{border:1px solid #ddd;color:#1a1a1a}</style></head>'
+      +'<body><div class="c"><div class="h">MH FINANCE</div><div class="b"><h1>Esta propiedad ya no está disponible</h1>'
+      +'<p>Ya se colocó o el propietario la retiró. Le invito a ver las propiedades disponibles o a escribirme: con gusto le ayudo a encontrar algo parecido.</p>'
+      +'<a class="p" href="../">Ver propiedades disponibles</a><a class="s" href="'+wa+'">Escribirme por WhatsApp</a>'
+      +'</div></div></body></html>';
+  }
+  // Saca la ficha web del catálogo: deja en su lugar una página de «no disponible» (los rótulos y enlaces viejos siguen abriendo algo útil)
+  function hideWeb(rec){
+    const pub=Object.assign({}, rec.pub||{}); const files=[], del=[];
+    ['contacto','neutra'].forEach(function(m){
+      const p=pub[m]; if(!p||!p.slug||p.oculta) return;
+      const ix=p.slug+'/index.html';
+      files.push({path:ix, b64:utf8B64(noDispHTML((rec.data&&rec.data.name)||''))});
+      (p.files||[]).forEach(function(f){ if(f!==ix) del.push(f); });
+      pub[m]=Object.assign({}, p, { files:[ix], photos:[], sig:'', oculta:true, date:Date.now() });
+    });
+    if(!files.length) return Promise.resolve(false);
+    if(!GH.cfg().token) return Promise.reject(new Error('sin llave'));
+    return GH.commit(files, del, 'Retirar del catálogo: '+((rec.data&&rec.data.name)||'propiedad')).then(function(){
+      return DB.get('props',rec.id).then(function(cur){ if(!cur) return; cur.pub=pub; return DB.put(rec.id,cur); }).then(function(){
+        if(currentId===rec.id){ currentPub=pub; showWeb(); }
+        return true;
+      });
+    });
+  }
+  function setNeg(id, nuevo){
+    return DB.get('props',id).then(function(rec){
+      if(!rec) return;
+      const d=rec.data||{}, cur=negOf(rec), op=opOf(d), name=d.name||'esta propiedad';
+      if(cur.estado===nuevo) return;
+      let msg;
+      if(nuevo==='cerrada') msg='¿Marcar «'+name+'» como negocio CERRADO ('+negLabel('cerrada',op).toLowerCase()+')?\n\nSale del catálogo público y queda en tu lista. MH Gestión te va a pedir completar los datos del cierre.';
+      else if(nuevo==='perdida') msg='¿Marcar «'+name+'» como negocio PERDIDO o retirado?\n\nSale del catálogo público y queda en tu lista. En MH Gestión pasa a negocios perdidos, sin sumar ingresos ni gastos.';
+      else msg='¿Reactivar «'+name+'»?\n\nVuelve a estar disponible y entra como negocio nuevo en MH Gestión. Después ajustá el precio, generá la portada nueva y volvé a publicar la ficha web.';
+      if(!confirm(msg)) return 'cancel';
+      const now=Date.now();
+      rec.neg={ estado:nuevo, ciclo:(nuevo==='disponible'?cur.ciclo+1:cur.ciclo), desde:(nuevo==='disponible'?now:cur.desde), u:now };
+      rec.data=Object.assign({}, d);
+      if(nuevo==='cerrada') rec.data['status-sub']=(op==='venta'?'VENDIDO':'ALQUILADO');
+      else if(/vendid|alquilad/i.test(rec.data['status-sub']||'')) rec.data['status-sub']='';
+      rec.updated=now;
+      return DB.put(id, rec).then(function(){
+        if(currentId===id){ try{ const s=document.getElementById('status-sub'); if(s){ s.value=rec.data['status-sub']; s.dispatchEvent(new Event('change',{bubbles:true})); } persist(); render(); }catch(e){} }
+        refreshList(); syncSoon();
+        if(nuevo==='disponible'){ fb('✓ Reactivada. Ajustá el precio y volvé a publicar la ficha web.'); return; }
+        fb(nuevo==='cerrada'?'✓ Marcada como '+negLabel('cerrada',op).toLowerCase():'✓ Marcada como perdida');
+        return hideWeb(rec).then(function(did){ if(did) fb('✓ Retirada del catálogo público. Sigue en tu lista.'); })
+          .catch(function(e){ fb(e&&e.message==='sin llave'?'Ojo: no se pudo sacar del catálogo porque falta la llave de GitHub (Ajustes).':'Ojo: no se pudo sacar del catálogo. Intentá de nuevo cambiando el estado.'); });
+      });
+    });
+  }
+  document.getElementById('props-list').addEventListener('change', function(e){
+    const s=e.target.closest('[data-neg]'); if(!s) return;
+    setNeg(s.getAttribute('data-neg'), s.value).then(function(r){ if(r==='cancel') refreshList(); }).catch(function(){ fb('No se pudo cambiar el estado'); refreshList(); });
+  });
+
+  /* ----- Cifrado (AES-GCM con clave derivada de tu frase; el archivo en GitHub no se puede leer sin ella) ----- */
+  const SYNC_PATH='sync.dat';
+  function syncKey(){ try{ return localStorage.getItem('mh_sync_key')||''; }catch(e){ return ''; } }
+  function sB64(u8){ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); }
+  function sUnb64(b){ const s=atob(b), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; }
+  function sKey(pass,salt){ return crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']).then(function(k){ return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']); }); }
+  function sEnc(obj,pass){ const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+    return sKey(pass,salt).then(function(k){ return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify(obj))); })
+      .then(function(ct){ return JSON.stringify({v:1,app:'mh-sync',s:sB64(salt),i:sB64(iv),d:sB64(new Uint8Array(ct))}); }); }
+  function sDec(txt,pass){ const o=JSON.parse(txt); return sKey(pass,sUnb64(o.s)).then(function(k){ return crypto.subtle.decrypt({name:'AES-GCM',iv:sUnb64(o.i)},k,sUnb64(o.d)); }).then(function(b){ return JSON.parse(new TextDecoder().decode(b)); }); }
+
+  function syncEntry(p){
+    const d=p.data||{}, n=negOf(p);
+    const pr=parseFloat(String(d.price||'').replace(/[^\d.]/g,''))||0;
+    return { id:p.id, c:n.ciclo, e:n.estado, n:d.name||'Sin nombre', l:d.location||'', op:opOf(d), p:pr, m:(d.currency==='$'?'USD':'CRC'), t:p.thumb||'', d:n.desde, u:Math.max(p.updated||0, n.u||0) };
+  }
+  function syncSt(t,col){ const e=document.getElementById('sync-status'); if(e){ e.textContent=t; e.style.color=col||'var(--muted)'; } }
+  let _syncT=null, _syncBusy=false, _syncAgain=false;
+  function syncSoon(){ clearTimeout(_syncT); _syncT=setTimeout(function(){ syncNow(false); }, 2500); }
+  function syncNow(manual){
+    const key=syncKey(), c=GH.cfg();
+    if(!key||!c.token){ if(manual) syncSt(!key?'Primero guardá la clave de sincronización.':'Falta la llave de GitHub (arriba).','var(--brand)'); return Promise.resolve(); }
+    if(_syncBusy){ _syncAgain=true; return Promise.resolve(); }
+    _syncBusy=true; syncSt('Sincronizando con MH Gestión…');
+    return DB.all().then(function(list){
+      const local=(list||[]).filter(function(p){ return p&&p.data; }).map(syncEntry);
+      return GH.api(GH.repoPath()+'/contents/'+SYNC_PATH+'?ref=main').then(function(j){ return (j&&j.content)? atob(j.content.replace(/\s/g,'')) : null; })
+        .catch(function(e){ if(e&&e.status===404) return null; throw e; })
+        .then(function(txt){ return txt? sDec(txt,key).catch(function(){ const er=new Error('clave'); er.clave=true; throw er; }) : {items:[]}; })
+        .then(function(remote){
+          const map={}; (remote.items||[]).forEach(function(it){ map[it.id]=it; });
+          const before=JSON.stringify((remote.items||[]).slice().sort(function(a,b){ return a.id<b.id?-1:1; }));
+          // gana la versión más reciente de cada propiedad (sirve si usás MH Portadas en el iPhone y en la Mac)
+          local.forEach(function(it){ const r=map[it.id]; if(!r||(it.u||0)>=(r.u||0)) map[it.id]=it; });
+          const items=Object.keys(map).map(function(k){ return map[k]; }).sort(function(a,b){ return a.id<b.id?-1:1; });
+          if(JSON.stringify(items)===before) return 'igual';
+          return sEnc({v:1,t:Date.now(),items:items},key).then(function(enc){ return GH.commit([{path:SYNC_PATH,b64:utf8B64(enc)}],[],'Sincronizar estados con MH Gestión'); });
+        });
+    }).then(function(){
+      try{ localStorage.setItem('mh_sync_last', ''+Date.now()); }catch(e){}
+      syncSt('✓ Sincronizado con MH Gestión · '+new Date().toLocaleTimeString('es-CR',{hour:'numeric',minute:'2-digit'}),'var(--ok)');
+    }).catch(function(e){
+      syncSt(e&&e.clave?'La clave no coincide con la del archivo ya publicado. Usá la misma clave en MH Portadas y MH Gestión.':(e&&e.status)?ghError(e):'No se pudo sincronizar. Revisá la conexión.','var(--brand)');
+    }).then(function(){ _syncBusy=false; if(_syncAgain){ _syncAgain=false; syncSoon(); } });
+  }
+  (function(){
+    const k=document.getElementById('sync-key'); if(!k) return;
+    if(syncKey()) k.placeholder='Clave guardada (escribí otra para cambiarla)';
+    const last=+(localStorage.getItem('mh_sync_last')||0);
+    if(last) syncSt('Última sincronización: '+new Date(last).toLocaleString('es-CR',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}));
+    document.getElementById('sync-save').addEventListener('click', function(){
+      const v=k.value.trim();
+      if(v){ if(v.length<10){ syncSt('Usá una clave de al menos 10 caracteres.','var(--brand)'); return; }
+        try{ localStorage.setItem('mh_sync_key', v); }catch(e){} k.value=''; k.placeholder='Clave guardada (escribí otra para cambiarla)'; }
+      syncNow(true);
+    });
+    document.getElementById('sync-now').addEventListener('click', function(){ syncNow(true); });
+    setTimeout(function(){ syncNow(false); }, 4000);
+  })();
+
   /* ===== Pestañas inferiores ===== */
   (function(){
     const main=document.querySelector('main');
@@ -3221,7 +3374,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 1.5 · 15 dic 2026';
+  window.APP_VERSION='Versión 1.6 · 16 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 </body>
