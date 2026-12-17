@@ -908,6 +908,17 @@ body{padding-bottom:0!important;min-height:0!important}
   <!-- RESPALDO (1.9: pasa a Ajustes) -->
   <div class="card" id="c-respaldo"><div class="ttl"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span> Respaldo</div></div>
 
+  <!-- RESPALDO EN LA NUBE (1.10) -->
+  <div class="card" id="c-nube">
+    <div class="ttl"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 8a4 4 0 0 1 0 10z"/><path d="M12 11v6M9.5 13.5L12 11l2.5 2.5"/></svg></span> Respaldo automático en la nube</div>
+    <div class="ophint">Una vez al día se guarda un respaldo <b>cifrado</b> de tus propiedades, con sus fotos, en tu repositorio privado <b>mh-respaldos</b> de GitHub. Se cifra con tu clave de sincronización: sin esa frase nadie lo puede leer, ni vos. Guardala en Contraseñas de Apple. Cada foto se sube una sola vez. Se conservan los últimos 7 días y el primero de cada mes.</div>
+    <div class="field"><label class="lab">Llave de respaldo (github_pat_…)</label><input id="pb-tok" class="inp" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" autocorrect="off"></div>
+    <div class="pbtns"><button class="save" type="button" id="pb-save">Guardar llave</button><button class="new" type="button" id="pb-now">Respaldar ahora</button></div>
+    <div id="pb-status" style="text-align:center;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:10px;min-height:18px"></div>
+    <div id="pb-msg" style="text-align:center;font-size:12.5px;color:var(--muted);min-height:16px"></div>
+    <div style="margin-top:10px"><button class="new" type="button" id="pb-see" style="width:100%">Restaurar desde la nube</button><div id="pb-list" style="margin-top:10px"></div></div>
+  </div>
+
   <!-- MANUAL -->
   <div class="card" id="c-manual">
     <div class="ttl"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5"/></svg></span> Manual de uso</div>
@@ -2395,7 +2406,7 @@ function sha256_pure(ascii){
       let chain=Promise.resolve();
       list.forEach(function(p,ix){ chain=chain.then(function(){
         return Promise.all([blobToDataURL(p.photo), Promise.all((p.fcPhotos||[]).map(blobToDataURL))]).then(function(r){
-          const o={ id:p.id, updated:p.updated, data:p.data, thumb:p.thumb, photo:r[0], fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, pub:p.pub||null, canales:p.canales||null, fcPhotos:(r[1]||[]).filter(Boolean) };
+          const o={ id:p.id, updated:p.updated, data:p.data, thumb:p.thumb, neg:p.neg||null, photo:r[0], fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, pub:p.pub||null, canales:p.canales||null, fcPhotos:(r[1]||[]).filter(Boolean) };
           parts.push(new Blob([(ix?',':'')+JSON.stringify(o)]));
         });
       }); });
@@ -2486,9 +2497,10 @@ function sha256_pure(ascii){
     streamBackup(f, function(p){
       if(!p||!p.id) return;
       return DB.get('props',p.id).catch(function(){ return null; }).then(function(old){
-        const rec={ id:p.id, updated:p.updated||Date.now(), data:p.data||{}, thumb:p.thumb||'', photo:p.photo?dataURLtoBlob2(p.photo):null,
+        const rec={ id:p.id, updated:p.updated||Date.now(), data:p.data||{}, thumb:p.thumb||'', photo:p.photo?dataURLtoBlob2(p.photo):null, neg:p.neg||undefined,
           fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, pub:p.pub||null, canales:p.canales||null,
           fcPhotos:(p.fcPhotos||[]).map(dataURLtoBlob2).filter(Boolean) };
+        if(!rec.neg) delete rec.neg;
         if(old){ ['fichas','fichaPdf','fichaPages','fichaCover'].forEach(function(k){ if(old[k]) rec[k]=old[k]; }); }
         return DB.put(p.id, rec).then(function(){ n++; });
       });
@@ -3698,6 +3710,193 @@ function sha256_pure(ascii){
   // Manual: sección nueva al inicio con el orden de la app
   try{ MANUAL.unshift({n:0, t:'Cómo está ordenada la app (versión 1.9)', s:'Las 4 pestañas de abajo y la pantalla de cada propiedad', h:'<p class="p">Abajo hay cuatro pestañas: <b>Inicio</b>, <b>Propiedades</b>, <b>Rótulos</b> y <b>Ajustes</b>.</p><div class="steps"><div class="step"><div class="num">1</div><div class="txt"><h3>Inicio</h3><p>El botón <b>Nueva propiedad</b>, accesos a tus propiedades y rótulos, el Linktree y el catálogo para copiar o enviar, y los pendientes (propiedades que faltan en algún canal y el respaldo).</p></div></div><div class="step"><div class="num">2</div><div class="txt"><h3>Propiedades</h3><p>Tu lista con buscador y filtros: Disponibles, Cerradas, Perdidas y Todas. Tocá una propiedad para abrirla.</p></div></div><div class="step"><div class="num">3</div><div class="txt"><h3>Una propiedad</h3><p>Arriba su foto y su estado (Disponible, Alquilada o Vendida, Perdida). Debajo los pasos con check: Datos y foto, Portada, Texto, Ficha, Canales y Rótulo. Tocá un paso para trabajarlo; desde ahí, <b>‹ Volver a la propiedad</b> te regresa.</p></div></div><div class="step"><div class="num">4</div><div class="txt"><h3>Rótulos</h3><p>Una tarjeta por rótulo (R-01, R-02…) con la propiedad que muestra. Elegí la propiedad y tocá <b>Asignar</b>; <b>Probar QR</b> abre lo que ve el cliente y <b>Liberar</b> lo deja sin propiedad.</p></div></div><div class="step"><div class="num">5</div><div class="txt"><h3>Ajustes</h3><p>Contacto, llave de GitHub, clave de sincronización con MH Gestión, respaldo y manual.</p></div></div></div><p class="note">Las secciones de abajo explican cada función; donde digan «pestaña Portada, Publicación o Ficha», ahora se entra desde la propiedad.</p>'}); }catch(e){}
 
+  /* ===== Respaldo automático cifrado en GitHub (repositorio PRIVADO mhfinancecr/mh-respaldos) =====
+     Igual en MH Portadas y MH Gestión. Todo se cifra en el aparato con AES-GCM antes de subir;
+     la clave sale de la frase de sincronización (PBKDF2 SHA-256, 200 000 iteraciones). Sin la frase, los archivos no se pueden leer.
+     Cada respaldo reemplaza el historial (commit sin padres) para que el repositorio no crezca: quedan los últimos 7 días
+     y el primer respaldo de cada mes (6 meses), por aplicación y por aparato. */
+  var MHB=(function(){
+    var OWNER='mhfinancecr', REPO='mh-respaldos', BR='main';
+    function cfg(){ try{ return JSON.parse(localStorage.getItem('mh_bk_gh')||'{}'); }catch(e){ return {}; } }
+    function save(o){ try{ localStorage.setItem('mh_bk_gh', JSON.stringify(o)); }catch(e){} }
+    function b64(u8){ var s=''; for(var i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); }
+    function hex(u8){ var s=''; for(var i=0;i<u8.length;i++) s+=('0'+u8[i].toString(16)).slice(-2); return s; }
+    var _k={};
+    function keys(pass){
+      if(_k[pass]) return _k[pass];
+      var te=new TextEncoder();
+      _k[pass]=crypto.subtle.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveBits'])
+        .then(function(k){ return crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode('mh-respaldos-v1'),iterations:200000,hash:'SHA-256'},k,512); })
+        .then(function(bits){ var b=new Uint8Array(bits);
+          return Promise.all([crypto.subtle.importKey('raw',b.slice(0,32),{name:'AES-GCM'},false,['encrypt','decrypt']), crypto.subtle.importKey('raw',b.slice(32),{name:'HMAC',hash:'SHA-256'},false,['sign'])]); })
+        .then(function(r){ return {enc:r[0], mac:r[1]}; });
+      return _k[pass];
+    }
+    var MAGIC=[77,72,66,49]; // «MHB1»
+    function pack(iv,ct){ var c=new Uint8Array(ct), o=new Uint8Array(4+12+c.length); o.set(MAGIC,0); o.set(iv,4); o.set(c,16); return o; }
+    function enc(u8,pass){ var iv=crypto.getRandomValues(new Uint8Array(12)); return keys(pass).then(function(k){ return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k.enc,u8); }).then(function(ct){ return pack(iv,ct); }); }
+    // Cifrado determinístico para fotos: la misma foto da el mismo archivo y se sube una sola vez. El nombre no revela nada sin la frase.
+    function encDet(u8,pass){ var k; return keys(pass).then(function(kk){ k=kk; return crypto.subtle.sign('HMAC',k.mac,u8); }).then(function(m){ m=new Uint8Array(m); var iv=m.slice(0,12); return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k.enc,u8).then(function(ct){ return {name:hex(m).slice(0,40), data:pack(iv,ct)}; }); }); }
+    function dec(u8,pass){ u8=new Uint8Array(u8); if(u8[0]!==77||u8[1]!==72||u8[2]!==66||u8[3]!==49) return Promise.reject(new Error('formato')); return keys(pass).then(function(k){ return crypto.subtle.decrypt({name:'AES-GCM',iv:u8.slice(4,16)},k.enc,u8.slice(16)); }).then(function(b){ return new Uint8Array(b); }).catch(function(e){ var er=new Error('clave'); er.clave=true; throw er; }); }
+    function api(path,opt){ var c=cfg(); opt=opt||{};
+      return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+path,{method:opt.method||'GET',cache:'no-store',headers:Object.assign({'Authorization':'Bearer '+c.token,'X-GitHub-Api-Version':'2022-11-28','Accept':opt.raw?'application/vnd.github.raw':'application/vnd.github+json'},opt.body?{'Content-Type':'application/json'}:{}),body:opt.body?JSON.stringify(opt.body):undefined})
+        .then(function(r){ if(opt.raw){ if(!r.ok){ var e=new Error('HTTP '+r.status); e.status=r.status; throw e; } return r.arrayBuffer(); } return r.text().then(function(t){ var j=null; try{ j=t?JSON.parse(t):null; }catch(e){} if(!r.ok){ var e2=new Error((j&&j.message)||('HTTP '+r.status)); e2.status=r.status; throw e2; } return j; }); });
+    }
+    function tree(){ return api('/git/ref/heads/'+BR).then(function(ref){ return api('/git/commits/'+ref.object.sha); }).then(function(cm){ return api('/git/trees/'+cm.tree.sha+'?recursive=1'); })
+      .then(function(t){ var m={}; ((t&&t.tree)||[]).forEach(function(x){ if(x.type==='blob') m[x.path]=x.sha; }); return m; }); }
+    // Retención: últimos 7 días + el primero de cada mes (6 meses) dentro de una carpeta
+    function retain(paths){
+      var d=paths.filter(function(p){ return /\d{4}-\d{2}-\d{2}\.dat$/.test(p); }).sort().reverse(), keep={}, months={};
+      d.slice(0,7).forEach(function(p){ keep[p]=1; });
+      d.slice().reverse().forEach(function(p){ var m=p.match(/(\d{4}-\d{2})-\d{2}\.dat$/)[1]; if(!months[m]) months[m]=p; });
+      Object.keys(months).sort().reverse().slice(0,6).forEach(function(m){ keep[months[m]]=1; });
+      return keep;
+    }
+    // Sube archivos nuevos y deja solo lo que se conserva. files: [{path, data(Uint8Array)}]; keepFn(path)→true/false para lo existente
+    function commit(files, keepFn, msg){
+      return tree().then(function(cur){
+        var entries=[];
+        Object.keys(cur).forEach(function(p){ if(keepFn(p)) entries.push({path:p,mode:'100644',type:'blob',sha:cur[p]}); });
+        var chain=Promise.resolve();
+        files.forEach(function(f){ chain=chain.then(function(){ return api('/git/blobs',{method:'POST',body:{content:b64(f.data),encoding:'base64'}}).then(function(b){ entries=entries.filter(function(e){ return e.path!==f.path; }); entries.push({path:f.path,mode:'100644',type:'blob',sha:b.sha}); }); }); });
+        return chain.then(function(){ return api('/git/trees',{method:'POST',body:{tree:entries}}); })
+          .then(function(t){ return api('/git/commits',{method:'POST',body:{message:msg,tree:t.sha,parents:[]}}); })
+          .then(function(c){ return api('/git/refs/heads/'+BR,{method:'PATCH',body:{sha:c.sha,force:true}}); });
+      });
+    }
+    function today(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+    function errText(e){
+      if(e&&e.clave) return 'La frase no coincide con la de este respaldo.';
+      if(e&&e.status===401) return 'La llave de respaldo no es válida o venció. Creá una nueva en GitHub.';
+      if(e&&(e.status===403||e.status===404)) return 'La llave no tiene acceso a mh-respaldos (revisá «Contents: Read and write»).';
+      if(e&&e.status===409) return 'El repositorio mh-respaldos está vacío: creale el README en GitHub.';
+      return 'No se pudo conectar con GitHub. Revisá internet.';
+    }
+    return {cfg:cfg,save:save,enc:enc,encDet:encDet,dec:dec,api:api,tree:tree,retain:retain,commit:commit,today:today,errText:errText,raw:function(p){ return api('/contents/'+p.split('/').map(encodeURIComponent).join('/')+'?ref='+BR,{raw:true}); }};
+  })();
+  
+  /* ===== Respaldo automático en la nube (MH Portadas) =====
+     Datos cifrados cada día + cada foto cifrada una sola vez (en portadas/fotos). Ver MHB arriba. */
+  function pbDev(){ const u=navigator.userAgent||''; if(/iPhone/.test(u)) return 'iPhone'; if(/iPad/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)) return 'iPad'; if(/Mac/.test(u)) return 'Mac'; if(/Android/.test(u)) return 'Android'; return 'PC'; }
+  function pbState(){ try{ return JSON.parse(localStorage.getItem('mh_bk_state_pt')||'{}'); }catch(e){ return {}; } }
+  function pbSetState(o){ try{ localStorage.setItem('mh_bk_state_pt',JSON.stringify(Object.assign(pbState(),o))); }catch(e){} pbRender(); }
+  function pbCache(){ try{ return JSON.parse(localStorage.getItem('mh_bk_ph')||'{}'); }catch(e){ return {}; } }
+  function pbSaveCache(c){ try{ localStorage.setItem('mh_bk_ph',JSON.stringify(c)); }catch(e){} }
+  function pbScaled(blob){ return decodeScaled(blob,2000).then(function(c){ if(!c) return null; return new Promise(function(res){ c.toBlob(function(b){ c.width=0; res(b); },'image/jpeg',0.86); }); }).then(function(b){ return b? b.arrayBuffer() : null; }).then(function(ab){ return ab? new Uint8Array(ab) : null; }); }
+  let _pbBusy=false;
+  function pbBackup(manual){
+    const pass=syncKey(), c=MHB.cfg();
+    if(!pass||!c.token){ if(manual) fb(!pass?'Primero guardá la clave de sincronización (arriba).':'Falta la llave de respaldo.'); return Promise.resolve(); }
+    if(_pbBusy) return Promise.resolve(); _pbBusy=true;
+    const dev=pbDev(), folder='portadas/'+dev+'/', day=MHB.today();
+    let cur, list, cache=pbCache(), uploads=[], newBytes=0, refs={};
+    if(manual) pbMsg('Revisando qué hay que subir…');
+    return MHB.tree().then(function(t){ cur=t; return DB.all(); }).then(function(l){
+      list=(l||[]).filter(function(p){ return p&&p.id&&p.data; });
+      // Fotos nuevas (las ya subidas no se vuelven a subir)
+      const jobs=[]; list.forEach(function(p){ [p.photo].concat(p.fcPhotos||[]).forEach(function(b,i){ if(b) jobs.push({p:p,i:i,b:b,k:p.id+'|'+i+'|'+b.size+'|'+(b.type||'')}); }); });
+      const pending=jobs.filter(function(j){ const n=cache[j.k]; return !(n&&cur['portadas/fotos/'+n+'.dat']); });
+      if(!manual&&pending.length>15){ const e=new Error('muchas'); e.muchas=pending.length; throw e; }
+      let chain=Promise.resolve(), k=0;
+      pending.forEach(function(j){ chain=chain.then(function(){ k++; if(manual) pbMsg('Preparando fotos… '+k+' de '+pending.length);
+        return pbScaled(j.b).then(function(u8){ if(!u8) return; return MHB.encDet(u8,pass).then(function(r){ cache[j.k]=r.name; const path='portadas/fotos/'+r.name+'.dat'; if(!cur[path]&&!uploads.some(function(x){ return x.path===path; })){ uploads.push({path:path,data:r.data}); newBytes+=r.data.length; } }); }); }); });
+      return chain;
+    }).then(function(){
+      pbSaveCache(cache);
+      const props=list.map(function(p){
+        const nm=function(b,i){ const n=b&&cache[p.id+'|'+i+'|'+b.size+'|'+(b.type||'')]; if(n) refs[n]=1; return n||null; };
+        return { id:p.id, updated:p.updated, data:p.data, thumb:p.thumb, neg:p.neg||null, pub:p.pub||null, canales:p.canales||null, fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null,
+          photo:nm(p.photo,0), fc:(p.fcPhotos||[]).map(function(b,i){ return nm(b,i+1); }).filter(Boolean) };
+      });
+      return MHB.enc(new TextEncoder().encode(JSON.stringify({v:1,app:'MH Portadas',at:new Date().toISOString(),device:dev,props:props})),pass);
+    }).then(function(idx){
+      uploads.push({path:folder+day+'.dat',data:idx});
+      uploads.push({path:folder+day+'.refs',data:new TextEncoder().encode(JSON.stringify(Object.keys(refs)))});
+      // Qué se conserva: por aparato, 7 días + primero de cada mes; fotos usadas por algún respaldo que se conserva
+      const all=Object.keys(cur).concat(uploads.map(function(u){ return u.path; }));
+      const devs={}; all.forEach(function(p){ const m=p.match(/^portadas\/([^/]+)\/\d{4}-\d{2}-\d{2}\.dat$/); if(m&&m[1]!=='fotos') (devs[m[1]]=devs[m[1]]||[]).push(p); });
+      const keep={}; Object.keys(devs).forEach(function(d){ Object.assign(keep, MHB.retain(devs[d])); });
+      const keptRefs=Object.keys(keep).map(function(p){ return p.replace(/\.dat$/,'.refs'); });
+      const used=Object.assign({},refs);
+      return Promise.all(keptRefs.filter(function(r){ return cur[r]&&r!==folder+day+'.refs'; }).map(function(r){ return MHB.raw(r).then(function(b){ try{ JSON.parse(new TextDecoder().decode(b)).forEach(function(n){ used[n]=1; }); }catch(e){} }); }))
+        .then(function(){
+          if(manual) pbMsg('Subiendo '+(uploads.length-2)+' fotos nuevas'+(newBytes?' ('+(newBytes/1048576).toFixed(1)+' MB)':'')+'…');
+          return MHB.commit(uploads, function(p){
+            if(p.indexOf('portadas/')!==0) return true;
+            let m=p.match(/^portadas\/fotos\/([0-9a-f]+)\.dat$/); if(m) return !!used[m[1]];
+            if(/\.dat$/.test(p)) return !!keep[p];
+            if(/\.refs$/.test(p)) return !!keep[p.replace(/\.refs$/,'.dat')];
+            return true;
+          }, 'Respaldo MH Portadas · '+dev+' · '+day);
+        });
+    }).then(function(){
+      pbSetState({last:new Date().toISOString(), n:list.length, up:newBytes, err:'', pend:0});
+      if(manual) fb('✓ Respaldo en la nube listo ('+list.length+' propiedades)');
+    }).catch(function(e){
+      if(e&&e.muchas){ pbSetState({pend:e.muchas, err:''}); return; }
+      pbSetState({err:MHB.errText(e)}); if(manual) fb(MHB.errText(e));
+    }).then(function(){ _pbBusy=false; pbMsg(''); });
+  }
+  try{ MANUAL.push({n:(MANUAL[MANUAL.length-1].n||0)+1, t:'Respaldo automático en la nube', s:'Ajustes · una vez, y después solo', h:'<p class="p">Además del respaldo que descargás, la app guarda un respaldo <b>cifrado</b> en tu repositorio privado <b>mh-respaldos</b> de GitHub, una vez al día, al abrirla.</p><div class="steps"><div class="step"><div class="num">1</div><div class="txt"><h3>Activarlo</h3><p>En Ajustes, con la clave de sincronización ya guardada, pegá la llave <b>MH respaldos</b> (github_pat_…) en «Respaldo automático en la nube» y tocá <b>Guardar llave</b>. En cada aparato se pega una vez.</p></div></div><div class="step"><div class="num">2</div><div class="txt"><h3>Primer respaldo con wifi</h3><p>El primero sube todas las fotos una sola vez. Si hay muchas fotos nuevas, la app te pide tocar <b>Respaldar ahora</b> con wifi; los demás días solo sube lo nuevo.</p></div></div><div class="step"><div class="num">3</div><div class="txt"><h3>Restaurar</h3><p>Tocá <b>Restaurar desde la nube</b>, elegí la fecha y el aparato, y confirmá. Las fichas PDF se vuelven a generar.</p></div></div></div><p class="note">Sin la clave de sincronización nadie puede leer el respaldo, ni vos: guardala en Contraseñas de Apple. Se conservan los últimos 7 días y el primero de cada mes (6 meses).</p>'}); }catch(e){}
+  function pbAuto(){ const s=pbState(); if(!syncKey()||!MHB.cfg().token) return; if(s.last&&Date.now()-new Date(s.last).getTime()<20*3600000) return; pbBackup(false); }
+  function pbMsg(t){ const e=document.getElementById('pb-msg'); if(e) e.textContent=t||''; }
+  function pbRender(){
+    const st=document.getElementById('pb-status'); if(!st) return;
+    const s=pbState(), tok=!!MHB.cfg().token, key=!!syncKey();
+    const when=s.last?new Date(s.last).toLocaleString('es-CR',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+    st.innerHTML=!key?'Primero guardá la <b>clave de sincronización</b> (arriba).':!tok?'Pegá la llave «MH respaldos» de GitHub para activarlo.'
+      :s.err?'<span style="color:var(--brand)">'+esc(s.err)+'</span>'
+      :s.pend?'<span style="color:var(--brand)">Hay '+s.pend+' fotos nuevas por subir. Tocá «Respaldar ahora» con wifi.</span>'
+      :when?'✓ Último respaldo: '+when+' · '+s.n+' propiedades':'Activado. El primer respaldo se hace con «Respaldar ahora» (con wifi: sube todas las fotos una vez).';
+    const tk=document.getElementById('pb-tok'); if(tk) tk.placeholder=tok?'Llave guardada (pegá otra para cambiarla)':'github_pat_…';
+  }
+  function pbList(){
+    const box=document.getElementById('pb-list'); box.innerHTML='<div class="pempty">Buscando respaldos…</div>';
+    MHB.tree().then(function(cur){
+      const L=Object.keys(cur).filter(function(p){ return /^portadas\/[^/]+\/\d{4}-\d{2}-\d{2}\.dat$/.test(p)&&p.indexOf('portadas/fotos/')!==0; }).sort(function(a,b){ return b.slice(-14).localeCompare(a.slice(-14))||a.localeCompare(b); });
+      if(!L.length){ box.innerHTML='<div class="pempty">Todavía no hay respaldos en la nube.</div>'; return; }
+      box.innerHTML='<div class="rt-row"><select class="inp" id="pb-sel">'+L.map(function(p){ const a=p.split('/'); return '<option value="'+esc(p)+'">'+new Date(a[2].slice(0,10)+'T12:00:00').toLocaleDateString('es-CR',{day:'numeric',month:'short',year:'numeric'})+' · '+esc(a[1])+'</option>'; }).join('')+'</select><button class="save" type="button" id="pb-rest">Restaurar</button></div>';
+    }).catch(function(e){ box.innerHTML='<div class="pempty">'+esc(MHB.errText(e))+'</div>'; });
+  }
+  function pbRestore(path){
+    const pass=syncKey(); if(!pass){ fb('Falta la clave de sincronización'); return; }
+    let idx;
+    pbMsg('Descargando respaldo…');
+    MHB.raw(path).then(function(b){ return MHB.dec(b,pass); }).then(function(u8){
+      idx=JSON.parse(new TextDecoder().decode(u8));
+      if(!confirm('¿Restaurar el respaldo del '+new Date(idx.at).toLocaleString('es-CR',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' ('+idx.device+', '+idx.props.length+' propiedades)?\n\nLas propiedades con el mismo registro se reemplazan por las del respaldo; las demás se mantienen. Las fichas PDF se vuelven a generar con «Generar y guardar ficha».')) return;
+      let n=0, chain=Promise.resolve();
+      const getPh=function(name){ if(!name) return Promise.resolve(null); return MHB.raw('portadas/fotos/'+name+'.dat').then(function(b){ return MHB.dec(b,pass); }).then(function(x){ return new Blob([x],{type:'image/jpeg'}); }).catch(function(){ return null; }); };
+      idx.props.forEach(function(p){ chain=chain.then(function(){
+        pbMsg('Restaurando '+(n+1)+' de '+idx.props.length+'…');
+        return Promise.all([getPh(p.photo), Promise.all((p.fc||[]).map(getPh))]).then(function(r){
+          return DB.get('props',p.id).catch(function(){ return null; }).then(function(old){
+            const rec={ id:p.id, updated:p.updated||Date.now(), data:p.data||{}, thumb:p.thumb||'', photo:r[0], neg:p.neg||undefined, pub:p.pub||null, canales:p.canales||null,
+              fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, fcPhotos:(r[1]||[]).filter(Boolean) };
+            if(!rec.neg) delete rec.neg;
+            if(old){ ['fichas','fichaPdf','fichaPages','fichaCover'].forEach(function(k){ if(old[k]) rec[k]=old[k]; }); }
+            return DB.put(p.id, rec).then(function(){ n++; });
+          });
+        });
+      }); });
+      return chain.then(function(){ refreshList(); fb('✓ '+n+' propiedades restauradas desde la nube'); });
+    }).catch(function(e){ fb(MHB.errText(e)); }).then(function(){ pbMsg(''); });
+  }
+  (function(){
+    const box=document.getElementById('c-nube'); if(!box) return;
+    document.getElementById('pb-save').addEventListener('click', function(){
+      const t=document.getElementById('pb-tok'), v=(t.value||'').trim();
+      if(v){ if(!/^github_pat_|^ghp_/.test(v)){ fb('Pegá la llave que empieza con github_pat_'); return; } MHB.save({token:v}); t.value=''; }
+      pbRender(); pbBackup(true);
+    });
+    document.getElementById('pb-now').addEventListener('click', function(){ pbBackup(true); });
+    document.getElementById('pb-see').addEventListener('click', pbList);
+    box.addEventListener('click', function(e){ if(e.target.id==='pb-rest'){ const s=document.getElementById('pb-sel'); if(s) pbRestore(s.value); } });
+    pbRender();
+    setTimeout(pbAuto, 9000);
+    document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') setTimeout(pbAuto,3000); });
+  })();
+
   /* ===== Pestañas inferiores ===== */
   (function(){
     const main=document.querySelector('main');
@@ -3710,7 +3909,7 @@ function sha256_pure(ascii){
       post:{t:'Publicación', ids:['post-acc'], back:1},
       ficha:{t:'Ficha', ids:['fc-acc'], back:1},
       rotulos:{t:'Rótulos con QR', ids:['c-rotulos']},
-      ajustes:{t:'Ajustes', ids:['c-contacto','gh-acc','c-respaldo','c-manual']}
+      ajustes:{t:'Ajustes', ids:['c-contacto','gh-acc','c-respaldo','c-nube','c-manual']}
     };
     const GROUP={hub:'props',portada:'props',post:'props',ficha:'props'};
     // el respaldo pasa de la lista de propiedades a Ajustes
@@ -3761,7 +3960,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 1.9 · 16 dic 2026';
+  window.APP_VERSION='Versión 1.10 · 16 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 </body>

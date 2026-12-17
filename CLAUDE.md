@@ -26,6 +26,12 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Recuadro «Rótulo con QR» dentro de «Dónde está publicada» (`renderRotulo`, `rtAssign`, `rtRemove`): lee y escribe `rotulos.json` de mh-fichas con la API (`rtRead`/`rtWrite`). Formato: `{"1": "https://mhfinancecr.github.io/mh-fichas/slug/", "2": ""}`. Un número vacío = rótulo libre. Solo acepta fichas «Con mis datos» publicadas y propiedades disponibles.
 - Cada rótulo impreso tiene un QR fijo hacia `https://mhfinancecr.github.io/qr/?r=NÚMERO`; lo que cambia es la asignación en rotulos.json.
 
+## Respaldo automático en la nube (desde 1.10)
+- `MHB` (librería compartida con MH Gestión) + `pbBackup`/`pbRestore`/`pbAuto`. Repositorio PRIVADO `mhfinancecr/mh-respaldos`, llave aparte en localStorage `mh_bk_gh` (no la de mh-fichas).
+- Cifrado AES-GCM con clave PBKDF2 (sal fija `mh-respaldos-v1`) desde `mh_sync_key`. Índice diario `portadas/<aparato>/AAAA-MM-DD.dat` (+ `.refs` con los nombres de fotos) y cada foto en `portadas/fotos/<hmac>.dat` (cifrado determinístico: se sube una vez).
+- Cada respaldo es un commit sin padres con `force` (no crece el historial). Retención: 7 días + primero de cada mes (6 meses) por aparato; fotos no referenciadas se borran.
+- El respaldo manual en JSON también guarda `neg` (estado del negocio).
+
 ## Cómo trabajar
 - Partir siempre del `index.html` que está en GitHub (main). No usar copias guardadas en otros chats.
 - Probar en navegador antes de publicar.
