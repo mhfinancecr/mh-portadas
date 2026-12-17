@@ -3619,7 +3619,14 @@ function sha256_pure(ascii){
   // fotos de la ficha web: tamaño web (1600 px), WebP si el aparato lo sabe hacer (si no, JPG comprimido)
   const PIC_EXT=(function(){ try{ const c=document.createElement('canvas'); c.width=c.height=2; return c.toDataURL('image/webp',0.8).indexOf('data:image/webp')===0?'webp':'jpg'; }catch(e){ return 'jpg'; } })();
   function picB64(c,q){ return PIC_EXT==='webp'? c.toDataURL('image/webp',q).split(',')[1] : canvasB64(c,Math.min(q+0.02,0.9)); }
-  function webPic(blob,maxDim,q){ return decodeScaled(blob,maxDim).then(function(c){ if(!c) throw new Error('No se pudo leer una de las fotos.'); const b=picB64(c,q); c.width=0; return b; }); }
+  // achica y comprime una foto; si el navegador falla (memoria, foto rara), reintenta más pequeña y, de último, sube la foto tal cual
+  function webPic(blob,maxDim,q){
+    const once=function(md){ return decodeScaled(blob,md).then(function(c){ if(!c||!c.width) return null; let b=null; try{ b=picB64(c,q); }catch(e){} c.width=0; c.height=0; return (b&&b.length>200)?b:null; }); };
+    const wait=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); };
+    return once(maxDim).then(function(b){ return b||wait(400).then(function(){ return once(maxDim); }); })
+      .then(function(b){ return b||wait(400).then(function(){ return once(Math.round(maxDim*0.75)); }); })
+      .then(function(b){ if(b) return b; if(!blob) throw new Error('Falta una de las fotos; quitala y cargala de nuevo.'); return blobToDataURL(blob).then(function(u){ if(!u) throw new Error('No se pudo leer una de las fotos; quitala y cargala de nuevo.'); return u.split(',')[1]; }); });
+  }
   function utf8B64(str){ const bytes=new TextEncoder().encode(str); let bin=''; for(let i=0;i<bytes.length;i+=8192) bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+8192)); return btoa(bin); }
   function imgToCanvas(img, maxDim){ const w=img.width,h=img.height,k=Math.min(1,maxDim/Math.max(w,h)); const c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c; }
   function makeOG(img, d, neutral){
@@ -3807,7 +3814,7 @@ function sha256_pure(ascii){
       } else { throw new Error('Cargá al menos una foto (en la portada o en «Fotos de la ficha»).'); }
       photos=photoPaths.map(rel); thumb=thumbPath?rel(thumbPath):null;
       const ogName='og-'+stamp+'.jpg';
-      files.push({path:slug+'/'+ogName, b64:canvasB64(makeOG(r.ogSrc||state.photo, d, neutral),0.84)});
+      files.push({path:slug+'/'+ogName, b64:canvasB64(makeOG(r.ogSrc||state.photo, d, neutral),0.84)}); if(r.ogSrc&&r.ogSrc.getContext){ r.ogSrc.width=0; r.ogSrc.height=0; }
       const html=pageHTML({ d:d, neutral:neutral, op:num('pg-op'), sub:num('status-sub'), condo:num('pg-condo'), piso:num('pg-piso'), deposito:num('pg-deposito'), contrato:num('fc-contrato'), mascotas:num('fc-mascotas'),
         fromPost:!!postForFicha(neutral), phone:num('broker-phone')||'6040-1917', desc:(postForFicha(neutral)||num('fc-desc').trim()), car:postForFicha(neutral)?[]:itemsOf('pg-interior'), am:postForFicha(neutral)?[]:itemsOf('pg-amenidades'), nota:postForFicha(neutral)?'':num('pg-nota').trim(), photos:photos,
         email:num('broker-email')||'mario.herrera@mhfinancecr.com', wa:waLink('visita'), fb:(num('broker-fb')||'').trim(), ig:(num('broker-ig')||'').trim(), ogURL:base+ogName, url:base, thumb:thumb });
@@ -4648,7 +4655,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.3.3 · 17 dic 2026';
+  window.APP_VERSION='Versión 2.3.4 · 17 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 <script>
