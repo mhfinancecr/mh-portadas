@@ -2696,7 +2696,7 @@ function sha256_pure(ascii){
   /* ===== Mis enlaces: Linktree y catálogo para copiar o enviar ===== */
   function myLinks(){
     let o='mhfinancecr'; try{ const g=JSON.parse(localStorage.getItem('mh_portadas_gh')||'{}'); if(g.owner) o=g.owner; }catch(e){}
-    return { qr:{url:'https://'+o+'.github.io/qr/', t:'Contacto, redes y propiedades de MH Finance Costa Rica'}, cat:{url:'https://'+o+'.github.io/mh-fichas/', t:'Propiedades disponibles · MH Finance Costa Rica'} };
+    return { qr:{url:'https://'+o+'.github.io/qr/', t:'Contacto, redes y propiedades de MH Finance Costa Rica'}, cat:{url:(o.toLowerCase()==='mhfinancecr'?'https://www.mhfinancecr.com/':'https://'+o+'.github.io/mh-fichas/'), t:'Propiedades disponibles · MH Finance Costa Rica'} };
   }
   function lkFb(m){ const e=document.getElementById('lk-fb'); e.textContent=m; clearTimeout(lkFb._t); lkFb._t=setTimeout(function(){ e.textContent=''; },2500); }
   function copyText(t){
@@ -2731,7 +2731,8 @@ function sha256_pure(ascii){
     if(_rotulos&&Date.now()-_rotulosT<300000) return Promise.resolve(_rotulos);
     const gh=(function(){ try{ return JSON.parse(localStorage.getItem('mh_portadas_gh')||'{}'); }catch(e){ return {}; } })();
     const owner=gh.owner||'mhfinancecr', repo=gh.repo||'mh-fichas';
-    return fetch('https://'+owner+'.github.io/'+repo+'/rotulos.json?v='+Date.now(),{cache:'no-store'})
+    const site=(repo==='mh-fichas'&&String(owner).toLowerCase()==='mhfinancecr')?'https://www.mhfinancecr.com/':'https://'+owner+'.github.io/'+repo+'/';
+    return fetch(site+'rotulos.json?v='+Date.now(),{cache:'no-store'})
       .then(function(r){ return r.ok?r.json():{}; }).catch(function(){ return {}; })
       .then(function(j){ _rotulos=j||{}; _rotulosT=Date.now(); return _rotulos; });
   }
@@ -3553,7 +3554,8 @@ function sha256_pure(ascii){
         .then(function(r){ try{ if(r.status===401) tokFlag('fichas',true); else if(r.ok) tokFlag('fichas',false); }catch(e){} return r.text().then(function(t){ let j=null; try{ j=t?JSON.parse(t):null; }catch(e){} if(!r.ok){ const err=new Error((j&&j.message)||('HTTP '+r.status)); err.status=r.status; throw err; } return j; }); });
     },
     repoPath:function(){ const c=GH.cfg(); return '/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo); },
-    siteBase:function(){ const c=GH.cfg(); return 'https://'+c.owner.toLowerCase()+'.github.io/'+c.repo+'/'; },
+    // Desde 2.3.1 las fichas viven en el dominio propio (mh-fichas tiene CNAME www.mhfinancecr.com); los enlaces viejos de github.io redirigen solos
+    siteBase:function(){ const c=GH.cfg(); if(String(c.repo||'mh-fichas')==='mh-fichas'&&String(c.owner||'mhfinancecr').toLowerCase()==='mhfinancecr') return 'https://www.mhfinancecr.com/'; return 'https://'+c.owner.toLowerCase()+'.github.io/'+c.repo+'/'; },
     // Un solo «commit» con todos los cambios: files = [{path, b64}] para subir, del = [paths] para borrar
     commit:function(files, del, msg){
       const rp=GH.repoPath(); let head, baseTree;
@@ -4015,7 +4017,7 @@ function sha256_pure(ascii){
 
   /* ===== Rótulo con QR: asignar el número del rótulo a esta propiedad desde la app (escribe rotulos.json en mh-fichas) ===== */
   function rtLab(n){ n=String(n); return 'R-'+(n.length<2?'0':'')+n; }
-  function rtSlugOf(v){ v=String(v||'').trim(); const m=v.match(/mh-fichas\/([^\/?#]+)/); return m?m[1]:v.replace(/^\/+|\/+$/g,''); }
+  function rtSlugOf(v){ v=String(v||'').trim(); const m=v.match(/mh-fichas\/([^\/?#]+)/)||v.match(/mhfinancecr\.com\/([^\/?#]+)/); return m?m[1]:v.replace(/^\/+|\/+$/g,''); }
   function rtRead(){
     return GH.api(GH.repoPath()+'/contents/rotulos.json?ref=main').then(function(j){
       const b=atob((j&&j.content||'').replace(/\s/g,'')), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);

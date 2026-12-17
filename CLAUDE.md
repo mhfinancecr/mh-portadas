@@ -23,7 +23,7 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - MH Gestión (repositorio mh-reportes) lee ese archivo: **no cambiar formato, cifrado ni nombres** sin actualizar las dos apps.
 
 ## Rótulos con QR
-- Recuadro «Rótulo con QR» dentro de «Dónde está publicada» (`renderRotulo`, `rtAssign`, `rtRemove`): lee y escribe `rotulos.json` de mh-fichas con la API (`rtRead`/`rtWrite`). Formato: `{"1": "https://mhfinancecr.github.io/mh-fichas/slug/", "2": ""}`. Un número vacío = rótulo libre. Solo acepta fichas «Con mis datos» publicadas y propiedades disponibles.
+- Recuadro «Rótulo con QR» dentro de «Dónde está publicada» (`renderRotulo`, `rtAssign`, `rtRemove`): lee y escribe `rotulos.json` de mh-fichas con la API (`rtRead`/`rtWrite`). Formato: `{"1": "https://www.mhfinancecr.com/slug/", "2": ""}` (las viejas con `mhfinancecr.github.io/mh-fichas/slug/` siguen sirviendo: redirigen y `rtSlugOf` entiende las dos). Un número vacío = rótulo libre. Solo acepta fichas «Con mis datos» publicadas y propiedades disponibles.
 - Cada rótulo impreso tiene un QR fijo hacia `https://mhfinancecr.github.io/qr/?r=NÚMERO`; lo que cambia es la asignación en rotulos.json.
 
 ## Respaldo automático en la nube (desde 1.10)
@@ -51,6 +51,9 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - `pbBackup` comprueba el índice subido y sube `portadas/<aparato>/ultimo.dat` {dev,at,edit,h,path} (`ptSig`: firma sin fotos; edit = mayor `updated`/`neg.u`). La limpieza nunca borra los `ultimo.dat`. `pbAuto` respalda una vez al día o cuando cambia la firma (mínimo 10 min).
 - `ptCheck`: si otro aparato tiene cambios más nuevos, ofrece traerlos (`pbRestore`: actualiza y agrega, no borra). «Ahora no» → `mh_cc_skip_p`.
 - `MHB.commit` vuelve a armar el commit si la referencia cambió mientras tanto.
+
+## Dominio propio (desde 2.3.1)
+- mh-fichas tiene CNAME `www.mhfinancecr.com` (DNS en PlayUnix: CNAME www → mhfinancecr.github.io; dominio verificado en GitHub). `GH.siteBase()`, `myLinks` y `loadRotulos` usan `https://www.mhfinancecr.com/`. Las apps privadas y el Linktree (`qr`) siguen en mhfinancecr.github.io; los QR impresos no cambian.
 
 ## Cómo trabajar
 - Partir siempre del `index.html` que está en GitHub (main). No usar copias guardadas en otros chats.
