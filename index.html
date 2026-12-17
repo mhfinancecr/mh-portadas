@@ -4101,8 +4101,33 @@ function sha256_pure(ascii){
     MHB.tree().then(function(cur){
       const L=Object.keys(cur).filter(function(p){ return /^portadas\/[^/]+\/\d{4}-\d{2}-\d{2}\.dat$/.test(p)&&p.indexOf('portadas/fotos/')!==0; }).sort(function(a,b){ return b.slice(-14).localeCompare(a.slice(-14))||a.localeCompare(b); });
       if(!L.length){ box.innerHTML='<div class="pempty">Todavía no hay respaldos en la nube.</div>'; return; }
-      box.innerHTML='<div class="rt-row"><select class="inp" id="pb-sel">'+L.map(function(p){ const a=p.split('/'); return '<option value="'+esc(p)+'">'+new Date(a[2].slice(0,10)+'T12:00:00').toLocaleDateString('es-CR',{day:'numeric',month:'short',year:'numeric'})+' · '+esc(a[1])+'</option>'; }).join('')+'</select><button class="save" type="button" id="pb-rest">Restaurar</button></div>';
+      box.innerHTML='<div class="rt-row"><select class="inp" id="pb-sel">'+L.map(function(p){ const a=p.split('/'); return '<option value="'+esc(p)+'">'+new Date(a[2].slice(0,10)+'T12:00:00').toLocaleDateString('es-CR',{day:'numeric',month:'short',year:'numeric'})+' · '+esc(a[1])+'</option>'; }).join('')+'</select><button class="save" type="button" id="pb-rest">Restaurar</button><button class="new" type="button" id="pb-dl">Descargar</button></div><div class="ophint" style="margin-top:8px">«Descargar» guarda ese respaldo como archivo en este aparato, con sus fotos y sin cifrar: tratalo como confidencial. Se restaura con «Restaurar respaldo».</div>';
     }).catch(function(e){ box.innerHTML='<div class="pempty">'+esc(MHB.errText(e))+'</div>'; });
+  }
+  function pbDownload(path){
+    const pass=syncKey(); if(!pass){ fb('Falta la clave de sincronización'); return; }
+    pbMsg('Descargando respaldo…');
+    const toURL=function(name){ if(!name) return Promise.resolve(null); return MHB.raw('portadas/fotos/'+name+'.dat').then(function(b){ return MHB.dec(b,pass); }).then(function(x){ return blobToDataURL(new Blob([x],{type:'image/jpeg'})); }).catch(function(){ return null; }); };
+    MHB.raw(path).then(function(b){ return MHB.dec(b,pass); }).then(function(u8){
+      const idx=JSON.parse(new TextDecoder().decode(u8));
+      const parts=['{"app":"MH Portadas","version":2,"exported":'+JSON.stringify(idx.at)+',"props":['];
+      let chain=Promise.resolve();
+      idx.props.forEach(function(p,ix){ chain=chain.then(function(){
+        pbMsg('Preparando '+(ix+1)+' de '+idx.props.length+'…');
+        return Promise.all([toURL(p.photo), Promise.all((p.fc||[]).map(toURL))]).then(function(r){
+          const o={ id:p.id, updated:p.updated, data:p.data, thumb:p.thumb, neg:p.neg||null, photo:r[0], fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, pub:p.pub||null, canales:p.canales||null, fcPhotos:(r[1]||[]).filter(Boolean) };
+          parts.push(new Blob([(ix?',':'')+JSON.stringify(o)]));
+        });
+      }); });
+      return chain.then(function(){
+        parts.push(']}');
+        const a=path.split('/'), name='MH Portadas nube '+a[2].slice(0,10)+' '+a[1]+'.json';
+        const blob=new Blob(parts,{type:'application/json'}), file=new File([blob],name,{type:'application/json'});
+        if(navigator.canShare&&navigator.canShare({files:[file]})&&/iP(hone|ad|od)/.test(navigator.userAgent)) return navigator.share({files:[file],title:name}).then(function(){ fb('✓ Respaldo listo'); }).catch(function(){});
+        const u=URL.createObjectURL(blob), l=document.createElement('a'); l.href=u; l.download=name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },8000);
+        fb('✓ Respaldo descargado ('+idx.props.length+' propiedades, '+(blob.size/1048576).toFixed(0)+' MB)');
+      });
+    }).catch(function(e){ fb(MHB.errText(e)); }).then(function(){ pbMsg(''); });
   }
   function pbRestore(path){
     const pass=syncKey(); if(!pass){ fb('Falta la clave de sincronización'); return; }
@@ -4137,7 +4162,7 @@ function sha256_pure(ascii){
     });
     document.getElementById('pb-now').addEventListener('click', function(){ pbBackup(true); });
     document.getElementById('pb-see').addEventListener('click', pbList);
-    box.addEventListener('click', function(e){ if(e.target.id==='pb-rest'){ const s=document.getElementById('pb-sel'); if(s) pbRestore(s.value); } });
+    box.addEventListener('click', function(e){ const s=document.getElementById('pb-sel'); if(e.target.id==='pb-rest'&&s) pbRestore(s.value); if(e.target.id==='pb-dl'&&s) pbDownload(s.value); });
     pbRender();
     setTimeout(pbAuto, 9000);
     document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') setTimeout(pbAuto,3000); });
@@ -4238,7 +4263,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.0 · 16 dic 2026';
+  window.APP_VERSION='Versión 2.0.1 · 16 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 </body>
