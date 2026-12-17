@@ -1,0 +1,24 @@
+# MH Portadas (repositorio mh-portadas)
+
+App privada de Mario Herrera — MH Finance Costa Rica para crear portadas de propiedades (Instagram, Facebook, WhatsApp, IkiHomes), textos de publicación, fichas en PDF, fichas web y el control de canales.
+Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
+
+## Cómo está armada
+- Un solo archivo autocontenido: `index.html`. Sin build ni dependencias (solo fuentes de Google).
+- Propiedades guardadas en IndexedDB `mh_portadas` (store `props`, keyPath `id` = 'p'+timestamp), solo en el dispositivo. Respaldo manual en JSON desde «Mis propiedades».
+- Versión en `APP_VERSION='Versión X.Y · fecha'`. Subirla en cada cambio publicado.
+- Publicación web: escribe en el repositorio `mhfinancecr/mh-fichas` con la llave de GitHub guardada en localStorage `mh_portadas_gh` (objeto `GH`, función `GH.commit` = un commit con varios archivos). Cada ficha vive en una carpeta `slug/` (y `slug-c/` = versión sin contacto para corredores). El catálogo (`mh-fichas/index.html`) se arma solo leyendo esas carpetas.
+- Marca: rojo, blanco y dorado; sin verde ni fondos oscuros en fichas.
+
+## Estado del negocio y conexión con MH Gestión (no romper)
+- Cada propiedad tiene `rec.neg = {estado: disponible|cerrada|perdida, ciclo, desde, u}`; selector en la lista de «Mis propiedades» (`setNeg`). Reactivar sube el ciclo.
+- Cerrada/perdida → `hideWeb`: reemplaza `slug/index.html` por una página «no disponible» (`<meta name="mh-estado" content="no-disponible">`), borra las fotos y marca `pub[modo].oculta`. Para volver a mostrarla hay que publicar de nuevo la ficha.
+- `cerrada(p)` depende de `negOf(p).estado`.
+- Al guardar o cambiar estado → `syncSoon()` → `syncNow()`: publica `sync.dat` en la raíz de mh-fichas, cifrado con AES-GCM (PBKDF2 SHA-256, 200 000 iteraciones) con la frase de localStorage `mh_sync_key`. Combina con lo ya publicado: gana el ítem con `u` más reciente. Formato: `{v:1,app:'mh-sync',s,i,d}`; ítems `{id,c,e,n,l,op,p,m,t,d,u}`.
+- MH Gestión (repositorio mh-reportes) lee ese archivo: **no cambiar formato, cifrado ni nombres** sin actualizar las dos apps.
+
+## Cómo trabajar
+- Partir siempre del `index.html` que está en GitHub (main). No usar copias guardadas en otros chats.
+- Probar en navegador antes de publicar.
+- Publicar directo en `main` con un mensaje de commit claro en español.
+- El usuario escribe en español de Costa Rica (voseo) y no es programador: explicar en palabras simples.
