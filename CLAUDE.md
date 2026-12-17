@@ -78,3 +78,11 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Colores (desde 2.0.3): bloque al final de `<style id="ios26">` que devuelve los acentos de la marca: fondo cálido, dorado en íconos de títulos y botones de respaldo/«Todos los formatos», vino oscuro (vista previa, texto del post, «Publicar ficha web», inglés), amarillo para pendientes y verde para listo. Mario no quiere la app solo en blanco y rojo.
 - Barra inferior (desde 2.0.4): «Liquid Glass» transparente como la de WhatsApp en iOS 26 (bloque al final de `ios26`).
 - Manual: la constante `MANUAL` tiene las 11 secciones del PDF (el orden de la 1.9 y el respaldo en la nube de la 1.10 ya van dentro; no agregar secciones con unshift/push).
+
+## Página web nueva y fichas (desde 2.4)
+- `<script>` propio antes del principal con `MHWEB` (= `mhweb.js` + íconos `MHP`): `fichaPage`, `noDispPage`, `header`, `footer`, `RT` (tarjetas y carga de datos), `indexItem`. Es el **mismo código** que arma el inicio (`/`) y el catálogo (`/propiedades/`) de mh-fichas: si cambia el diseño, cambiar los dos lados (el armador vive fuera del repo; la página se reconstruye copiando el mismo HTML).
+- `pageHTML(o)` solo traduce los datos de la app a `MHWEB.fichaPage`. `fichaData(o)` da el objeto de `#mh-data` y `fichaJSON` lo envuelve.
+- Al publicar «Con mis datos», el mismo commit actualiza `propiedades.json` (índice que leen inicio, catálogo y «Otras propiedades») y `sitemap.xml` (`idxFiles(slug,item)`). Al retirar (web-rm) o cerrar/perder (`hideWeb`), se quita del índice. La versión `-c` no entra.
+- `noDispHTML(name, neutral)`: página «no disponible» con encabezado y pie del sitio; la de corredores sin datos de Mario.
+- Ojo: el texto `name="mh-estado"` no puede aparecer literal dentro de las fichas activas (el catálogo y el Linktree lo usan para saber que una ficha está retirada).
+- Catálogo en «Mis enlaces»: https://www.mhfinancecr.com/propiedades/ . El Linktree (repo qr) también apunta ahí.
