@@ -1168,6 +1168,11 @@ html[data-theme="dark"] #tabbar button.on{color:var(--accent)!important;backgrou
         <input id="pg-tipo" class="inp" placeholder="ej: casa de dos plantas">
         <div class="hint">Si lo dejás vacío, usa el nombre de la portada.</div>
       </div>
+      <div class="field">
+        <label class="lab">Uso de la propiedad</label>
+        <select id="pg-uso" class="inp"><option value="">Automático (según el tipo)</option><option value="residencial">Residencial</option><option value="comercial">Comercial</option></select>
+        <div class="hint">Lo usa la página web para el filtro de propiedades comerciales. En automático, «local», «oficina», «bodega», «consultorio» y parecidos cuentan como comercial.</div>
+      </div>
       <div class="grid2 field">
         <div><label class="lab">Piso / nivel</label><input id="pg-piso" class="inp" placeholder="Piso 3"></div>
         <div id="pg-deposito-wrap"><label class="lab">Depósito</label><input id="pg-deposito" class="inp" placeholder="un mes"></div>
@@ -2326,7 +2331,7 @@ function sha256_pure(ascii){
 
   /* ===== Persistencia de datos (localStorage) ===== */
   const FIELDS=['status','status-sub','old-price','currency','price','price-suffix','name','location','beds','baths','parking','area','lot','broker-phone'];
-  const POST_FIELDS=['post-output','fc-link','fc-contrato','fc-mascotas','fc-desc','pg-op','pg-tipo','pg-tipo-en','pg-piso','pg-deposito','pg-condo','pg-interior','pg-amenidades','pg-nota'];
+  const POST_FIELDS=['post-output','fc-link','fc-contrato','fc-mascotas','fc-desc','pg-op','pg-tipo','pg-uso','pg-tipo-en','pg-piso','pg-deposito','pg-condo','pg-interior','pg-amenidades','pg-nota'];
   function snapshot(){
     const o={}; FIELDS.concat(POST_FIELDS).forEach(function(id){ o[id]=num(id); });
     o.format=state.format; o.design=state.design; o.photoW=state.photoW||0; o.photoH=state.photoH||0; o.photoZoom=state.photoZoom; o.photoOX=state.photoOX; o.photoOY=state.photoOY; o.currentId=currentId;
@@ -3653,6 +3658,19 @@ function sha256_pure(ascii){
     if(!neutral && state.logoWhite){ const L=state.logoWhite, lh=96, lw=lh*(L.naturalWidth||L.width)/(L.naturalHeight||L.height); x.save(); x.shadowColor='rgba(0,0,0,.5)'; x.shadowBlur=14; x.drawImage(L,W-56-lw,40,lw,lh); x.restore(); }
     return c;
   }
+  // Uso de la propiedad: lo elegido en «Uso de la propiedad» o, en automático, según el tipo y el nombre
+  function usoOf(){ const u=num('pg-uso'); if(u==='residencial'||u==='comercial') return u;
+    return /\b(local(es)?|oficinas?|bodegas?|comercial(es)?|consultorios?|nave|industrial|restaurante|tienda|ofibodega|plaza)\b/i.test((num('pg-tipo')||'')+' '+(num('name')||''))?'comercial':'residencial'; }
+  // Datos de la ficha en JSON (los lee la página web): operación, uso, precio numérico y moneda, zona, habitaciones, baños, parqueos…
+  function fichaJSON(o){
+    const d=o.d||{}; const isWord=!/\d/.test(d.price||''); const n=function(v){ const x=parseInt(String(v||'').replace(/[^\d]/g,''),10); return isNaN(x)?null:x; };
+    const cur=/\$|usd|dólar|dolar/i.test(d.currency||'')?'USD':(/₡|crc|colon/i.test(d.currency||'')?'CRC':null);
+    const j={ v:1, op:(o.op==='venta'?'venta':'alquiler'), uso:usoOf(), titulo:d.name||'', zona:d.location||'', condominio:o.condo||'',
+      precio:isWord?null:n(d.price), moneda:isWord?null:cur, periodo:(o.op==='venta'?null:'mes'), precioTexto:(isWord?(d.price||''):((d.currency||'')+(d.price||''))),
+      etiqueta:o.sub||'', habitaciones:n(d.beds), banos:n(d.baths), parqueos:n(d.parking), construccion:n(d.area), lote:n(d.lot),
+      foto:(o.photos&&o.photos[0])||'', miniatura:o.thumb||'', fotos:(o.photos||[]).length, corredores:!!o.neutral, actualizado:new Date().toISOString().slice(0,10) };
+    return '<script type="application/json" id="mh-data">'+JSON.stringify(j).replace(/</g,'\\u003c')+'<\/script>';
+  }
   function pageHTML(o){
     const d=o.d, neutral=o.neutral, e=esc;
     const op=o.op, sub=o.sub;
@@ -3700,7 +3718,7 @@ function sha256_pure(ascii){
     const priceCard='<div class="card price"><small>'+(op==='venta'?'Precio de venta':'Precio de alquiler')+'</small>'
       +(oldP?'<s>'+e(oldP)+'</s>':'')+'<div class="pv'+(isWord?' w':'')+'"><b>'+e(priceTxt)+'</b>'+(suf?'<span>'+e(suf)+'</span>':'')+'</div>'
       +(op!=='venta'&&!o.fromPost?'<em>Depósito: '+e(o.deposito||'un mes')+'</em>':'')+'</div>';
-    return '<!DOCTYPE html><html lang="es-CR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'+(o.thumb?'<meta name="mh-thumb" content="'+e(o.thumb)+'">':'')
+    return '<!DOCTYPE html><html lang="es-CR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'+(o.thumb?'<meta name="mh-thumb" content="'+e(o.thumb)+'">':'')+fichaJSON(o)
       +'<meta name="robots" content="noindex, nofollow"><title>'+e(title)+'</title>'
       +'<meta property="og:type" content="website"><meta property="og:title" content="'+e(title)+'"><meta property="og:description" content="'+e(ogDesc)+'">'
       +'<meta property="og:image" content="'+e(o.ogURL)+'"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="'+e(o.url)+'">'
@@ -4677,7 +4695,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.3.7 · 17 dic 2026';
+  window.APP_VERSION='Versión 2.3.8 · 17 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 <script>

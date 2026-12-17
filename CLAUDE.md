@@ -28,6 +28,10 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Desde 2.3.3 las dos versiones comparten fotos: si la otra versión (`otherMode`) ya publicó las mismas fotos (misma `sig` y siguen en GitHub), se usan con `../slug/foto` en vez de subirlas otra vez. `pub[modo]` guarda `photoPaths`/`thumbPath` (rutas completas) y `files` incluye las fotos prestadas. Al borrar (publicar de nuevo o «Retirar») nunca se borra lo que la otra versión activa usa (`otherRefs`); `hideWeb` retira las dos juntas.
 - `photoSig` empieza con `w2|`: las fichas publicadas antes se vuelven a subir comprimidas la próxima vez que se publiquen.
 
+## Datos de la ficha para la página web (desde 2.3.8)
+- Cada `slug/index.html` lleva en el `<head>` `<script type="application/json" id="mh-data">` (`fichaJSON`): `{v:1, op, uso, titulo, zona, condominio, precio (número o null), moneda (USD|CRC|null), periodo ('mes'|null), precioTexto, etiqueta, habitaciones, banos, parqueos, construccion, lote, foto, miniatura, fotos, corredores, actualizado}`. No cambiar nombres sin actualizar la página web.
+- `uso`: campo «Uso de la propiedad» (`pg-uso`: residencial | comercial | vacío = automático); en automático `usoOf` lo deduce del tipo y el nombre (local, oficina, bodega, consultorio…).
+
 ## Rótulos con QR
 - Recuadro «Rótulo con QR» dentro de «Dónde está publicada» (`renderRotulo`, `rtAssign`, `rtRemove`): lee y escribe `rotulos.json` de mh-fichas con la API (`rtRead`/`rtWrite`). Formato: `{"1": "https://www.mhfinancecr.com/slug/", "2": ""}` (las viejas con `mhfinancecr.github.io/mh-fichas/slug/` siguen sirviendo: redirigen y `rtSlugOf` entiende las dos). Un número vacío = rótulo libre. Solo acepta fichas «Con mis datos» publicadas y propiedades disponibles.
 - Cada rótulo impreso tiene un QR fijo hacia `https://mhfinancecr.github.io/qr/?r=NÚMERO`; lo que cambia es la asignación en rotulos.json.
