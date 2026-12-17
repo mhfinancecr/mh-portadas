@@ -25,6 +25,7 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 ## Fotos de la ficha web (desde 2.3.2)
 - Al publicar, cada foto se reduce a 1600 px y se guarda en WebP (si el navegador no sabe hacer WebP, como Safari, en JPG comprimido): `PIC_EXT`, `picB64`, `webPic`. Las originales se quedan solo en el aparato (portadas y PDF).
 - También sube una miniatura `thumb-<stamp>.<ext>` de 800 px; la ficha la anuncia con `<meta name="mh-thumb">` y el catálogo y el Linktree (`qr`) la usan primero.
+- Desde 2.3.3 las dos versiones comparten fotos: si la otra versión (`otherMode`) ya publicó las mismas fotos (misma `sig` y siguen en GitHub), se usan con `../slug/foto` en vez de subirlas otra vez. `pub[modo]` guarda `photoPaths`/`thumbPath` (rutas completas) y `files` incluye las fotos prestadas. Al borrar (publicar de nuevo o «Retirar») nunca se borra lo que la otra versión activa usa (`otherRefs`); `hideWeb` retira las dos juntas.
 - `photoSig` empieza con `w2|`: las fichas publicadas antes se vuelven a subir comprimidas la próxima vez que se publiquen.
 
 ## Rótulos con QR

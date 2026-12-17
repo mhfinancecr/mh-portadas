@@ -3608,6 +3608,11 @@ function sha256_pure(ascii){
     return 'No se pudo conectar: '+((e&&e.message)||'revisá la conexión a internet')+'.';
   }
 
+  // rutas completas (en mh-fichas) de las fotos que usa una ficha publicada; las dos versiones (con datos y para corredores) pueden compartirlas
+  function pubPaths(p){ if(!p) return []; if(p.photoPaths) return p.photoPaths.slice(); return (p.photos||[]).map(function(n){ return p.slug+'/'+n; }); }
+  function pubThumb(p){ if(!p) return null; return p.thumbPath||(p.thumb?p.slug+'/'+p.thumb:null); }
+  function otherMode(m){ return m==='neutra'?'contacto':'neutra'; }
+  function otherRefs(pub,m){ const o=pub&&pub[otherMode(m)]; const k={}; if(o&&!o.oculta) (o.files||[]).forEach(function(x){ k[x]=1; }); return k; }
   function photoSig(){ return 'w2|'+fcPhotos.map(function(p){ return (p.orig?p.orig.size:'')+'/'+(p.w||0)+'x'+(p.h||0); }).join('|'); }
   function slugify(t){ return (t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48).replace(/-+$/,''); }
   function canvasB64(c,q){ return c.toDataURL('image/jpeg',q).split(',')[1]; }
@@ -3758,13 +3763,15 @@ function sha256_pure(ascii){
       return { rec:{ id:currentId||('p'+Date.now()), pub:currentPub||{} }, unsaved:true };
     }).then(function(r){
       // si se van a reutilizar las fotos ya publicadas, revisar que sigan en GitHub
-      const pv=(r.rec.pub&&r.rec.pub[state.fcmode])||null;
-      if(!pv||!pv.photos||!pv.photos.length||(fcPhotos.length&&pv.sig!==photoSig())) return r;
+      const pv=(r.rec.pub&&r.rec.pub[state.fcmode])||null, ov=(r.rec.pub&&r.rec.pub[otherMode(state.fcmode)])||null;
+      const usePv=!!(pv&&pubPaths(pv).length&&!(fcPhotos.length&&pv.sig!==photoSig()));
+      const useOv=!!(ov&&!ov.oculta&&fcPhotos.length&&ov.sig===photoSig()&&pubPaths(ov).length);
+      if(!usePv&&!useOv) return r;
       stage='revisar';
       const rp=GH.repoPath();
       return GH.api(rp+'/git/ref/heads/main').then(function(ref){ return GH.api(rp+'/git/commits/'+ref.object.sha); })
         .then(function(cm){ return GH.api(rp+'/git/trees/'+cm.tree.sha+'?recursive=1'); })
-        .then(function(t){ const ex={}; ((t&&t.tree)||[]).forEach(function(x){ ex[x.path]=1; }); const miss={}; pv.photos.forEach(function(n){ const p=pv.slug+'/'+n; if(!ex[p]) miss[p]=1; }); r.missing=miss; return r; });
+        .then(function(t){ const ex={}; ((t&&t.tree)||[]).forEach(function(x){ ex[x.path]=1; }); const miss={}; if(usePv) pubPaths(pv).forEach(function(p){ if(!ex[p]) miss[p]=1; }); r.missing=miss; r.exists=ex; return r; });
     }).then(function(r){
       return (fcPhotos.length&&fcPhotos[0].orig? decodeScaled(fcPhotos[0].orig,1400) : Promise.resolve(null)).then(function(og){ r.ogSrc=og; return r; });
     }).then(function(r){
@@ -3774,23 +3781,31 @@ function sha256_pure(ascii){
       const slug=(prev&&prev.slug) || (slugify((d.name||'propiedad')+' '+(d.location||''))+'-'+id.slice(-4)+(neutral?'-c':''));
       const base=GH.siteBase()+slug+'/';
       const files=[], del=[];
-      let photos, thumb=null;
+      let photos, thumb=null, photoPaths, thumbPath=null;
+      const other=(rec.pub||{})[otherMode(mode)]||null, otherOk=!!(other&&!other.oculta);
+      const rel=function(pth){ return pth.indexOf(slug+'/')===0? pth.slice(slug.length+1) : '../'+pth; };
+      const gone=function(p){ return !!(r.missing&&pubPaths(p).some(function(x){ return r.missing[x]; })); };
       // si las fotos cargadas son las mismas que ya están publicadas, no se vuelven a subir
       const sig=fcPhotos.length?photoSig():'';
-      const samePhotos=!!(sig&&prev&&prev.sig===sig&&prev.photos&&prev.photos.length&&!(r.missing&&prev.photos.some(function(n){ return r.missing[slug+'/'+n]; })));
-      const imgs=(fcPhotos.length&&!samePhotos)? fcPhotos.slice() : null;
+      const samePhotos=!!(sig&&prev&&prev.sig===sig&&pubPaths(prev).length&&!gone(prev));
+      // si la otra versión (con datos / para corredores) ya tiene estas mismas fotos, se comparten en vez de subirlas otra vez
+      const borrow=!!(!samePhotos&&sig&&otherOk&&other.sig===sig&&pubPaths(other).length&&r.exists&&pubPaths(other).every(function(x){ return r.exists[x]; }));
+      const imgs=(fcPhotos.length&&!samePhotos&&!borrow)? fcPhotos.slice() : null;
       const stamp=Date.now().toString(36);
       if(samePhotos){
-        photos=prev.photos.slice(); thumb=prev.thumb||null;
+        photoPaths=pubPaths(prev); thumbPath=pubThumb(prev);
+      } else if(borrow){
+        photoPaths=pubPaths(other); thumbPath=pubThumb(other);
       } else if(imgs){
-        photos=fcPhotos.map(function(p,i){ const n=stamp+'-'+(i+1)+'.'+PIC_EXT; files.push({path:slug+'/'+n, mk:function(){ return webPic(p.orig,1600,0.8); }}); return n; });
-        thumb='thumb-'+stamp+'.'+PIC_EXT; const src0=fcPhotos[0].orig; files.push({path:slug+'/'+thumb, mk:function(){ return webPic(src0,800,0.75); }});
-      } else if(prev&&prev.photos&&prev.photos.length&&!(r.missing&&prev.photos.some(function(n){ return r.missing[slug+'/'+n]; }))){
-        photos=prev.photos.slice(); thumb=prev.thumb||null;
+        photoPaths=fcPhotos.map(function(p,i){ const n=slug+'/'+stamp+'-'+(i+1)+'.'+PIC_EXT; files.push({path:n, mk:function(){ return webPic(p.orig,1600,0.8); }}); return n; });
+        thumbPath=slug+'/thumb-'+stamp+'.'+PIC_EXT; const src0=fcPhotos[0].orig; files.push({path:thumbPath, mk:function(){ return webPic(src0,800,0.75); }});
+      } else if(prev&&pubPaths(prev).length&&!gone(prev)){
+        photoPaths=pubPaths(prev); thumbPath=pubThumb(prev);
       } else if(state.photo){
-        const n=stamp+'-1.'+PIC_EXT; files.push({path:slug+'/'+n, b64:picB64(imgToCanvas(state.photo,1600),0.8)}); photos=[n];
-        thumb='thumb-'+stamp+'.'+PIC_EXT; files.push({path:slug+'/'+thumb, b64:picB64(imgToCanvas(state.photo,800),0.75)});
+        const n=slug+'/'+stamp+'-1.'+PIC_EXT; files.push({path:n, b64:picB64(imgToCanvas(state.photo,1600),0.8)}); photoPaths=[n];
+        thumbPath=slug+'/thumb-'+stamp+'.'+PIC_EXT; files.push({path:thumbPath, b64:picB64(imgToCanvas(state.photo,800),0.75)});
       } else { throw new Error('Cargá al menos una foto (en la portada o en «Fotos de la ficha»).'); }
+      photos=photoPaths.map(rel); thumb=thumbPath?rel(thumbPath):null;
       const ogName='og-'+stamp+'.jpg';
       files.push({path:slug+'/'+ogName, b64:canvasB64(makeOG(r.ogSrc||state.photo, d, neutral),0.84)});
       const html=pageHTML({ d:d, neutral:neutral, op:num('pg-op'), sub:num('status-sub'), condo:num('pg-condo'), piso:num('pg-piso'), deposito:num('pg-deposito'), contrato:num('fc-contrato'), mascotas:num('fc-mascotas'),
@@ -3799,12 +3814,12 @@ function sha256_pure(ascii){
       files.push({path:slug+'/index.html', b64:utf8B64(html)});
       if(!prev) files.push({path:'.nojekyll', b64:''});
       // borrar archivos viejos que ya no se usan
-      const keep={}; files.forEach(function(f){ keep[f.path]=1; }); photos.forEach(function(n){ keep[slug+'/'+n]=1; }); if(thumb) keep[slug+'/'+thumb]=1;
-      ((prev&&prev.files)||[]).forEach(function(pth){ if(!keep[pth]) del.push(pth); });
+      const keep={}; files.forEach(function(f){ keep[f.path]=1; }); photoPaths.forEach(function(n){ keep[n]=1; }); if(thumbPath) keep[thumbPath]=1;
+      const oRefs=otherRefs(rec.pub,mode); ((prev&&prev.files)||[]).forEach(function(pth){ if(!keep[pth]&&!oRefs[pth]) del.push(pth); });
       st.textContent='Subiendo '+files.length+' archivos a GitHub…'; stage='subir';
       return GH.commit(files, del, (prev?'Actualizar':'Publicar')+' ficha: '+(d.name||slug)).then(function(){
         const allFiles=Object.keys(keep).filter(function(k){ return k!=='.nojekyll'; });
-        const pub=Object.assign({}, rec.pub||{}); pub[mode]={ slug:slug, url:base, files:allFiles, photos:photos, thumb:thumb, date:Date.now(), sig:(imgs||samePhotos)?sig:((prev&&prev.sig)||'') };
+        const pub=Object.assign({}, rec.pub||{}); pub[mode]={ slug:slug, url:base, files:allFiles, photos:photos, photoPaths:photoPaths, thumb:thumb, thumbPath:thumbPath, date:Date.now(), sig:(imgs||samePhotos||borrow)?sig:((prev&&prev.sig)||'') };
         stage='registrar';
         return DB.get('props',id).then(function(cur){ if(!cur) return; cur.pub=pub; return DB.put(id,cur); }).catch(function(){}).then(function(){
           currentPub=pub; showWeb();
@@ -3833,7 +3848,7 @@ function sha256_pure(ascii){
     if(!p||!currentId) return;
     if(!confirm('¿Retirar esta ficha web de internet? El enlace dejará de funcionar. La propiedad y su PDF siguen guardados en la app.')) return;
     st.style.color='var(--muted)'; st.textContent='Retirando…';
-    GH.commit([], p.files||[], 'Retirar ficha: '+p.slug).catch(function(e){ if(e&&e.status===422) return null; throw e; }).then(function(){
+    const oR=otherRefs(currentPub,mode); GH.commit([], (p.files||[]).filter(function(x){ return !oR[x]; }), 'Retirar ficha: '+p.slug).catch(function(e){ if(e&&e.status===422) return null; throw e; }).then(function(){
       const pub=Object.assign({}, currentPub||{}); delete pub[mode]; currentPub=pub; showWeb();
       return DB.get('props',currentId).then(function(cur){ if(!cur) return; cur.pub=pub; return DB.put(currentId,cur); }).catch(function(){}).then(function(){ try{ refreshList(); }catch(e){} });
     }).then(function(){ st.style.color='var(--ok)'; st.textContent='✓ Ficha web retirada. En 1 o 2 minutos deja de verse.'; })
@@ -4633,7 +4648,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.3.2 · 17 dic 2026';
+  window.APP_VERSION='Versión 2.3.3 · 17 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 <script>
