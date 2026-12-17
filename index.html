@@ -3558,27 +3558,35 @@ function sha256_pure(ascii){
     siteBase:function(){ const c=GH.cfg(); if(String(c.repo||'mh-fichas')==='mh-fichas'&&String(c.owner||'mhfinancecr').toLowerCase()==='mhfinancecr') return 'https://www.mhfinancecr.com/'; return 'https://'+c.owner.toLowerCase()+'.github.io/'+c.repo+'/'; },
     // Un solo «commit» con todos los cambios: files = [{path, b64}] para subir, del = [paths] para borrar
     commit:function(files, del, msg){
-      const rp=GH.repoPath(); let head, baseTree;
-      return GH.api(rp+'/git/ref/heads/main').then(function(ref){ head=ref.object.sha; return GH.api(rp+'/git/commits/'+head); })
-        .then(function(cm){ baseTree=cm.tree.sha;
-          let chain=Promise.resolve(); const entries=[];
-          files.forEach(function(f){ chain=chain.then(function(){ return (f.blob? blobToDataURL(f.blob).then(function(u){ return u.split(',')[1]; }) : f.mk? f.mk() : Promise.resolve(f.b64)).then(function(b64){
-            return GH.api(rp+'/git/blobs',{method:'POST',body:{content:b64,encoding:'base64'}}); }).then(function(b){ entries.push({path:f.path,mode:'100644',type:'blob',sha:b.sha}); }); }); });
-          return chain.then(function(){
+      // 1) sube primero las fotos y archivos (no depende de la última versión del repositorio)
+      // 2) arma el cambio sobre la versión más reciente; si otro cambio entró mientras tanto (por ejemplo sync.dat), lo vuelve a armar
+      const rp=GH.repoPath(); const entries=[];
+      let chain=Promise.resolve();
+      files.forEach(function(f){ chain=chain.then(function(){ return (f.blob? blobToDataURL(f.blob).then(function(u){ return u.split(',')[1]; }) : f.mk? f.mk() : Promise.resolve(f.b64)).then(function(b64){
+        return GH.api(rp+'/git/blobs',{method:'POST',body:{content:b64,encoding:'base64'}}); }).then(function(b){ entries.push({path:f.path,mode:'100644',type:'blob',sha:b.sha}); }); }); });
+      const attempt=function(n){
+        let head, baseTree; const all=entries.slice();
+        return GH.api(rp+'/git/ref/heads/main').then(function(ref){ head=ref.object.sha; return GH.api(rp+'/git/commits/'+head); })
+          .then(function(cm){ baseTree=cm.tree.sha;
             if(!(del||[]).length) return null;
             // solo se borran archivos que de verdad existen (si alguno ya no está, GitHub da error)
             return GH.api(rp+'/git/trees/'+baseTree+'?recursive=1').then(function(t){
               const ex={}; ((t&&t.tree)||[]).forEach(function(x){ ex[x.path]=1; });
-              const upl={}; entries.forEach(function(x){ upl[x.path]=1; });
-              del.forEach(function(p){ if(ex[p]&&!upl[p]) entries.push({path:p,mode:'100644',type:'blob',sha:null}); });
+              const upl={}; all.forEach(function(x){ upl[x.path]=1; });
+              del.forEach(function(p){ if(ex[p]&&!upl[p]) all.push({path:p,mode:'100644',type:'blob',sha:null}); });
             });
           }).then(function(){
-            if(!entries.length) return { sha:baseTree, same:true };
-            return GH.api(rp+'/git/trees',{method:'POST',body:{base_tree:baseTree,tree:entries}});
+            if(!all.length) return null;
+            return GH.api(rp+'/git/trees',{method:'POST',body:{base_tree:baseTree,tree:all}})
+              .then(function(tr){ return GH.api(rp+'/git/commits',{method:'POST',body:{message:msg,tree:tr.sha,parents:[head]}}); })
+              .then(function(nc){ return GH.api(rp+'/git/refs/heads/main',{method:'PATCH',body:{sha:nc.sha}}); });
+          }).catch(function(e){
+            const ff=e&&(e.status===422||e.status===409)&&/fast.?forward|reference|conflict/i.test(((e&&e.message)||'')+' '+((e&&e.body&&e.body.message)||''));
+            if(ff&&n<5) return new Promise(function(r){ setTimeout(r,800*(n+1)); }).then(function(){ return attempt(n+1); });
+            throw e;
           });
-        })
-        .then(function(tr){ if(tr.same) return null; return GH.api(rp+'/git/commits',{method:'POST',body:{message:msg,tree:tr.sha,parents:[head]}}); })
-        .then(function(nc){ if(!nc) return null; return GH.api(rp+'/git/refs/heads/main',{method:'PATCH',body:{sha:nc.sha}}); });
+      };
+      return chain.then(function(){ return attempt(0); });
     }
   };
   (function(){ const c=GH.cfg(); if(c.owner) document.getElementById('gh-owner').value=c.owner; if(c.repo) document.getElementById('gh-repo').value=c.repo; if(c.token) document.getElementById('gh-token').placeholder='Llave guardada (pegá otra para reemplazarla)'; })();
@@ -4655,7 +4663,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.3.4 · 17 dic 2026';
+  window.APP_VERSION='Versión 2.3.5 · 17 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 <script>
