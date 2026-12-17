@@ -739,6 +739,62 @@ input[type=range]{background:var(--line2)!important}
 
 /* iPad: un poco más de aire */
 @media(min-width:700px){ main{max-width:600px!important} .tabh{font-size:34px!important} }
+/* ===== 2.0.3: vuelven los colores de antes (rojo, vino oscuro, dorado, amarillo de pendientes y verde de listo) sobre el diseño 2.0 ===== */
+:root{
+  --ink:#EEE8E6;                       /* fondo cálido, menos blanco */
+  --wine:#2A1418; --wine2:#160a0c;     /* vino oscuro de la marca */
+  --goldA:#C29A45; --goldB:#8F6A22;    /* dorado de la marca */
+  --pend-bg:#FFF4D6; --pend-tx:#5F4500;
+  --ok2:#1E6B3C;
+  --beige:#F3ECDF; --beige-tx:#4F3C10;
+}
+html[data-theme="dark"]{
+  --ink:#000000; --wine:#3A2226; --wine2:#24151a;
+  --pend-bg:rgba(255,204,0,.16); --pend-tx:#FFD60A;
+  --ok2:#30D158;
+  --beige:rgba(176,132,40,.18); --beige-tx:#E6C77F;
+}
+/* encabezado: «Finance» en dorado */
+.brand .mh b{color:#E6C77F!important}
+/* íconos de los títulos de cada tarjeta: dorado */
+.card > .ttl .n,.acc-head .ttl .n{background:linear-gradient(180deg,var(--goldA),var(--goldB))!important;color:#fff!important}
+/* Inicio: saludo en degradado rojo a vino, pendientes en amarillo */
+.hm-hero{background:linear-gradient(160deg,#B31313 0%,#7A0606 100%)!important}
+html[data-theme="dark"] .hm-hero{background:linear-gradient(160deg,#8E0F22 0%,#4A0712 100%)!important}
+.hm-pend.warn{background:var(--pend-bg)!important;color:var(--pend-tx)!important;box-shadow:none!important}
+.hm-pend.warn b{color:var(--pend-tx)!important}
+/* Pantalla de la propiedad: pasos pendientes en amarillo, listos en verde; etiqueta EN VENTA roja; estado con color */
+.hb-ck{background:var(--pend-bg)!important;color:var(--pend-tx)!important}
+.hb-ck.ok{background:var(--ok2)!important;color:#fff!important}
+.hb-op{background:var(--brand)!important;color:#fff!important}
+.hb-seg button.on.disponible{color:var(--ok2)!important}
+.hb-seg button.on.perdida{color:#a0573f!important}
+html[data-theme="dark"] .hb-seg button.on.perdida{color:#F0A58A!important}
+/* Rótulos: número en vino oscuro, nota en beige */
+.rt-num{background:var(--wine)!important;color:#fff!important}
+.rt-num.free{background:var(--fill)!important;color:var(--paper)!important}
+.rt-how,#mn-body .note{background:var(--beige)!important;color:var(--beige-tx)!important}
+.rt-how b{color:var(--beige-tx)!important}
+.rt-inf small.ok{color:var(--ok2)!important}
+.cn-ch.auto.on .bx,.cn-c.auto.on i,.hb-ck.ok{background:var(--ok2)!important;border-color:var(--ok2)!important}
+/* Avisos de cuidado en amarillo */
+.warn,.bkwarn{background:var(--pend-bg)!important;color:var(--pend-tx)!important}
+/* Vista previa de la portada y texto del post en vino oscuro */
+.stage{background:linear-gradient(180deg,#231013,#180a0c)!important}
+#post-output{background:var(--wine2)!important;color:#F3E9EA!important}
+/* Botones con color propio, como antes */
+.btn-en,.webbox .wb .pub{background:linear-gradient(180deg,var(--wine),var(--wine2))!important;color:#fff!important}
+.pbk .bkmain,.dl.both{background:linear-gradient(135deg,var(--goldA),var(--goldB))!important;color:#fff!important}
+.dl.both .s{color:rgba(255,255,255,.85)!important}
+.dl.story{background:linear-gradient(180deg,var(--wine),var(--wine2))!important;color:#fff!important}
+.dl.portrait{background:linear-gradient(180deg,#9E1A2E,#6E0A18)!important;color:#fff!important}
+.dl.iki{background:linear-gradient(180deg,#4A2A30,#2A1418)!important;color:#fff!important}
+.dl.story .s,.dl.portrait .s,.dl.iki .s{color:rgba(255,255,255,.8)!important}
+html[data-theme="dark"] .btn-en,html[data-theme="dark"] .webbox .wb .pub{background:linear-gradient(180deg,#4A2A30,#2A1418)!important;color:#fff!important}
+html[data-theme="dark"] .pbk .bkmain{background:linear-gradient(135deg,var(--goldA),var(--goldB))!important;color:#fff!important}
+/* Mis enlaces: el enlace en dorado */
+.lk-tx small{color:var(--goldB)!important}
+html[data-theme="dark"] .lk-tx small{color:#E6C77F!important}
 </style>
 </head>
 <body>
@@ -4268,7 +4324,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.0.2 · 16 dic 2026';
+  window.APP_VERSION='Versión 2.0.3 · 16 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 </body>
