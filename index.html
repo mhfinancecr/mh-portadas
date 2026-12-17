@@ -3777,6 +3777,15 @@ function sha256_pure(ascii){
       // si no se pudo guardar en el dispositivo, igual se publica con lo que está en pantalla
       return { rec:{ id:currentId||('p'+Date.now()), pub:currentPub||{} }, unsaved:true };
     }).then(function(r){
+      // Safari: al volver a guardar la propiedad, las fotos que se habían leído antes de la base del aparato pueden quedar ilegibles.
+      // Por eso se vuelven a leer recién guardadas antes de achicarlas y subirlas.
+      if(r.unsaved||!fcPhotos.length) return r;
+      return DB.get('props',r.rec.id).then(function(cur){
+        const list=(cur&&cur.fcPhotos)||[];
+        if(list.length===fcPhotos.length) list.forEach(function(b,i){ if(b&&b.size) fcPhotos[i].orig=b; });
+        return r;
+      }).catch(function(){ return r; });
+    }).then(function(r){
       // si se van a reutilizar las fotos ya publicadas, revisar que sigan en GitHub
       const pv=(r.rec.pub&&r.rec.pub[state.fcmode])||null, ov=(r.rec.pub&&r.rec.pub[otherMode(state.fcmode)])||null;
       const usePv=!!(pv&&pubPaths(pv).length&&!(fcPhotos.length&&pv.sig!==photoSig()));
@@ -4663,7 +4672,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.3.5 · 17 dic 2026';
+  window.APP_VERSION='Versión 2.3.6 · 17 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 <script>
