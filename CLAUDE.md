@@ -9,6 +9,7 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Versión en `APP_VERSION='Versión X.Y · fecha'`. Subirla en cada cambio publicado.
 - Publicación web: escribe en el repositorio `mhfinancecr/mh-fichas` con la llave de GitHub guardada en localStorage `mh_portadas_gh` (objeto `GH`, función `GH.commit` = un commit con varios archivos). Cada ficha vive en una carpeta `slug/` (y `slug-c/` = versión sin contacto para corredores). El catálogo (`mh-fichas/index.html`) se arma solo leyendo esas carpetas.
 - Marca: rojo, blanco y dorado; sin verde ni fondos oscuros en fichas.
+- Manual de uso: vive dentro de la app (botón «Manual» y tarjeta en Ajustes; constante `MANUAL` en index.html, texto sin capturas) y en `Manual-MH-Portadas.pdf` (con capturas). Si cambia una función, actualizar las dos versiones del manual.
 
 ## Estado del negocio y conexión con MH Gestión (no romper)
 - Cada propiedad tiene `rec.neg = {estado: disponible|cerrada|perdida, ciclo, desde, u}`; selector en la lista de «Mis propiedades» (`setNeg`). Reactivar sube el ciclo.
