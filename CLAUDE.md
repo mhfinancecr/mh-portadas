@@ -18,6 +18,10 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Al guardar o cambiar estado → `syncSoon()` → `syncNow()`: publica `sync.dat` en la raíz de mh-fichas, cifrado con AES-GCM (PBKDF2 SHA-256, 200 000 iteraciones) con la frase de localStorage `mh_sync_key`. Combina con lo ya publicado: gana el ítem con `u` más reciente. Formato: `{v:1,app:'mh-sync',s,i,d}`; ítems `{id,c,e,n,l,op,p,m,t,d,u}`.
 - MH Gestión (repositorio mh-reportes) lee ese archivo: **no cambiar formato, cifrado ni nombres** sin actualizar las dos apps.
 
+## Rótulos con QR
+- Recuadro «Rótulo con QR» dentro de «Dónde está publicada» (`renderRotulo`, `rtAssign`, `rtRemove`): lee y escribe `rotulos.json` de mh-fichas con la API (`rtRead`/`rtWrite`). Formato: `{"1": "https://mhfinancecr.github.io/mh-fichas/slug/", "2": ""}`. Un número vacío = rótulo libre. Solo acepta fichas «Con mis datos» publicadas y propiedades disponibles.
+- Cada rótulo impreso tiene un QR fijo hacia `https://mhfinancecr.github.io/qr/?r=NÚMERO`; lo que cambia es la asignación en rotulos.json.
+
 ## Cómo trabajar
 - Partir siempre del `index.html` que está en GitHub (main). No usar copias guardadas en otros chats.
 - Probar en navegador antes de publicar.
