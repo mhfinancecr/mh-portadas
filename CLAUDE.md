@@ -11,6 +11,10 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Marca: rojo, blanco y dorado; sin verde ni fondos oscuros en fichas.
 - Manual de uso: vive dentro de la app (botón «Manual» y tarjeta en Ajustes; constante `MANUAL` en index.html, texto sin capturas) y en `Manual-MH-Portadas.pdf` (con capturas). Si cambia una función, actualizar las dos versiones del manual.
 
+## Orden de la app (desde 1.9)
+- Barra de abajo: Inicio · Propiedades · Rótulos · Ajustes (`tabs` y `goTab` en «Pestañas inferiores»; `GROUP` marca Propiedades como activa en las pantallas de una propiedad).
+- Inicio (`renderHome`): Nueva propiedad, accesos, Linktree y catálogo (`c-links`), pendientes. Propiedades: buscador y filtros (`propFilter`, `_pf`). Una propiedad = pestaña `hub` (`renderHub`): estado y pasos; Portada, Publicación y Ficha son pantallas internas con «‹ Volver a la propiedad» y «Guardar». Rótulos (`renderRotulosTab`, `rtAssignTo`, `rtFree`). El respaldo vive en Ajustes (`c-respaldo`). `fb()` también muestra un aviso flotante.
+
 ## Estado del negocio y conexión con MH Gestión (no romper)
 - Cada propiedad tiene `rec.neg = {estado: disponible|cerrada|perdida, ciclo, desde, u}`; selector en la lista de «Mis propiedades» (`setNeg`). Reactivar sube el ciclo.
 - Cerrada/perdida → `hideWeb`: reemplaza `slug/index.html` por una página «no disponible» (`<meta name="mh-estado" content="no-disponible">`), borra las fotos y marca `pub[modo].oculta`. Para volver a mostrarla hay que publicar de nuevo la ficha.

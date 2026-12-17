@@ -182,6 +182,55 @@
   .rt-row{display:flex;gap:8px}.rt-row select{flex:1;min-width:0}.rt-row .save{flex:0 0 auto;padding:0 16px}
   .rt-h{font-size:11.5px;color:var(--muted2);margin-top:8px;line-height:1.4}
   .rt-x{font-size:11.5px;font-weight:700;color:var(--brand);padding:2px 6px;border-radius:6px;border:1px solid var(--line);margin-right:6px}
+  /* 1.9: nuevo orden */
+  #mh-toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;max-width:88%;background:rgba(28,28,30,.92);color:#fff;font-size:13px;font-weight:600;padding:10px 14px;border-radius:12px;text-align:center;transition:opacity .2s,transform .2s}
+  #mh-toast.on{opacity:1;transform:translate(-50%,0)}
+  #tab-props .pcur,#tab-props .pbtns,#tab-props .acc-head{display:none}
+  .pf-tools{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+  .pf-top{display:flex;gap:8px}.pf-top .inp{flex:1;min-width:0}.pf-top .save{flex:0 0 auto;padding:0 14px}
+  .pf-new{flex:0 0 auto;height:42px;padding:0 16px;border-radius:12px;background:var(--brand);color:#fff;font-size:14px;font-weight:700}
+  .pf-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .pf{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--paper);font-size:12.5px;font-weight:600}
+  .pf.on{background:var(--paper);color:var(--surface);border-color:var(--paper)}
+  .hm-hero{background:linear-gradient(180deg,#B31313,#7A0606);color:#fff;border-radius:18px;padding:18px;margin-bottom:12px}
+  .hm-hi{font-size:22px;font-weight:700;margin-bottom:12px}
+  .hm-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .hm-stats div{background:rgba(255,255,255,.14);border-radius:12px;padding:9px 10px}.hm-stats b{display:block;font-size:21px}.hm-stats span{font-size:11.5px;color:rgba(255,255,255,.88)}
+  .hm-new{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--brand);color:#fff;border-radius:16px;padding:15px 16px;margin-bottom:12px}
+  .hm-new .pl{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:26px;font-weight:600;flex:0 0 auto}
+  .hm-new b{display:block;font-size:16.5px}.hm-new small{font-size:12.5px;color:rgba(255,255,255,.9)}
+  .hm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+  .hm-grid button{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+  .hm-grid b{font-size:15px;color:var(--paper)}.hm-grid small{font-size:12px;color:var(--muted)}
+  .hm-ph{font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin:4px 2px 6px}
+  .hm-pend{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:13px;color:var(--paper);margin-bottom:8px}
+  .hm-pend.warn{background:#FFF4D6;border-color:#FFF4D6;color:#5F4500}
+  .backbar-wrap{display:flex;gap:8px;margin:0 0 12px}
+  .backbar{flex:1;text-align:left;height:42px;padding:0 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--brand)}
+  .bb-save{flex:0 0 auto;height:42px;padding:0 18px;border-radius:12px;background:var(--brand);color:#fff;font-size:14px;font-weight:700}
+  .hb-head{display:flex;gap:12px;align-items:center;margin:2px 0 12px}
+  .hb-head img,.hb-ph{width:76px;height:76px;border-radius:14px;object-fit:cover;background:var(--line);flex:0 0 auto}
+  .hb-head h3{margin:3px 0 2px;font-size:20px;font-weight:800;color:var(--paper)}.hb-head small{font-size:12.5px;color:var(--muted)}
+  .hb-op{font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:3px 7px;border-radius:6px;background:var(--brand);color:#fff}
+  .hb-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+  .hb-seg button{height:38px;border-radius:9px;font-size:13px;font-weight:600;color:var(--paper)}
+  .hb-seg button.on{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.14);font-weight:800}
+  .hb-seg button.on.disponible{color:#1E6B3C}.hb-seg button.on.cerrada{color:#1a1a1a}.hb-seg button.on.perdida{color:#8a4a3a}
+  .hb-steps{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px}
+  .hb-step{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .hb-step:last-child{border-bottom:0}
+  .hb-ck{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;flex:0 0 auto;background:#FFF4D6;color:#5F4500}
+  .hb-ck.ok{background:#1E6B3C;color:#fff}.hb-ck.info{background:var(--surface2);color:var(--muted)}
+  .hb-tx{flex:1;min-width:0;display:flex;flex-direction:column}.hb-tx b{font-size:14.5px;color:var(--paper)}.hb-tx small{font-size:12px;color:var(--muted)}
+  .rt-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
+  .rt-card.new{border-style:dashed}
+  .rt-top{display:flex;gap:12px;align-items:center}
+  .rt-num{width:56px;height:56px;border-radius:12px;background:#1C1C1E;color:#fff;display:grid;place-items:center;font-size:16px;font-weight:800;flex:0 0 auto}
+  .rt-num.free{background:var(--surface2);color:var(--paper);border:1px solid var(--line)}
+  .rt-inf{display:flex;flex-direction:column;gap:1px;min-width:0}.rt-inf small{font-size:11px;font-weight:800;color:var(--muted)}.rt-inf small.ok{color:#1E6B3C}
+  .rt-inf b{font-size:15px;color:var(--paper)}.rt-inf span{font-size:12.5px;color:var(--muted)}
+  .rt-act{display:flex;gap:8px}.rt-act button{flex:1;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:700;color:var(--paper)}
+  .rt-how{background:#F3ECDF;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.5;color:#4F3C10;display:flex;flex-direction:column;gap:4px}
   .pempty{font-size:12.5px;color:var(--muted2);text-align:center;padding:10px 0 2px}
   .pmain{display:flex;align-items:center;gap:11px;flex:1;min-width:0;text-align:left}
   .dl.both{grid-column:1 / -1;background:linear-gradient(135deg,#C29A45,#8F6A22);box-shadow:0 10px 26px -10px rgba(143,106,34,.55)}
@@ -523,6 +572,7 @@ body{padding-bottom:0!important;min-height:0!important}
         <button class="new" id="props-new">Nueva propiedad</button>
       </div>
       <div id="props-fb"></div>
+      <div class="pf-tools"><div class="pf-top"><input id="pf-q" class="inp" type="search" placeholder="Buscar por nombre o zona" aria-label="Buscar propiedad" autocomplete="off"><button type="button" id="pf-new" class="pf-new">+ Nueva</button></div><div class="pf-chips" id="pf-chips"></div></div>
       <div class="plist" id="props-list"></div>
       <div class="pbk">
         <div class="bklast" id="bk-last"></div>
@@ -849,6 +899,15 @@ body{padding-bottom:0!important;min-height:0!important}
     </div>
   </div>
 
+  <!-- INICIO (1.9) -->
+  <div id="c-home"><div id="home-body"></div></div>
+  <!-- UNA PROPIEDAD (1.9) -->
+  <div id="c-hub"><div id="hub-body"></div></div>
+  <!-- RÓTULOS (1.9) -->
+  <div id="c-rotulos"><div id="rt-tab"></div></div>
+  <!-- RESPALDO (1.9: pasa a Ajustes) -->
+  <div class="card" id="c-respaldo"><div class="ttl"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span> Respaldo</div></div>
+
   <!-- MANUAL -->
   <div class="card" id="c-manual">
     <div class="ttl"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5"/></svg></span> Manual de uso</div>
@@ -864,12 +923,12 @@ body{padding-bottom:0!important;min-height:0!important}
 </div>
 
 <nav id="tabbar" aria-label="Secciones">
-  <button data-tab="portada" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg><span>Portada</span></button>
-  <button data-tab="post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>Publicación</span></button>
-  <button data-tab="ficha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Ficha</span></button>
+  <button data-tab="inicio" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Inicio</span></button>
   <button data-tab="props"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Propiedades</span></button>
+  <button data-tab="rotulos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M20 20h-3"/></svg><span>Rótulos</span></button>
   <button data-tab="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Ajustes</span></button>
 </nav>
+<div id="mh-toast" role="status" aria-live="polite"></div>
 
 <!-- input oculto para mantener compatibilidad con el generador de texto -->
 <input type="hidden" id="broker-name" value="">
@@ -2116,6 +2175,7 @@ function sha256_pure(ascii){
     const cur=document.getElementById('props-cur');
     const it=(list||[]).find(function(p){ return p.id===currentId; });
     try{ updateCtx(); }catch(e){}
+    try{ if(document.getElementById('tab-hub')&&document.getElementById('tab-hub').classList.contains('on')) renderHub(); }catch(e){}
     try{ renderCanales(it||null); if(it&&it.pub&&it.pub.contacto&&!_rotulos) loadRotulos().then(function(){ if(_cnRec&&_cnRec.id===it.id) renderCanales(_cnRec); }); }catch(e){}
     cur.innerHTML = it ? 'Editando: <b>'+esc(it.data.name||'Sin nombre')+'</b>. «Guardar» actualiza esta propiedad.' : 'Propiedad sin guardar. «Guardar» la agrega a tu lista.';
   }
@@ -2253,9 +2313,12 @@ function sha256_pure(ascii){
     return DB.all().then(function(list){
       list=(list||[]).sort(function(a,b){ return b.updated-a.updated; });
       document.getElementById('props-count').textContent=list.length; _propCount=list.length; updateBackupInfo();
+      _allList=list; try{ renderPropTools(list); renderHome(list); }catch(e){}
       const box=document.getElementById('props-list');
       if(!list.length){ box.innerHTML='<div class="pempty">Todavía no guardaste propiedades.</div>'; updateCur(list); return list; }
-      box.innerHTML=list.map(function(p){
+      const shown=propFilter(list);
+      if(!shown.length){ box.innerHTML='<div class="pempty">No hay propiedades con ese filtro.</div>'; updateCur(list); return list; }
+      box.innerHTML=shown.map(function(p){
         const d=p.data, dt=new Date(p.updated), ng=negOf(p), nop=opOf(d);
         const meta=[d.location, [d.status, d['status-sub']].filter(Boolean).join(' + '), (d.price?d.currency+d.price:'')].filter(Boolean).join(' · ');
         return '<div class="pitem'+(p.id===currentId?' cur':'')+' neg-'+ng.estado+'"><button class="pmain" data-open="'+p.id+'">'+
@@ -2451,7 +2514,7 @@ function sha256_pure(ascii){
         currentId=id; document.getElementById('post-output').value=''; applySnapshot(p.data); showSavedFicha(p); currentPub=p.pub||null; showWeb(); loadFcPhotos(p);
         state.photoBlob=p.photo||null;
         DB.put('draft',{id:'draft',photo:state.photoBlob}).catch(function(){});
-        function done(){ render(); refreshList(); try{ goTab('portada'); updateCtx(); }catch(e){} fb('✓ «'+(p.data.name||'Propiedad')+'» abierta'); }
+        function done(){ render(); refreshList(); try{ goTab('hub'); updateCtx(); }catch(e){} fb('✓ «'+(p.data.name||'Propiedad')+'» abierta'); }
         if(p.photo){ blobToImg(p.photo, function(im){ state.photo=im; checkPhoto(); done(); }); } else { state.photo=null; checkPhoto(); done(); }
       });
     }
@@ -3495,33 +3558,184 @@ function sha256_pure(ascii){
     if(x) rtRemove(x.getAttribute('data-rtrm'));
   });
 
+  /* ===== Nuevo orden (1.9): Inicio · Propiedades · Rótulos · Ajustes, y cada propiedad con sus pasos ===== */
+  // Aviso flotante visible en cualquier pestaña (antes solo se veía en Propiedades)
+  const _fb0=fb;
+  fb=function(msg){ _fb0(msg); const t=document.getElementById('mh-toast'); if(!t) return; t.textContent=msg; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove('on'); },2800); };
+  let _pf='disponible', _pq='', _allList=[];
+  function propFilter(list){
+    const q=(_pq||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    return list.filter(function(p){
+      const e=negOf(p).estado;
+      if(_pf==='miss'){ if(e!=='disponible'||!faltan(p).length) return false; }
+      else if(_pf!=='todas' && e!==_pf) return false;
+      if(!q) return true;
+      const d=p.data||{}; return ((d.name||'')+' '+(d.location||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().indexOf(q)>=0;
+    });
+  }
+  function renderPropTools(list){
+    const box=document.getElementById('pf-chips'); if(!box) return;
+    const c={disponible:0,cerrada:0,perdida:0}; list.forEach(function(p){ c[negOf(p).estado]++; });
+    const miss=list.filter(function(p){ return negOf(p).estado==='disponible'&&faltan(p).length; }).length;
+    const ch=[['disponible','Disponibles · '+c.disponible],['cerrada','Cerradas · '+c.cerrada],['perdida','Perdidas · '+c.perdida],['todas','Todas']];
+    if(_pf==='miss') ch.unshift(['miss','Les faltan canales · '+miss]);
+    box.innerHTML=ch.map(function(x){ return '<button type="button" class="pf'+(_pf===x[0]?' on':'')+'" data-pf="'+x[0]+'">'+x[1]+'</button>'; }).join('');
+  }
+  function greet(){ const h=new Date().getHours(); return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'; }
+  function renderHome(list){
+    const box=document.getElementById('home-body'); if(!box) return;
+    list=list||_allList;
+    const disp=list.filter(function(p){ return negOf(p).estado==='disponible'; });
+    const miss=disp.filter(function(p){ return faltan(p).length; }).length;
+    const rot=_rotulos? Object.keys(_rotulos).filter(function(k){ return /^\d+$/.test(k)&&String(_rotulos[k]||'').trim(); }).length : null;
+    let t=0; try{ t=parseInt(localStorage.getItem('mh_portadas_lastbk'))||0; }catch(e){}
+    const days=t? Math.floor((Date.now()-t)/86400000) : null;
+    const pend=[];
+    if(miss) pend.push('<button type="button" class="hm-pend warn" data-go="miss"><b>'+miss+(miss===1?' propiedad':' propiedades')+'</b> todavía no '+(miss===1?'está':'están')+' en todos los canales</button>');
+    if(list.length&&(!t||days>=7)) pend.push('<button type="button" class="hm-pend" data-go="ajustes">Respaldo pendiente'+(t?' · último hace '+days+(days===1?' día':' días'):' · nunca descargado')+'</button>');
+    box.innerHTML=
+      '<div class="hm-hero"><div class="hm-hi">'+greet()+', Mario</div><div class="hm-stats">'
+      +'<div><b>'+disp.length+'</b><span>Disponibles</span></div><div><b>'+miss+'</b><span>Faltan canales</span></div><div><b>'+(rot===null?'–':rot)+'</b><span>'+(rot===1?'Rótulo puesto':'Rótulos puestos')+'</span></div></div></div>'
+      +'<button type="button" class="hm-new" data-go="nueva"><span class="pl">+</span><span><b>Nueva propiedad</b><small>Datos, foto, portada, texto y ficha en orden</small></span></button>'
+      +'<div class="hm-grid"><button type="button" data-go="props"><b>Mis propiedades</b><small>'+disp.length+' disponibles · '+(list.length-disp.length)+' cerradas o perdidas</small></button>'
+      +'<button type="button" data-go="rotulos"><b>Rótulos con QR</b><small>'+(rot===null?'Ver y asignar rótulos':rot+(rot===1?' rótulo puesto':' rótulos puestos'))+'</small></button></div>'
+      +(pend.length?'<div class="hm-ph">Pendientes</div>'+pend.join(''):'');
+    if(_rotulos===null) loadRotulos().then(function(){ renderHome(); }).catch(function(){});
+  }
+  // Una propiedad: encabezado, estado y pasos
+  function stepRow(done,num,t,sub,go){
+    return '<button type="button" class="hb-step" data-go="'+go+'"><span class="hb-ck'+(done===true?' ok':done===false?'':' info')+'">'+(done===true?'✓':num)+'</span><span class="hb-tx"><b>'+t+'</b><small>'+sub+'</small></span><span class="chev2">›</span></button>';
+  }
+  function renderHub(){
+    const box=document.getElementById('hub-body'); if(!box) return;
+    if(!currentId){ box.innerHTML='<div class="pempty">Elegí una propiedad en <b>Propiedades</b>, o tocá <b>Nueva propiedad</b> en Inicio.</div>'; return; }
+    DB.get('props',currentId).then(function(p){
+      if(!p){ box.innerHTML=''; return; }
+      const d=p.data||{}, ng=negOf(p), op=opOf(d), pub=p.pub&&p.pub.contacto, web=!!(pub&&!pub.oculta), f=faltan(p), rn=rotuloDe(p);
+      const price=d.price?((/\d/.test(d.price)?(d.currency||''):'')+d.price):'';
+      box.innerHTML=
+        '<div class="hb-head">'+(p.thumb?'<img src="'+p.thumb+'" alt="">':'<span class="hb-ph"></span>')
+        +'<div><span class="hb-op">'+(op==='venta'?'EN VENTA':'EN ALQUILER')+'</span><h3>'+esc(d.name||'Sin nombre')+'</h3><small>'+esc([d.location,price].filter(Boolean).join(' · '))+'</small></div></div>'
+        +'<div class="hb-seg" role="group" aria-label="Estado del negocio">'+['disponible','cerrada','perdida'].map(function(e){ return '<button type="button" data-hneg="'+e+'" class="'+(ng.estado===e?'on '+e:'')+'">'+negLabel(e,op)+'</button>'; }).join('')+'</div>'
+        +'<div class="hb-steps">'
+        +stepRow(!!(d.name&&d.price&&p.photo),1,'Datos y foto','Nombre, precio, áreas y foto de portada','datos')
+        +stepRow(null,2,'Portada','Carrusel, Imagen única, IkiHomes e Historias','portada')
+        +stepRow(!!(d['post-output']||'').trim(),3,'Texto de la publicación','Español e inglés','post')
+        +stepRow(!!(p.fichaPdf&&web),4,'Ficha PDF y ficha web',(p.fichaPdf?'PDF listo':'Sin PDF')+' · '+(web?'web publicada':'web sin publicar'),'ficha')
+        +stepRow(ng.estado==='disponible'?!f.length:null,5,'Canales',ng.estado!=='disponible'?'Negocio cerrado':(f.length?'Falta en: '+f.map(function(c){ return c.s; }).join(', '):'Publicada en todos los canales'),'canales')
+        +stepRow(rn?true:null,'QR','Rótulo',rn?rtLab(rn)+' muestra esta propiedad':'Sin rótulo asignado','rotulo')
+        +'</div>';
+    }).catch(function(){});
+  }
+  // Rótulos: una tarjeta por número
+  function renderRotulosTab(){
+    const box=document.getElementById('rt-tab'); if(!box) return;
+    box.innerHTML='<div class="pempty">Cargando rótulos…</div>';
+    const src=GH.cfg().token? rtRead().then(function(m){ _rotulos=m; _rotulosT=Date.now(); return m; }).catch(function(){ _rotulosT=0; return loadRotulos(); }) : (_rotulosT=0, loadRotulos());
+    Promise.all([src, DB.all()]).then(function(r){
+      const map=r[0]||{}, list=(r[1]||[]).filter(function(p){ return p&&p.data; });
+      const bySlug={}; list.forEach(function(p){ const c=p.pub&&p.pub.contacto; if(c&&c.slug) bySlug[c.slug]=p; });
+      const avail=list.filter(function(p){ const c=p.pub&&p.pub.contacto; return c&&!c.oculta&&negOf(p).estado==='disponible'; });
+      const keys=Object.keys(map).filter(function(k){ return /^\d+$/.test(k); }).sort(function(a,b){ return (+a)-(+b); });
+      const next=String((keys.length?Math.max.apply(null,keys.map(Number)):0)+1);
+      const sel=function(n){ return '<div class="rt-row"><select class="inp" data-rtsel="'+n+'">'+(avail.length?avail.map(function(p){ return '<option value="'+p.id+'">'+esc(p.data.name||'Sin nombre')+(p.data.location?' · '+esc(p.data.location):'')+'</option>'; }).join(''):'<option value="">No hay propiedades disponibles con ficha web</option>')+'</select><button class="save" type="button" data-rtgo="'+n+'"'+(avail.length?'':' disabled')+'>Asignar</button></div>'; };
+      box.innerHTML=keys.map(function(k){
+        const s=rtSlugOf(map[k]), p=s?bySlug[s]:null, shown=p&&negOf(p).estado==='disponible'&&!(p.pub.contacto.oculta);
+        return '<div class="rt-card"><div class="rt-top"><span class="rt-num'+(s?'':' free')+'">'+rtLab(k)+'</span><span class="rt-inf"><small class="'+(shown?'ok':'')+'">'+(s?(shown?'MOSTRANDO':(p&&negOf(p).estado!=='disponible'?'APUNTA A UNA PROPIEDAD CERRADA':'SU FICHA WEB NO ESTÁ PUBLICADA')):'LIBRE')+'</small><b>'+(s?esc(p?(p.data.name||s):s):'Sin propiedad')+'</b><span>'+(s?(p&&p.data.location?esc(p.data.location):''):'Al escanearlo se ven solo tus enlaces')+(s&&!shown?' · el QR solo muestra tus enlaces':'')+'</span></span></div>'
+          +sel(k)
+          +'<div class="rt-act"><button type="button" data-rttest="'+k+'">Probar QR</button>'+(s?'<button type="button" data-rtfree="'+k+'">Liberar</button>':'')+'</div></div>';
+      }).join('')
+      +'<div class="rt-card new"><div class="rt-top"><span class="rt-num free">'+rtLab(next)+'</span><span class="rt-inf"><small>RÓTULO NUEVO</small><b>Asignar un rótulo nuevo</b><span>Usalo cuando imprimas el '+rtLab(next)+' y escribas su número atrás de la lona</span></span></div>'+sel(next)+'</div>'
+      +'<div class="rt-how"><b>Cómo funciona</b><span>1. Pedile a Claude el PDF del rótulo nuevo e imprimilo.<br>2. Escribí su número atrás de la lona.<br>3. Al colocarlo, elegí la propiedad y tocá Asignar.<br>Si la propiedad se alquila, se vende o se pierde, el QR deja de mostrarla solo.</span></div>';
+      if(!GH.cfg().token) box.insertAdjacentHTML('afterbegin','<div class="ophint">Para asignar rótulos falta la llave de GitHub en Ajustes.</div>');
+      try{ renderHome(); }catch(e){}
+    }).catch(function(){ box.innerHTML='<div class="pempty">No se pudieron cargar los rótulos. Revisá la conexión.</div>'; });
+  }
+  function rtAssignTo(n, pid){
+    if(!GH.cfg().token){ fb('Falta la llave de GitHub (Ajustes).'); return; }
+    DB.get('props',pid).then(function(rec){
+      const pub=rec&&rec.pub&&rec.pub.contacto; if(!pub) return;
+      const name=(rec.data&&rec.data.name)||'esta propiedad';
+      return Promise.all([rtRead(), rtNames()]).then(function(r){
+        const map=r[0], names=r[1], cur=rtSlugOf(map[n]);
+        if(cur&&cur!==pub.slug&&!confirm('El rótulo '+rtLab(n)+' hoy muestra «'+(names[cur]||cur)+'».\n\n¿Pasarlo a «'+name+'»?')) return;
+        map[n]=pub.url||(GH.siteBase()+pub.slug+'/'); fb('Guardando '+rtLab(n)+'…');
+        return rtWrite(map,'Rótulo '+rtLab(n)+': '+name).then(function(){ fb('✓ '+rtLab(n)+' ahora muestra «'+name+'». En 1 o 2 minutos el QR ya la muestra.'); renderRotulosTab(); renderHub(); });
+      });
+    }).catch(function(e){ fb(e&&e.status?ghError(e):'No se pudo asignar el rótulo'); });
+  }
+  function rtFree(n){
+    if(!confirm('¿Liberar el rótulo '+rtLab(n)+'? Al escanearlo se verán solo tus enlaces.')) return;
+    rtRead().then(function(map){ map[n]=''; return rtWrite(map,'Rótulo '+rtLab(n)+': libre'); })
+      .then(function(){ fb('✓ '+rtLab(n)+' quedó libre'); renderRotulosTab(); renderHub(); })
+      .catch(function(e){ fb(e&&e.status?ghError(e):'No se pudo liberar el rótulo'); });
+  }
+  function startNew(){
+    const before=currentId;
+    if(before){ document.getElementById('props-new').click(); if(currentId) return; }
+    goTab('portada'); setTimeout(function(){ const e=document.getElementById('c-datos'); if(e) e.scrollIntoView({block:'start'}); },60);
+  }
+  function hubGo(k){
+    if(k==='datos'){ goTab('portada'); setTimeout(function(){ const e=document.getElementById('c-datos'); if(e) e.scrollIntoView({block:'start'}); },60); }
+    else if(k==='portada'||k==='post'||k==='ficha') goTab(k);
+    else if(k==='canales'){ const e=document.getElementById('c-canales'); if(e) e.scrollIntoView({block:'start',behavior:'smooth'}); }
+    else if(k==='rotulo'){ const e=document.getElementById('rt-box'); if(e) e.scrollIntoView({block:'center',behavior:'smooth'}); }
+  }
+  document.addEventListener('click', function(ev){
+    const g=ev.target.closest('[data-go]');
+    if(g&&g.closest('#home-body')){ const k=g.getAttribute('data-go');
+      if(k==='nueva') startNew(); else if(k==='miss'){ _pf='miss'; goTab('props'); refreshList(); } else goTab(k); return; }
+    if(g&&g.closest('#hub-body')){ hubGo(g.getAttribute('data-go')); return; }
+    const hn=ev.target.closest('[data-hneg]'); if(hn&&currentId){ setNeg(currentId, hn.getAttribute('data-hneg')).then(function(){ renderHub(); }); return; }
+    const pf=ev.target.closest('[data-pf]'); if(pf){ _pf=pf.getAttribute('data-pf'); refreshList(); return; }
+    const rg=ev.target.closest('[data-rtgo]'); if(rg){ const n=rg.getAttribute('data-rtgo'), s=document.querySelector('[data-rtsel="'+n+'"]'); if(s&&s.value) rtAssignTo(n,s.value); return; }
+    const rf=ev.target.closest('[data-rtfree]'); if(rf){ rtFree(rf.getAttribute('data-rtfree')); return; }
+    const rt=ev.target.closest('[data-rttest]'); if(rt){ let o='mhfinancecr'; try{ o=GH.cfg().owner||o; }catch(e){} window.open('https://'+o.toLowerCase()+'.github.io/qr/?r='+rt.getAttribute('data-rttest'),'_blank'); return; }
+    const bk=ev.target.closest('.backbar'); if(bk){ goTab(currentId?'hub':'inicio'); return; }
+    if(ev.target.closest('#pf-new')){ startNew(); return; }
+  });
+  (function(){ const q=document.getElementById('pf-q'); if(q) q.addEventListener('input', function(){ _pq=q.value; refreshList(); }); })();
+  // Manual: sección nueva al inicio con el orden de la app
+  try{ MANUAL.unshift({n:0, t:'Cómo está ordenada la app (versión 1.9)', s:'Las 4 pestañas de abajo y la pantalla de cada propiedad', h:'<p class="p">Abajo hay cuatro pestañas: <b>Inicio</b>, <b>Propiedades</b>, <b>Rótulos</b> y <b>Ajustes</b>.</p><div class="steps"><div class="step"><div class="num">1</div><div class="txt"><h3>Inicio</h3><p>El botón <b>Nueva propiedad</b>, accesos a tus propiedades y rótulos, el Linktree y el catálogo para copiar o enviar, y los pendientes (propiedades que faltan en algún canal y el respaldo).</p></div></div><div class="step"><div class="num">2</div><div class="txt"><h3>Propiedades</h3><p>Tu lista con buscador y filtros: Disponibles, Cerradas, Perdidas y Todas. Tocá una propiedad para abrirla.</p></div></div><div class="step"><div class="num">3</div><div class="txt"><h3>Una propiedad</h3><p>Arriba su foto y su estado (Disponible, Alquilada o Vendida, Perdida). Debajo los pasos con check: Datos y foto, Portada, Texto, Ficha, Canales y Rótulo. Tocá un paso para trabajarlo; desde ahí, <b>‹ Volver a la propiedad</b> te regresa.</p></div></div><div class="step"><div class="num">4</div><div class="txt"><h3>Rótulos</h3><p>Una tarjeta por rótulo (R-01, R-02…) con la propiedad que muestra. Elegí la propiedad y tocá <b>Asignar</b>; <b>Probar QR</b> abre lo que ve el cliente y <b>Liberar</b> lo deja sin propiedad.</p></div></div><div class="step"><div class="num">5</div><div class="txt"><h3>Ajustes</h3><p>Contacto, llave de GitHub, clave de sincronización con MH Gestión, respaldo y manual.</p></div></div></div><p class="note">Las secciones de abajo explican cada función; donde digan «pestaña Portada, Publicación o Ficha», ahora se entra desde la propiedad.</p>'}); }catch(e){}
+
   /* ===== Pestañas inferiores ===== */
   (function(){
     const main=document.querySelector('main');
     const foot=main.querySelector('.foot');
     const tabs={
-      portada:{t:'Portada', ids:['c-stage','c-formato','c-diseno','c-foto','c-datos','c-descarga']},
-      post:{t:'Publicación', ids:['post-acc']},
-      ficha:{t:'Ficha', ids:['fc-acc']},
-      props:{t:'Propiedades', ids:['c-links','props-acc','c-canales']},
-      ajustes:{t:'Ajustes', ids:['c-contacto','gh-acc','c-manual']}
+      inicio:{t:'', ids:['c-home','c-links']},
+      props:{t:'Propiedades', ids:['props-acc']},
+      hub:{t:'', ids:['c-hub','c-canales']},
+      portada:{t:'', ids:['c-stage','c-formato','c-diseno','c-foto','c-datos','c-descarga'], back:1},
+      post:{t:'Publicación', ids:['post-acc'], back:1},
+      ficha:{t:'Ficha', ids:['fc-acc'], back:1},
+      rotulos:{t:'Rótulos con QR', ids:['c-rotulos']},
+      ajustes:{t:'Ajustes', ids:['c-contacto','gh-acc','c-respaldo','c-manual']}
     };
+    const GROUP={hub:'props',portada:'props',post:'props',ficha:'props'};
+    // el respaldo pasa de la lista de propiedades a Ajustes
+    (function(){ const r=document.getElementById('c-respaldo'), b=document.querySelector('#props-acc .pbk'), f=document.getElementById('bk-file'); if(r&&b){ r.appendChild(b); if(f) r.appendChild(f); } })();
     Object.keys(tabs).forEach(function(k){
       const p=document.createElement('section'); p.className='tabpanel'; p.id='tab-'+k;
-      if(k!=='portada'){ const h=document.createElement('h2'); h.className='tabh'; h.textContent=tabs[k].t; p.appendChild(h); }
+      if(tabs[k].back){ const b=document.createElement('div'); b.className='backbar-wrap'; b.innerHTML='<button type="button" class="backbar">‹ Volver a la propiedad</button><button type="button" class="bb-save">Guardar</button>'; p.appendChild(b); }
+      if(tabs[k].t){ const h=document.createElement('h2'); h.className='tabh'; h.textContent=tabs[k].t; p.appendChild(h); }
       tabs[k].ids.forEach(function(id){ const el=document.getElementById(id); if(el){ p.appendChild(el); if(el.classList.contains('acc')) el.classList.add('open'); } });
       main.insertBefore(p, foot);
     });
     window.goTab=function(k){
-      if(!tabs[k]) k='portada';
+      if(!tabs[k]) k='inicio';
+      if(k==='hub'&&!currentId) k='props';
+      const g=GROUP[k]||k;
       document.querySelectorAll('.tabpanel').forEach(function(p){ p.classList.toggle('on', p.id==='tab-'+k); });
-      document.querySelectorAll('#tabbar button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab')===k); });
-      try{ localStorage.setItem('mh_portadas_tab',k); }catch(e){}
+      document.querySelectorAll('#tabbar button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab')===g); });
+      try{ if(k==='inicio') renderHome(); if(k==='hub') renderHub(); if(k==='rotulos') renderRotulosTab(); if(k!=='props'&&_pf==='miss'){ _pf='disponible'; } }catch(e){}
+      try{ localStorage.setItem('mh_portadas_tab19',k); }catch(e){}
       (document.getElementById('appscroll')||{}).scrollTop=0;
     };
     document.querySelectorAll('#tabbar button').forEach(function(b){ b.addEventListener('click', function(){ goTab(b.getAttribute('data-tab')); }); });
-    document.getElementById('ctxbar').addEventListener('click', function(){ goTab('props'); });
-    let last='portada'; try{ last=localStorage.getItem('mh_portadas_tab')||'portada'; }catch(e){}
+    document.getElementById('ctxbar').addEventListener('click', function(){ goTab(currentId?'hub':'props'); });
+    document.querySelectorAll('.bb-save').forEach(function(b){ b.addEventListener('click', function(){ document.getElementById('props-save').click(); }); });
+    let last='inicio'; try{ last=localStorage.getItem('mh_portadas_tab19')||'inicio'; }catch(e){}
     goTab(last);
   })();
   function updateCtx(){
@@ -3547,7 +3761,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 1.8.1 · 16 dic 2026';
+  window.APP_VERSION='Versión 1.9 · 16 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 </body>
