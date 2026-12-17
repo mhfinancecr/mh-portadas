@@ -3608,9 +3608,13 @@ function sha256_pure(ascii){
     return 'No se pudo conectar: '+((e&&e.message)||'revisá la conexión a internet')+'.';
   }
 
-  function photoSig(){ return fcPhotos.map(function(p){ return (p.orig?p.orig.size:'')+'/'+(p.w||0)+'x'+(p.h||0); }).join('|'); }
+  function photoSig(){ return 'w2|'+fcPhotos.map(function(p){ return (p.orig?p.orig.size:'')+'/'+(p.w||0)+'x'+(p.h||0); }).join('|'); }
   function slugify(t){ return (t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48).replace(/-+$/,''); }
   function canvasB64(c,q){ return c.toDataURL('image/jpeg',q).split(',')[1]; }
+  // fotos de la ficha web: tamaño web (1600 px), WebP si el aparato lo sabe hacer (si no, JPG comprimido)
+  const PIC_EXT=(function(){ try{ const c=document.createElement('canvas'); c.width=c.height=2; return c.toDataURL('image/webp',0.8).indexOf('data:image/webp')===0?'webp':'jpg'; }catch(e){ return 'jpg'; } })();
+  function picB64(c,q){ return PIC_EXT==='webp'? c.toDataURL('image/webp',q).split(',')[1] : canvasB64(c,Math.min(q+0.02,0.9)); }
+  function webPic(blob,maxDim,q){ return decodeScaled(blob,maxDim).then(function(c){ if(!c) throw new Error('No se pudo leer una de las fotos.'); const b=picB64(c,q); c.width=0; return b; }); }
   function utf8B64(str){ const bytes=new TextEncoder().encode(str); let bin=''; for(let i=0;i<bytes.length;i+=8192) bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+8192)); return btoa(bin); }
   function imgToCanvas(img, maxDim){ const w=img.width,h=img.height,k=Math.min(1,maxDim/Math.max(w,h)); const c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c; }
   function makeOG(img, d, neutral){
@@ -3671,7 +3675,7 @@ function sha256_pure(ascii){
     const priceCard='<div class="card price"><small>'+(op==='venta'?'Precio de venta':'Precio de alquiler')+'</small>'
       +(oldP?'<s>'+e(oldP)+'</s>':'')+'<div class="pv'+(isWord?' w':'')+'"><b>'+e(priceTxt)+'</b>'+(suf?'<span>'+e(suf)+'</span>':'')+'</div>'
       +(op!=='venta'&&!o.fromPost?'<em>Depósito: '+e(o.deposito||'un mes')+'</em>':'')+'</div>';
-    return '<!DOCTYPE html><html lang="es-CR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+    return '<!DOCTYPE html><html lang="es-CR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'+(o.thumb?'<meta name="mh-thumb" content="'+e(o.thumb)+'">':'')
       +'<meta name="robots" content="noindex, nofollow"><title>'+e(title)+'</title>'
       +'<meta property="og:type" content="website"><meta property="og:title" content="'+e(title)+'"><meta property="og:description" content="'+e(ogDesc)+'">'
       +'<meta property="og:image" content="'+e(o.ogURL)+'"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="'+e(o.url)+'">'
@@ -3770,35 +3774,37 @@ function sha256_pure(ascii){
       const slug=(prev&&prev.slug) || (slugify((d.name||'propiedad')+' '+(d.location||''))+'-'+id.slice(-4)+(neutral?'-c':''));
       const base=GH.siteBase()+slug+'/';
       const files=[], del=[];
-      let photos;
+      let photos, thumb=null;
       // si las fotos cargadas son las mismas que ya están publicadas, no se vuelven a subir
       const sig=fcPhotos.length?photoSig():'';
       const samePhotos=!!(sig&&prev&&prev.sig===sig&&prev.photos&&prev.photos.length&&!(r.missing&&prev.photos.some(function(n){ return r.missing[slug+'/'+n]; })));
       const imgs=(fcPhotos.length&&!samePhotos)? fcPhotos.slice() : null;
       const stamp=Date.now().toString(36);
       if(samePhotos){
-        photos=prev.photos.slice();
+        photos=prev.photos.slice(); thumb=prev.thumb||null;
       } else if(imgs){
-        photos=fcPhotos.map(function(p,i){ const n=stamp+'-'+(i+1)+'.jpg'; const okBlob=(p.orig&&/jpe?g/i.test(p.orig.type)&&p.orig.size<3500000)?p.orig:null; files.push({path:slug+'/'+n, blob:okBlob, mk: okBlob?null:function(){ return decodeScaled(p.orig,2400).then(function(c){ const b=canvasB64(c,0.9); c.width=0; return b; }); }}); return n; });
+        photos=fcPhotos.map(function(p,i){ const n=stamp+'-'+(i+1)+'.'+PIC_EXT; files.push({path:slug+'/'+n, mk:function(){ return webPic(p.orig,1600,0.8); }}); return n; });
+        thumb='thumb-'+stamp+'.'+PIC_EXT; const src0=fcPhotos[0].orig; files.push({path:slug+'/'+thumb, mk:function(){ return webPic(src0,800,0.75); }});
       } else if(prev&&prev.photos&&prev.photos.length&&!(r.missing&&prev.photos.some(function(n){ return r.missing[slug+'/'+n]; }))){
-        photos=prev.photos.slice();
+        photos=prev.photos.slice(); thumb=prev.thumb||null;
       } else if(state.photo){
-        const n=stamp+'-1.jpg'; files.push({path:slug+'/'+n, b64:canvasB64(imgToCanvas(state.photo,2400),0.9), blob:state.photoBlob||null}); photos=[n];
+        const n=stamp+'-1.'+PIC_EXT; files.push({path:slug+'/'+n, b64:picB64(imgToCanvas(state.photo,1600),0.8)}); photos=[n];
+        thumb='thumb-'+stamp+'.'+PIC_EXT; files.push({path:slug+'/'+thumb, b64:picB64(imgToCanvas(state.photo,800),0.75)});
       } else { throw new Error('Cargá al menos una foto (en la portada o en «Fotos de la ficha»).'); }
       const ogName='og-'+stamp+'.jpg';
       files.push({path:slug+'/'+ogName, b64:canvasB64(makeOG(r.ogSrc||state.photo, d, neutral),0.84)});
       const html=pageHTML({ d:d, neutral:neutral, op:num('pg-op'), sub:num('status-sub'), condo:num('pg-condo'), piso:num('pg-piso'), deposito:num('pg-deposito'), contrato:num('fc-contrato'), mascotas:num('fc-mascotas'),
         fromPost:!!postForFicha(neutral), phone:num('broker-phone')||'6040-1917', desc:(postForFicha(neutral)||num('fc-desc').trim()), car:postForFicha(neutral)?[]:itemsOf('pg-interior'), am:postForFicha(neutral)?[]:itemsOf('pg-amenidades'), nota:postForFicha(neutral)?'':num('pg-nota').trim(), photos:photos,
-        email:num('broker-email')||'mario.herrera@mhfinancecr.com', wa:waLink('visita'), fb:(num('broker-fb')||'').trim(), ig:(num('broker-ig')||'').trim(), ogURL:base+ogName, url:base });
+        email:num('broker-email')||'mario.herrera@mhfinancecr.com', wa:waLink('visita'), fb:(num('broker-fb')||'').trim(), ig:(num('broker-ig')||'').trim(), ogURL:base+ogName, url:base, thumb:thumb });
       files.push({path:slug+'/index.html', b64:utf8B64(html)});
       if(!prev) files.push({path:'.nojekyll', b64:''});
       // borrar archivos viejos que ya no se usan
-      const keep={}; files.forEach(function(f){ keep[f.path]=1; }); photos.forEach(function(n){ keep[slug+'/'+n]=1; });
+      const keep={}; files.forEach(function(f){ keep[f.path]=1; }); photos.forEach(function(n){ keep[slug+'/'+n]=1; }); if(thumb) keep[slug+'/'+thumb]=1;
       ((prev&&prev.files)||[]).forEach(function(pth){ if(!keep[pth]) del.push(pth); });
       st.textContent='Subiendo '+files.length+' archivos a GitHub…'; stage='subir';
       return GH.commit(files, del, (prev?'Actualizar':'Publicar')+' ficha: '+(d.name||slug)).then(function(){
         const allFiles=Object.keys(keep).filter(function(k){ return k!=='.nojekyll'; });
-        const pub=Object.assign({}, rec.pub||{}); pub[mode]={ slug:slug, url:base, files:allFiles, photos:photos, date:Date.now(), sig:(imgs||samePhotos)?sig:((prev&&prev.sig)||'') };
+        const pub=Object.assign({}, rec.pub||{}); pub[mode]={ slug:slug, url:base, files:allFiles, photos:photos, thumb:thumb, date:Date.now(), sig:(imgs||samePhotos)?sig:((prev&&prev.sig)||'') };
         stage='registrar';
         return DB.get('props',id).then(function(cur){ if(!cur) return; cur.pub=pub; return DB.put(id,cur); }).catch(function(){}).then(function(){
           currentPub=pub; showWeb();
@@ -4627,7 +4633,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.3.1 · 17 dic 2026';
+  window.APP_VERSION='Versión 2.3.2 · 17 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 <script>

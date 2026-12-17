@@ -22,6 +22,11 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Al guardar o cambiar estado → `syncSoon()` → `syncNow()`: publica `sync.dat` en la raíz de mh-fichas, cifrado con AES-GCM (PBKDF2 SHA-256, 200 000 iteraciones) con la frase de localStorage `mh_sync_key`. Combina con lo ya publicado: gana el ítem con `u` más reciente. Formato: `{v:1,app:'mh-sync',s,i,d}`; ítems `{id,c,e,n,l,op,p,m,t,d,u}`.
 - MH Gestión (repositorio mh-reportes) lee ese archivo: **no cambiar formato, cifrado ni nombres** sin actualizar las dos apps.
 
+## Fotos de la ficha web (desde 2.3.2)
+- Al publicar, cada foto se reduce a 1600 px y se guarda en WebP (si el navegador no sabe hacer WebP, como Safari, en JPG comprimido): `PIC_EXT`, `picB64`, `webPic`. Las originales se quedan solo en el aparato (portadas y PDF).
+- También sube una miniatura `thumb-<stamp>.<ext>` de 800 px; la ficha la anuncia con `<meta name="mh-thumb">` y el catálogo y el Linktree (`qr`) la usan primero.
+- `photoSig` empieza con `w2|`: las fichas publicadas antes se vuelven a subir comprimidas la próxima vez que se publiquen.
+
 ## Rótulos con QR
 - Recuadro «Rótulo con QR» dentro de «Dónde está publicada» (`renderRotulo`, `rtAssign`, `rtRemove`): lee y escribe `rotulos.json` de mh-fichas con la API (`rtRead`/`rtWrite`). Formato: `{"1": "https://www.mhfinancecr.com/slug/", "2": ""}` (las viejas con `mhfinancecr.github.io/mh-fichas/slug/` siguen sirviendo: redirigen y `rtSlugOf` entiende las dos). Un número vacío = rótulo libre. Solo acepta fichas «Con mis datos» publicadas y propiedades disponibles.
 - Cada rótulo impreso tiene un QR fijo hacia `https://mhfinancecr.github.io/qr/?r=NÚMERO`; lo que cambia es la asignación en rotulos.json.
