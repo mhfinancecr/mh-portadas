@@ -37,3 +37,9 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Probar en navegador antes de publicar.
 - Publicar directo en `main` con un mensaje de commit claro en español.
 - El usuario escribe en español de Costa Rica (voseo) y no es programador: explicar en palabras simples.
+
+## Diseño (desde 2.0)
+- Estilo iOS 26 igual que MH Gestión, con la paleta de Portadas (`--brand`, `--brand-soft`, `--paper`, `--muted`…). Es una capa de CSS al final: `<style id="ios26">`. Solo apariencia; lo que la app genera (portadas, fichas web, catálogo, PDF) tiene sus propios estilos y no depende de esa capa.
+- Modo oscuro: `html[data-theme="dark"]` redefine las variables. Preferencia en localStorage `mh_portadas_theme` (light | auto | dark; Auto = oscuro de 6 p. m. a 6 a. m.), tarjeta «Apariencia» (`c-tema`) en Ajustes. Un script en el `<head>` la aplica antes de pintar. La pantalla de contraseña y el lienzo de la portada no cambian.
+- Encabezado rojo plano que se desplaza con la página; franja de la hora del mismo color (`mhHdr()`). Hojas (Manual, tabla de canales, visor de la ficha) suben desde abajo con fondo oscurecido `#mh-dim` (tocarlo cierra la hoja).
+- Manual: la constante `MANUAL` tiene las 11 secciones del PDF (el orden de la 1.9 y el respaldo en la nube de la 1.10 ya van dentro; no agregar secciones con unshift/push).
