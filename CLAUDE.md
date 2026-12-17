@@ -32,6 +32,14 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Cada respaldo es un commit sin padres con `force` (no crece el historial). Retención: 7 días + primero de cada mes (6 meses) por aparato; fotos no referenciadas se borran.
 - El respaldo manual en JSON también guarda `neg` (estado del negocio).
 
+## Datos cifrados, Face ID y bloqueo automático (desde 2.1, no romper)
+- Bóveda (misma librería `MHV` que MH Gestión, en un `<script>` propio antes del principal): una llave maestra al azar cifra cada propiedad de `props` y el `draft` de `misc` → `{id,__e:1,iv,ct,b:[Blob…]}`. Las fotos y PDF (Blob) quedan aparte, sin cifrar; el resto del registro va cifrado (JSON).
+- La llave maestra va envuelta en `misc['__vault']` = `{id:'__vault',v:1,pw:{s,it,iv,ct},fid:{cred,ps,iv,ct,label}|null}`: con la contraseña (PBKDF2 300 000) y, opcional, con Face ID / huella (PRF).
+- Todo pasa por el módulo `DB` (`put/get/all/del` esperan `DB.vault.ready`; cifran y descifran solos). `DB.vault.create(pw)` se llama al entrar con la contraseña si no hay bóveda (primero guarda la llave, después cifra). `all()` vuelve a cifrar lo que encuentre sin cifrar.
+- Candado: `tryUnlock` usa la bóveda si existe; botón `#fidBtn` (Face ID) y `fidAuto` al abrir (se cancela al tocar el botón o escribir la contraseña).
+- Bloqueo automático (`mh_portadas_lock_min`, 5 min): solo **tapa** la pantalla (`lockNow`), no recarga, para no perder una portada sin guardar. «Cerrar sesión» sí recarga (`DB.vault.relock`).
+- Tarjeta «Seguridad de este aparato» (`c-seg`, `segRender`) en Ajustes. Claves propias en localStorage: `mh_portadas_lock_min`, `mh_portadas_fid_skip`, `mh_pv_on`. MH Gestión usa otras (`mh_lock_min`…): misma dirección, no mezclarlas.
+
 ## Cómo trabajar
 - Partir siempre del `index.html` que está en GitHub (main). No usar copias guardadas en otros chats.
 - Probar en navegador antes de publicar.

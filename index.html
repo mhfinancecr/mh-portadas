@@ -52,7 +52,7 @@
   #passInput{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:12px;padding:16px 18px;text-align:center;letter-spacing:.05em}
   #passInput::placeholder{color:rgba(255,255,255,.55)}
   #passInput:focus{border-color:#E6C77F !important;box-shadow:0 0 0 3px rgba(230,199,127,.25);background:rgba(255,255,255,.14)}
-  #unlockBtn{margin-top:14px;width:100%;background:linear-gradient(135deg,#C29A45,#8F6A22);color:#fff;font-weight:700;font-size:16px;padding:15px;border-radius:12px;letter-spacing:.04em;box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}
+  #unlockBtn,#fidBtn{margin-top:14px;width:100%;background:linear-gradient(135deg,#C29A45,#8F6A22);color:#fff;font-weight:700;font-size:16px;padding:15px;border-radius:12px;letter-spacing:.04em;box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}
   #passErr{display:none;color:#FFD9DE;font-weight:600;font-size:13px;margin-top:14px}
 
   /* ===== HEADER ===== */
@@ -387,7 +387,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
 #passInput{background:rgba(255,255,255,.16)!important;border:none!important;border-radius:12px!important;padding:15px 16px!important;font-size:17px!important;font-family:-apple-system,system-ui,sans-serif!important;letter-spacing:0!important}
 #passInput::placeholder{color:rgba(255,255,255,.65)!important}
 #passInput:focus{box-shadow:0 0 0 2px rgba(255,255,255,.85)!important;background:rgba(255,255,255,.22)!important}
-#unlockBtn{background:#fff!important;color:#B3122A!important;font-family:-apple-system,system-ui,sans-serif!important;font-size:17px!important;font-weight:600!important;letter-spacing:0!important;border-radius:12px!important;padding:15px!important;box-shadow:none!important}
+#unlockBtn,#fidBtn{background:#fff!important;color:#B3122A!important;font-family:-apple-system,system-ui,sans-serif!important;font-size:17px!important;font-weight:600!important;letter-spacing:0!important;border-radius:12px!important;padding:15px!important;box-shadow:none!important}
 #lock .box::after{content:"MH Finance Costa Rica"!important;font-family:-apple-system,system-ui,sans-serif!important;font-size:12px!important;letter-spacing:.02em!important;text-transform:none!important;color:rgba(255,255,255,.6)!important;font-weight:500!important}
 
 /* iOS 26: el sistema difumina el borde superior cuando la página entera se desplaza.
@@ -1247,6 +1247,12 @@ html[data-theme="dark"] #tabbar button.on{color:var(--accent)!important;backgrou
     <div id="pb-status" style="text-align:center;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:10px;min-height:18px"></div>
     <div id="pb-msg" style="text-align:center;font-size:12.5px;color:var(--muted);min-height:16px"></div>
     <div style="margin-top:10px"><button class="new" type="button" id="pb-see" style="width:100%">Restaurar desde la nube</button><div id="pb-list" style="margin-top:10px"></div></div>
+  </div>
+
+  <!-- SEGURIDAD (2.1) -->
+  <div class="card" id="c-seg">
+    <div class="ttl"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span> Seguridad de este aparato</div>
+    <div id="seg-body"></div>
   </div>
 
   <!-- MANUAL -->
@@ -2135,6 +2141,53 @@ const MHPost = (function () {
 
 </script>
 <script>
+/* ---------- Bóveda de MH Portadas (desde 2.1) ----------
+   Una llave maestra al azar (AES-GCM 256) cifra cada propiedad guardada en IndexedDB (todo menos las fotos y PDF, que van como archivos aparte).
+   La llave maestra va envuelta en misc '__vault': con la contraseña (PBKDF2 SHA-256, 300 000 vueltas) y, si se activa, con Face ID / huella
+   (llave de acceso con extensión PRF). Misma librería que MH Gestión; cada app tiene su propia bóveda. */
+window.MHV=(function(){
+  var C=crypto.subtle, te=new TextEncoder(), td=new TextDecoder(), IT=300000;
+  function rnd(n){ return crypto.getRandomValues(new Uint8Array(n)); }
+  function pwKey(pw,salt,it){ return C.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']).then(function(k){ return C.deriveKey({name:'PBKDF2',salt:salt,iterations:it||IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']); }); }
+  function prfKey(out){ return C.importKey('raw',out,'HKDF',false,['deriveKey']).then(function(k){ return C.deriveKey({name:'HKDF',hash:'SHA-256',salt:te.encode('mh-vault-prf'),info:te.encode('mh-portadas')},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']); }); }
+  function wrap(key,raw){ var iv=rnd(12); return C.encrypt({name:'AES-GCM',iv:iv},key,raw).then(function(ct){ return {iv:iv,ct:new Uint8Array(ct)}; }); }
+  function unwrap(key,w){ return C.decrypt({name:'AES-GCM',iv:w.iv},key,w.ct).then(function(b){ return new Uint8Array(b); }); }
+  function kImp(raw){ return C.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']); }
+  function enc(K,s){ var iv=rnd(12); return C.encrypt({name:'AES-GCM',iv:iv},K,te.encode(s)).then(function(ct){ return {__e:1,iv:iv,ct:new Uint8Array(ct)}; }); }
+  function dec(K,o){ return C.decrypt({name:'AES-GCM',iv:o.iv},K,o.ct).then(function(b){ return td.decode(b); }); }
+  function isEnc(v){ return !!(v&&typeof v==='object'&&v.__e===1&&v.ct); }
+  function cipherable(k,v){ return typeof v==='string'&&String(k).indexOf('__')!==0; }
+  function newPw(raw,pw){ var s=rnd(16); return pwKey(pw,s).then(function(k){ return wrap(k,raw); }).then(function(w){ return {s:s,it:IT,iv:w.iv,ct:w.ct}; }); }
+  function openPw(vault,pw){ var p=vault.pw; return pwKey(pw,p.s,p.it).then(function(k){ return unwrap(k,p); }); }
+  function prfOk(){ try{ if(!window.PublicKeyCredential||!navigator.credentials) return Promise.resolve(false);
+      var a=PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable():Promise.resolve(false);
+      return a.then(function(ok){ if(!ok) return false; if(PublicKeyCredential.getClientCapabilities) return PublicKeyCredential.getClientCapabilities().then(function(c){ return c['extension:prf']!==false; }).catch(function(){ return true; }); return true; }).catch(function(){ return false; });
+    }catch(e){ return Promise.resolve(false); } }
+  function prfGet(cred,ps,signal){
+    var o={publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:cred}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:ps}}}}}; if(signal) o.signal=signal;
+    return navigator.credentials.get(o)
+      .then(function(a){ var r=a&&a.getClientExtensionResults&&a.getClientExtensionResults(); var f=r&&r.prf&&r.prf.results&&r.prf.results.first; if(!f) throw new Error('noprf'); return new Uint8Array(f); }); }
+  function openFid(vault,signal){ var f=vault.fid; return prfGet(f.cred,f.ps,signal).then(prfKey).then(function(k){ return unwrap(k,f); }); }
+  function fidCreate(label){
+    var ps=rnd(32);
+    return navigator.credentials.create({publicKey:{rp:{name:'MH Finance'},user:{id:rnd(16),name:label,displayName:label},challenge:rnd(32),
+        pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],timeout:60000,
+        authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'required',requireResidentKey:true,userVerification:'required'},
+        extensions:{prf:{eval:{first:ps}}}}})
+      .then(function(c){ var r=c.getClientExtensionResults?c.getClientExtensionResults():{};
+        if(!r.prf||r.prf.enabled===false) throw new Error('noprf');
+        var f=r.prf.results&&r.prf.results.first; return {cred:new Uint8Array(c.rawId),ps:ps,label:label,first:f?new Uint8Array(f):null}; }); }
+  function fidSeal(raw,c,first){ return (first?Promise.resolve(first):prfGet(c.cred,c.ps)).then(prfKey).then(function(k){ return wrap(k,raw); })
+      .then(function(w){ return {cred:c.cred,ps:c.ps,iv:w.iv,ct:w.ct,label:c.label}; }); }
+  function decAll(K,pre){ var ks=Object.keys(pre).filter(function(k){ return isEnc(pre[k]); });
+    return Promise.all(ks.map(function(k){ return dec(K,pre[k]).then(function(s){ pre[k]=s; }); })).then(function(){ return pre; }); }
+  function encRec(K,obj){ var blobs=[]; var json=JSON.stringify(obj,function(k,v){ if(v instanceof Blob){ blobs.push(v); return {__b:blobs.length-1}; } return v; });
+    return enc(K,json).then(function(e){ return {id:obj.id,__e:1,iv:e.iv,ct:e.ct,b:blobs}; }); }
+  function decRec(K,r){ if(!isEnc(r)) return Promise.resolve(r); return dec(K,r).then(function(s){ return JSON.parse(s,function(k,v){ return (v&&typeof v==='object'&&typeof v.__b==='number'&&Object.keys(v).length===1)?r.b[v.__b]:v; }); }); }
+  return {encRec:encRec,decRec:decRec,rnd:rnd,kImp:kImp,enc:enc,dec:dec,isEnc:isEnc,cipherable:cipherable,newPw:newPw,openPw:openPw,fidCreate:fidCreate,fidSeal:fidSeal,openFid:openFid,prfOk:prfOk,decAll:decAll};
+})();
+</script>
+<script>
   (function(){
     const t=document.getElementById('post-toggle'), acc=document.getElementById('post-acc');
     t.addEventListener('click',function(){ acc.classList.toggle('open'); });
@@ -2179,17 +2232,32 @@ function sha256_pure(ascii){
   const passErr=document.getElementById('passErr');
   function barColor(c){ try{ document.querySelector('meta[name="theme-color"]').setAttribute('content',c); }catch(e){} try{ var r=document.documentElement; r.style.setProperty('--sbar',c); r.style.setProperty('background',c,'important'); document.body&&document.body.style.setProperty('background',c,'important'); }catch(e){} }
   barColor('#B3122A');
+  /* Con bóveda (desde 2.1): la contraseña o Face ID abren la llave de los datos. Sin bóveda todavía: se comprueba la contraseña
+     y se cifra todo en ese momento (DB.vault.create). */
+  let LBUSY=false;
+  function lockMsg(t){ const p=lock.querySelector('p'); if(p) p.textContent=t; }
+  function lockIdle(){ const r=DB.vault.rec; lockMsg(r&&r.fid?'Usá Face ID, tu huella o tu contraseña':'Ingresá tu contraseña'); const f=document.getElementById('fidBtn'); if(f) f.style.display=r&&r.fid?'':'none'; }
+  function hideLock(){ lock.style.transition='opacity .4s ease'; lock.style.opacity='0'; setTimeout(function(){ lock.style.display='none'; barColor(window.mhHdr?mhHdr():'#B3122A'); }, 420); }
+  function badPw(msg){ passErr.textContent=msg||'Contraseña incorrecta. Probá de nuevo.'; passErr.style.display='block'; passInput.value=''; passInput.focus(); clearTimeout(badPw._t); badPw._t=setTimeout(function(){ passErr.style.display='none'; }, 3500); }
+  let LAC=null; function stopAuto(){ if(LAC){ try{ LAC.abort(); }catch(e){} LAC=null; } }
+  function fidAuto(){ const rec=DB.vault.rec; if(!rec||!rec.fid||LBUSY) return; LAC=window.AbortController?new AbortController():null;
+    MHV.openFid(rec,LAC&&LAC.signal).then(function(raw){ if(LBUSY) return; return (DB.vault.v?null:DB.vault.unlock(raw)).then(function(){ hideLock(); }); }).catch(function(){}); }
   function tryUnlock(){
     const v=(passInput.value||'').trim();
-    if(!v) return;
-    if(sha256_pure(v)===EXPECTED_HASH){
-      lock.style.transition='opacity .4s ease'; lock.style.opacity='0';
-      setTimeout(function(){ lock.style.display='none'; barColor(window.mhHdr?mhHdr():'#B3122A'); }, 420);
-    } else {
-      passErr.style.display='block'; passInput.value=''; passInput.focus();
-      setTimeout(function(){ passErr.style.display='none'; }, 3000);
-    }
+    if(!v||LBUSY) return; stopAuto(); LBUSY=true;
+    DB.vault.checked.then(function(rec){
+      if(rec){ lockMsg('Abriendo…'); return MHV.openPw(rec,v).then(function(raw){ return DB.vault.v?null:DB.vault.unlock(raw); }).then(function(){ passInput.value=''; hideLock(); }, function(){ badPw(); }); }
+      if(sha256_pure(v)===EXPECTED_HASH){ passInput.value=''; hideLock(); DB.vault.create(v); } else badPw();
+    }).then(function(){ LBUSY=false; lockIdle(); }, function(){ LBUSY=false; lockIdle(); });
   }
+  function fidUnlock(){
+    stopAuto(); if(LBUSY) return; const rec=DB.vault.rec; if(!rec||!rec.fid) return; LBUSY=true; passErr.style.display='none'; lockMsg('Abriendo…');
+    MHV.openFid(rec).then(function(raw){ return DB.vault.v?null:DB.vault.unlock(raw); })
+      .then(function(){ hideLock(); }, function(e){ badPw(e&&e.name==='NotAllowedError'?'Face ID cancelado: probá de nuevo o usá tu contraseña':'No se pudo usar Face ID o huella: usá tu contraseña'); })
+      .then(function(){ LBUSY=false; lockIdle(); });
+  }
+  (function(){ const b=document.createElement('button'); b.id='fidBtn'; b.type='button'; b.textContent='Entrar con Face ID o huella'; b.style.display='none'; b.style.marginBottom='10px';
+    const f=passInput.closest('.field')||passInput; f.parentNode.insertBefore(b,f); b.addEventListener('click',fidUnlock); })();
   document.getElementById('unlockBtn').addEventListener('click', tryUnlock);
   passInput.addEventListener('keydown', function(e){ if(e.key==='Enter') tryUnlock(); });
   /* La app SIEMPRE pide la contraseña al abrir (no recuerda la sesión). */
@@ -2200,6 +2268,7 @@ function sha256_pure(ascii){
   var logoutBtn=document.getElementById('logoutBtn');
   if(logoutBtn){
     logoutBtn.addEventListener('click', function(){
+      if(DB.vault.v){ DB.vault.relock(); return; }
       passInput.value='';
       lock.style.transition='none';
       lock.style.display='flex';
@@ -2488,20 +2557,107 @@ function sha256_pure(ascii){
     function tx(store, mode, fn){
       return once(store, mode, fn).catch(function(){ try{ dbp&&dbp.then(function(d){ try{ d.close(); }catch(e){} }); }catch(e){} dbp=null; return once(store, mode, fn); });
     }
+    /* ---- Bóveda: los datos se leen y escriben solo cuando la bóveda está abierta (o si todavía no hay bóveda) ---- */
+    const PV={rec:null,v:null,inflight:0,creating:false};
+    let pvOpen; PV.ready=new Promise(function(r){ pvOpen=r; });
+    PV.checked=tx('misc','readonly',function(st){ return st.get('__vault'); }).then(function(r){ PV.rec=r||null; if(!PV.rec) pvOpen(); return PV.rec; }, function(){ pvOpen(); return null; });
+    function gate(fn){ PV.inflight++; const done=function(){ PV.inflight--; }; return PV.ready.then(fn).then(function(r){ done(); return r; }, function(e){ done(); throw e; }); }
+    function encR(obj){ return (PV.v&&obj&&typeof obj==='object')?MHV.encRec(PV.v.K,obj):Promise.resolve(obj); }
+    function decR(r){ return (PV.v&&MHV.isEnc(r))?MHV.decRec(PV.v.K,r):Promise.resolve(r); }
+    function putRaw(store,obj){ return tx(store,'readwrite',function(st){ return st.put(obj); }); }
+    function heal(raw){ if(!PV.v) return; (raw||[]).forEach(function(p){ if(p&&!MHV.isEnc(p)) MHV.encRec(PV.v.K,p).then(function(e){ return putRaw('props',e); }).catch(function(){}); }); }
+    PV.unlock=function(raw){ return MHV.kImp(raw).then(function(K){ PV.v={raw:raw,K:K,vault:PV.rec}; pvOpen(); try{ document.dispatchEvent(new Event('pv-change')); }catch(e){} }); };
+    PV.saveVault=function(v){ return putRaw('misc',v).then(function(){ PV.rec=v; if(PV.v) PV.v.vault=v; try{ document.dispatchEvent(new Event('pv-change')); }catch(e){} }); };
+    PV.create=function(pw){
+      if(PV.rec||PV.v||PV.creating||!window.MHV) return; PV.creating=true;
+      const prev=PV.ready; let open; PV.ready=new Promise(function(r){ open=r; });
+      return prev.then(function(){ return new Promise(function(r){ (function w(n){ if(PV.inflight<=0||n>40) r(); else setTimeout(function(){ w(n+1); },50); })(0); }); })
+        .then(async function(){
+          const raw=MHV.rnd(32), K=await MHV.kImp(raw), vault={id:'__vault',v:1,pw:await MHV.newPw(raw,pw),fid:null};
+          await putRaw('misc',vault);              // primero la llave: si algo falla después, lo que quede sin cifrar se sigue leyendo
+          PV.rec=vault; PV.v={raw:raw,K:K,vault:vault};
+          const props=await tx('props','readonly',function(st){ return st.getAll(); });
+          for(const p of (props||[])){ if(p&&!MHV.isEnc(p)) await putRaw('props',await MHV.encRec(K,p)); }
+          const d=await tx('misc','readonly',function(st){ return st.get('draft'); });
+          if(d&&!MHV.isEnc(d)) await putRaw('misc',await MHV.encRec(K,d));
+          try{ localStorage.setItem('mh_pv_on','1'); }catch(e){}
+          return true;
+        })
+        .then(function(ok){ PV.creating=false; open(); try{ document.dispatchEvent(new Event('pv-change')); document.dispatchEvent(new Event('pv-created')); }catch(e){} return ok; },
+              function(){ PV.creating=false; open(); });
+    };
+    PV.relock=function(){ if(PV._re) return; PV._re=true; try{ lockNow(); }catch(e){} (function w(n){ if(PV.inflight<=0||n>60) location.reload(); else setTimeout(function(){ w(n+1); },50); })(0); };
     return {
+      vault:PV,
       put:function(id,obj){
         const store=id==='draft'?'misc':'props';
-        return tx(store,'readwrite',function(st){ return st.put(obj); }).catch(function(err){
-          // Safari a veces no puede volver a guardar archivos que leyó antes de la base («Error preparing Blob/File data»):
-          // se copian a memoria y se intenta otra vez
-          return freshRec(obj).then(function(o2){ return tx(store,'readwrite',function(st){ return st.put(o2); }); }).catch(function(){ throw err; });
+        return gate(function(){
+          return encR(obj).then(function(e){ return putRaw(store,e); }).catch(function(err){
+            // Safari a veces no puede volver a guardar archivos que leyó antes de la base («Error preparing Blob/File data»):
+            // se copian a memoria y se intenta otra vez
+            return freshRec(obj).then(encR).then(function(e2){ return putRaw(store,e2); }).catch(function(){ throw err; });
+          });
         });
       },
-      get:function(store,id){ return tx(store,'readonly',function(st){ return st.get(id); }); },
-      all:function(){ return tx('props','readonly',function(st){ return st.getAll(); }); },
-      del:function(id){ return tx('props','readwrite',function(st){ return st.delete(id); }); }
+      get:function(store,id){ return gate(function(){ return tx(store,'readonly',function(st){ return st.get(id); }).then(decR); }); },
+      all:function(){ return gate(function(){ return tx('props','readonly',function(st){ return st.getAll(); }).then(function(list){ return Promise.all((list||[]).map(decR)).then(function(out){ heal(list); return out; }); }); }); },
+      del:function(id){ return gate(function(){ return tx('props','readwrite',function(st){ return st.delete(id); }); }); }
     };
   })();
+
+  /* ===== Seguridad de este aparato (2.1): Face ID / huella y bloqueo automático ===== */
+  function lockNow(){ passInput.value=''; passErr.style.display='none'; lock.style.transition='none'; lock.style.display='flex'; lock.style.opacity='1'; barColor('#B3122A'); lockIdle(); if(window.innerWidth>768) setTimeout(function(){ passInput.focus(); },120); setTimeout(fidAuto,350); }
+  function lockOn(){ return lock.style.display!=='none'; }
+  DB.vault.checked.then(function(rec){ lockIdle(); if(rec&&rec.fid&&lockOn()) setTimeout(fidAuto,350); });
+  function pvMin(){ try{ const v=localStorage.getItem('mh_portadas_lock_min'); return v==null?5:+v; }catch(e){ return 5; } }
+  let PV_LAST=Date.now(), PV_HID=0;
+  ['pointerdown','keydown','touchstart','wheel','input'].forEach(function(ev){ document.addEventListener(ev,function(){ PV_LAST=Date.now(); },{passive:true,capture:true}); });
+  setInterval(function(){ const m=pvMin(); if(DB.vault.v&&m&&!lockOn()&&document.visibilityState==='visible'&&Date.now()-PV_LAST>m*60000) lockNow(); },15000);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ PV_HID=Date.now(); return; } const m=pvMin(); if(DB.vault.v&&m&&PV_HID&&!lockOn()&&Date.now()-PV_HID>m*60000) lockNow(); else PV_LAST=Date.now(); });
+  function pvSheet(html){ let d=document.getElementById('pvSheet'); if(!html){ if(d) d.remove(); return null; }
+    if(!d){ d=document.createElement('div'); d.id='pvSheet'; d.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px'; document.body.appendChild(d); d.addEventListener('click',function(e){ if(e.target===d) pvSheet(); }); }
+    d.innerHTML='<div style="background:var(--paper,#fff);color:var(--ink,#111);border-radius:22px;padding:22px 20px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center;font-family:-apple-system,system-ui,sans-serif">'+html+'</div>'; return d; }
+  const PVB1='style="width:100%;display:block;padding:14px;border-radius:13px;background:var(--brand,#B3122A);color:#fff;font-weight:700;font-size:16px;border:0"';
+  const PVB2='style="width:100%;display:block;margin-top:10px;padding:13px;border-radius:13px;background:transparent;color:var(--muted,#666);font-weight:600;font-size:15px;border:1px solid var(--line,#ddd)"';
+  function pvToast(t){ try{ fb(t); }catch(e){} }
+  function pvFidErr(e){ pvSheet(); pvToast(e&&e.message==='noprf'?'Este aparato no permite abrir los datos con Face ID o huella: seguí usando la contraseña':(e&&e.name==='NotAllowedError'?'Face ID o huella cancelados':'No se pudo activar Face ID o huella')); }
+  function pvFidSave(c,first){ return MHV.fidSeal(DB.vault.v.raw,c,first).then(function(fid){ return DB.vault.saveVault(Object.assign({},DB.vault.rec,{fid:fid})); }).then(function(){ pvSheet(); pvToast('✓ Listo: la próxima vez entrás con Face ID o huella'); }); }
+  function pvFidOn(){
+    if(!DB.vault.v){ pvToast('Primero tienen que quedar cifrados los datos'); return; }
+    MHV.fidCreate('MH Portadas · '+pbDev()).then(function(c){
+      return pvFidSave(c,c.first).catch(function(e){
+        if(e&&e.name==='NotAllowedError'&&!c.first){
+          const d=pvSheet('<div style="font-size:40px;line-height:1">🔐</div><h3 style="margin:10px 0 6px">Un paso más</h3><p style="margin:0 0 16px;color:var(--muted,#666);font-size:14px">Confirmá una vez con Face ID o tu huella para terminar de activarlo.</p><button type="button" id="pv-ok" '+PVB1+'>Confirmar</button><button type="button" id="pv-no" '+PVB2+'>Cancelar</button>');
+          d.querySelector('#pv-ok').addEventListener('click',function(){ pvFidSave(c,null).catch(pvFidErr); }); d.querySelector('#pv-no').addEventListener('click',function(){ pvSheet(); });
+        } else pvFidErr(e);
+      });
+    }, pvFidErr);
+  }
+  function pvFidOff(){
+    if(!DB.vault.rec||!DB.vault.rec.fid) return;
+    if(!confirm('¿Desactivar Face ID o huella en este aparato?\n\nVas a entrar solo con la contraseña. La llave «'+(DB.vault.rec.fid.label||'MH Portadas')+'» podés borrarla después en la app Contraseñas.')) return;
+    DB.vault.saveVault(Object.assign({},DB.vault.rec,{fid:null})).then(function(){ pvToast('Face ID o huella desactivados'); });
+  }
+  function pvOffer(){
+    if(!DB.vault.v||DB.vault.rec.fid) return; try{ if(localStorage.getItem('mh_portadas_fid_skip')) return; }catch(e){}
+    MHV.prfOk().then(function(ok){ if(!ok) return;
+      const d=pvSheet('<div style="font-size:40px;line-height:1">🔐</div><h3 style="margin:10px 0 6px">¿Entrar con Face ID o huella?</h3><p style="margin:0 0 16px;color:var(--muted,#666);font-size:14px">Tus propiedades ya están cifradas en este aparato. Con Face ID (iPhone) o la huella (iPad y Mac) entrás sin escribir la contraseña. La contraseña sigue sirviendo de respaldo.</p><button type="button" id="pv-ok" '+PVB1+'>Activar Face ID o huella</button><button type="button" id="pv-no" '+PVB2+'>Ahora no</button>');
+      d.querySelector('#pv-ok').addEventListener('click',pvFidOn);
+      d.querySelector('#pv-no').addEventListener('click',function(){ try{ localStorage.setItem('mh_portadas_fid_skip','1'); }catch(e){} pvSheet(); });
+    }); }
+  function segRender(){
+    const box=document.getElementById('seg-body'); if(!box) return;
+    const on=!!DB.vault.v, fid=on&&DB.vault.rec&&DB.vault.rec.fid, m=pvMin();
+    box.innerHTML='<div class="ophint">'+(on?'🔒 Tus propiedades están <b>cifradas</b> en este aparato: sin la contraseña o tu Face ID / huella no se pueden leer, aunque alguien tenga el aparato. Las fotos y los PDF van aparte, sin cifrar (son los mismos que publicás).':'Tus propiedades todavía no están cifradas en este aparato. Se cifran solas la próxima vez que entrés con la contraseña.')+'</div>'
+      +(on?'<div class="field"><label class="lab">Face ID o huella</label><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:13.5px;color:var(--muted)">'+(fid?'Activado: entrás sin escribir la contraseña':'Desactivado: entrás con la contraseña')+'</span><button type="button" class="new" id="seg-fid">'+(fid?'Desactivar':'Activar')+'</button></div></div>':'')
+      +'<div class="field"><label class="lab">Bloqueo automático</label><select class="inp" id="seg-min">'+[1,5,15,0].map(function(x){ return '<option value="'+x+'"'+(x===m?' selected':'')+'>'+(x?'A los '+x+' min sin usarla':'Nunca')+'</option>'; }).join('')+'</select></div>'
+      +'<div class="ophint" style="margin-top:6px">Si no usás la app ese tiempo, se tapa y vuelve a pedir Face ID o contraseña (lo que estabas haciendo queda igual). «Cerrar sesión» la cierra por completo.</div>';
+    const f=box.querySelector('#seg-fid'); if(f) f.addEventListener('click',fid?pvFidOff:pvFidOn);
+    box.querySelector('#seg-min').addEventListener('change',function(){ try{ localStorage.setItem('mh_portadas_lock_min',this.value); }catch(e){} pvToast('✓ Bloqueo automático: '+(+this.value?this.value+' min':'nunca')); });
+  }
+  document.addEventListener('pv-change',segRender);
+  document.addEventListener('pv-created',function(){ pvToast('🔒 Tus propiedades quedaron cifradas en este aparato'); setTimeout(pvOffer,1200); });
+  DB.vault.checked.then(segRender);
 
   function makeThumb(){
     if(!state.photo) return '';
@@ -4293,7 +4449,7 @@ function sha256_pure(ascii){
       post:{t:'Publicación', ids:['post-acc'], back:1},
       ficha:{t:'Ficha', ids:['fc-acc'], back:1},
       rotulos:{t:'Rótulos con QR', ids:['c-rotulos']},
-      ajustes:{t:'Ajustes', ids:['c-contacto','c-tema','gh-acc','c-respaldo','c-nube','c-manual']}
+      ajustes:{t:'Ajustes', ids:['c-contacto','c-tema','c-seg','gh-acc','c-respaldo','c-nube','c-manual']}
     };
     const GROUP={hub:'props',portada:'props',post:'props',ficha:'props'};
     // el respaldo pasa de la lista de propiedades a Ajustes
@@ -4344,7 +4500,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.0.4 · 16 dic 2026';
+  window.APP_VERSION='Versión 2.1 · 16 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 </body>
