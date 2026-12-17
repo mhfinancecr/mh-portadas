@@ -45,6 +45,13 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Cachés con prefijo propio `mh-portadas-` (misma dirección que la otra app: no borrar cachés ajenos). Nada de GitHub (API, fichas, respaldos, sync) pasa por la caché.
 - Si se agrega un archivo nuevo a la app, no hace falta tocar sw.js; si se cambia la lógica de sw.js, subir `C` (mh-portadas-v1 → v2).
 
+## Llaves, alertas y aparatos al día (desde 2.3)
+- Las llaves de GitHub (fichas y respaldos) viven en la bóveda: `misc['tok']` {gh,bk} cifrado, a través de `PTOK` (se llena al abrir; `GH.cfg/save` y `MHB.cfg/save` la usan). En localStorage `mh_portadas_gh` solo queda usuario y repositorio. `DB.miscGet/miscPut` leen y escriben cifrado; al crear la bóveda se cifra todo `misc`.
+- Vencimiento anotado: `mh_tok_vence` {fichas, respaldos} (campos `gh-vence` y `pb-vence`). Un 401 marca `mh_tok_bad`. Avisos en Inicio (`#mh-alerts`, `ptAlerts`).
+- `pbBackup` comprueba el índice subido y sube `portadas/<aparato>/ultimo.dat` {dev,at,edit,h,path} (`ptSig`: firma sin fotos; edit = mayor `updated`/`neg.u`). La limpieza nunca borra los `ultimo.dat`. `pbAuto` respalda una vez al día o cuando cambia la firma (mínimo 10 min).
+- `ptCheck`: si otro aparato tiene cambios más nuevos, ofrece traerlos (`pbRestore`: actualiza y agrega, no borra). «Ahora no» → `mh_cc_skip_p`.
+- `MHB.commit` vuelve a armar el commit si la referencia cambió mientras tanto.
+
 ## Cómo trabajar
 - Partir siempre del `index.html` que está en GitHub (main). No usar copias guardadas en otros chats.
 - Probar en navegador antes de publicar.
