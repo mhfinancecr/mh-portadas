@@ -3025,10 +3025,12 @@ function sha256_pure(ascii){
       DB.get('props',id).then(function(p){
         if(!p) return;
         currentId=id; document.getElementById('post-output').value=''; applySnapshot(p.data); showSavedFicha(p); currentPub=p.pub||null; showWeb(); loadFcPhotos(p);
-        state.photoBlob=p.photo||null;
-        DB.put('draft',{id:'draft',photo:state.photoBlob}).catch(function(){});
         function done(){ render(); refreshList(); try{ goTab('hub'); updateCtx(); }catch(e){} fb('✓ «'+(p.data.name||'Propiedad')+'» abierta'); }
-        if(p.photo){ blobToImg(p.photo, function(im){ state.photo=im; checkPhoto(); done(); }); } else { state.photo=null; checkPhoto(); done(); }
+        memBlob(p.photo||null).then(function(pb){
+          state.photoBlob=pb||null;
+          DB.put('draft',{id:'draft',photo:state.photoBlob}).catch(function(){});
+          if(pb){ blobToImg(pb, function(im){ state.photo=im; checkPhoto(); done(); }); } else { state.photo=null; checkPhoto(); done(); }
+        });
       });
     }
   });
@@ -3075,11 +3077,14 @@ function sha256_pure(ascii){
     },400);
   }
   let _fcLoadTok=0;
+  // Safari: una foto leída de la base del aparato puede quedar ilegible cuando la propiedad se vuelve a guardar.
+  // Se copia a memoria (copia propia, independiente de la base) apenas se lee.
+  function memBlob(b){ if(!b||!b.arrayBuffer) return Promise.resolve(b); return b.arrayBuffer().then(function(buf){ return new Blob([buf],{type:b.type||'image/jpeg'}); }).catch(function(){ return b; }); }
   function loadFcPhotos(rec){
     const tok=++_fcLoadTok; fcPhotos.length=0; fcRenderList();
     const list=(rec&&rec.fcPhotos)||[]; if(!list.length) return Promise.resolve();
     let chain=Promise.resolve();
-    list.forEach(function(b){ chain=chain.then(function(){ return new Promise(function(res){ if(!b){ res(); return; } blobToImg(b,function(im){ if(im&&tok===_fcLoadTok) fcPhotos.push({img:null, orig:b, w:im.width, h:im.height, thumb:fcThumb(im)}); if(im){ try{ im.src=''; }catch(e){} } res(); }); }); }); });
+    list.forEach(function(b0){ chain=chain.then(function(){ return memBlob(b0); }).then(function(b){ return new Promise(function(res){ if(!b){ res(); return; } blobToImg(b,function(im){ if(im&&tok===_fcLoadTok) fcPhotos.push({img:null, orig:b, w:im.width, h:im.height, thumb:fcThumb(im)}); if(im){ try{ im.src=''; }catch(e){} } res(); }); }); }); });
     return chain.then(function(){ if(tok===_fcLoadTok) fcRenderList(); });
   }
 
@@ -3628,12 +3633,12 @@ function sha256_pure(ascii){
   const PIC_EXT=(function(){ try{ const c=document.createElement('canvas'); c.width=c.height=2; return c.toDataURL('image/webp',0.8).indexOf('data:image/webp')===0?'webp':'jpg'; }catch(e){ return 'jpg'; } })();
   function picB64(c,q){ return PIC_EXT==='webp'? c.toDataURL('image/webp',q).split(',')[1] : canvasB64(c,Math.min(q+0.02,0.9)); }
   // achica y comprime una foto; si el navegador falla (memoria, foto rara), reintenta más pequeña y, de último, sube la foto tal cual
-  function webPic(blob,maxDim,q){
+  function webPic(blob,maxDim,q,label){
     const once=function(md){ return decodeScaled(blob,md).then(function(c){ if(!c||!c.width) return null; let b=null; try{ b=picB64(c,q); }catch(e){} c.width=0; c.height=0; return (b&&b.length>200)?b:null; }); };
     const wait=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); };
     return once(maxDim).then(function(b){ return b||wait(400).then(function(){ return once(maxDim); }); })
       .then(function(b){ return b||wait(400).then(function(){ return once(Math.round(maxDim*0.75)); }); })
-      .then(function(b){ if(b) return b; if(!blob) throw new Error('Falta una de las fotos; quitala y cargala de nuevo.'); return blobToDataURL(blob).then(function(u){ if(!u) throw new Error('No se pudo leer una de las fotos; quitala y cargala de nuevo.'); return u.split(',')[1]; }); });
+      .then(function(b){ if(b) return b; const nm=label||'una de las fotos'; if(!blob) throw new Error('Falta '+nm+'; quitala y cargala de nuevo.'); return blobToDataURL(blob).then(function(u){ if(!u) throw new Error('No se pudo leer '+nm+' ('+Math.round((blob.size||0)/1024)+' KB, '+(blob.type||'sin tipo')+'); quitala y cargala de nuevo.'); return u.split(',')[1]; }); });
   }
   function utf8B64(str){ const bytes=new TextEncoder().encode(str); let bin=''; for(let i=0;i<bytes.length;i+=8192) bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+8192)); return btoa(bin); }
   function imgToCanvas(img, maxDim){ const w=img.width,h=img.height,k=Math.min(1,maxDim/Math.max(w,h)); const c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c; }
@@ -3782,8 +3787,8 @@ function sha256_pure(ascii){
       if(r.unsaved||!fcPhotos.length) return r;
       return DB.get('props',r.rec.id).then(function(cur){
         const list=(cur&&cur.fcPhotos)||[];
-        if(list.length===fcPhotos.length) list.forEach(function(b,i){ if(b&&b.size) fcPhotos[i].orig=b; });
-        return r;
+        if(list.length!==fcPhotos.length) return r;
+        return Promise.all(list.map(memBlob)).then(function(ms){ ms.forEach(function(b,i){ if(b&&b.size) fcPhotos[i].orig=b; }); return r; });
       }).catch(function(){ return r; });
     }).then(function(r){
       // si se van a reutilizar las fotos ya publicadas, revisar que sigan en GitHub
@@ -3821,8 +3826,8 @@ function sha256_pure(ascii){
       } else if(borrow){
         photoPaths=pubPaths(other); thumbPath=pubThumb(other);
       } else if(imgs){
-        photoPaths=fcPhotos.map(function(p,i){ const n=slug+'/'+stamp+'-'+(i+1)+'.'+PIC_EXT; files.push({path:n, mk:function(){ return webPic(p.orig,1600,0.8); }}); return n; });
-        thumbPath=slug+'/thumb-'+stamp+'.'+PIC_EXT; const src0=fcPhotos[0].orig; files.push({path:thumbPath, mk:function(){ return webPic(src0,800,0.75); }});
+        photoPaths=fcPhotos.map(function(p,i){ const n=slug+'/'+stamp+'-'+(i+1)+'.'+PIC_EXT; files.push({path:n, mk:function(){ return webPic(p.orig,1600,0.8,'la foto '+(i+1)); }}); return n; });
+        thumbPath=slug+'/thumb-'+stamp+'.'+PIC_EXT; const src0=fcPhotos[0].orig; files.push({path:thumbPath, mk:function(){ return webPic(src0,800,0.75,'la foto 1 (miniatura)'); }});
       } else if(prev&&pubPaths(prev).length&&!gone(prev)){
         photoPaths=pubPaths(prev); thumbPath=pubThumb(prev);
       } else if(state.photo){
@@ -4662,7 +4667,7 @@ function sha256_pure(ascii){
   syncOp();
   refreshList().then(function(){ if(currentId) DB.get('props',currentId).then(function(p){ showSavedFicha(p); currentPub=(p&&p.pub)||null; showWeb(); loadFcPhotos(p); }).catch(function(){}); });
   DB.get('misc','draft').then(function(r){
-    if(r&&r.photo&&!state.photo){ state.photoBlob=r.photo; blobToImg(r.photo, function(im){ if(im){ state.photo=im; checkPhoto(); render(); } }); }
+    if(r&&r.photo&&!state.photo){ memBlob(r.photo).then(function(pb){ state.photoBlob=pb; blobToImg(pb, function(im){ if(im){ state.photo=im; checkPhoto(); render(); } }); }); }
   }).catch(function(){});
   MHTrends.makeLogos(function(logos){ state.logoWhite=logos.white; state.logoDark=logos.dark; state.logoRed=logos.red; render(); });
   if(document.fonts&&document.fonts.ready){ document.fonts.ready.then(render); }
@@ -4672,7 +4677,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.3.6 · 17 dic 2026';
+  window.APP_VERSION='Versión 2.3.7 · 17 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 <script>
