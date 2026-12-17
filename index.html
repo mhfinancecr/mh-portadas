@@ -4513,8 +4513,12 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.1.4 · 17 dic 2026';
+  window.APP_VERSION='Versión 2.2 · 17 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
+</script>
+<script>
+/* Funcionar sin internet: registra sw.js (solo en https o localhost). */
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); }); }
 </script>
 </body>
 </html>

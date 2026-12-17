@@ -40,6 +40,11 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Bloqueo automático (`mh_portadas_lock_min`, 5 min): solo **tapa** la pantalla (`lockNow`), no recarga, para no perder una portada sin guardar. «Cerrar sesión» sí recarga (`DB.vault.relock`).
 - Tarjeta «Seguridad de este aparato» (`c-seg`, `segRender`) en Ajustes. Claves propias en localStorage: `mh_portadas_lock_min`, `mh_portadas_fid_skip`, `mh_pv_on`. MH Gestión usa otras (`mh_lock_min`…): misma dirección, no mezclarlas.
 
+## Sin internet (desde 2.2)
+- `sw.js` (service worker, se registra al final de index.html). La página: primero internet con `cache:'no-cache'` (siempre la versión nueva); si no hay señal o tarda más de 4 s, la copia guardada. Otros archivos de la app: copia guardada y se actualiza por detrás. Letras de Google Fonts: se guardan la primera vez.
+- Cachés con prefijo propio `mh-portadas-` (misma dirección que la otra app: no borrar cachés ajenos). Nada de GitHub (API, fichas, respaldos, sync) pasa por la caché.
+- Si se agrega un archivo nuevo a la app, no hace falta tocar sw.js; si se cambia la lógica de sw.js, subir `C` (mh-portadas-v1 → v2).
+
 ## Cómo trabajar
 - Partir siempre del `index.html` que está en GitHub (main). No usar copias guardadas en otros chats.
 - Probar en navegador antes de publicar.
