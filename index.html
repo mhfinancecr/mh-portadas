@@ -2408,7 +2408,7 @@ var MHWEB = (function(){
       +'var d=new Date();d.setDate(d.getDate()+1);f.di.min=new Date().toISOString().slice(0,10);f.di.value=d.toISOString().slice(0,10);'
       +'function op(){m.classList.add("on");document.body.style.overflow="hidden";setTimeout(function(){f.nom.focus();},50);if(window.gtag)gtag("event","abrir_solicitud_visita",{pagina:location.pathname});}'
       +'function cl(){m.classList.remove("on");document.body.style.overflow="";}'
-      +'document.querySelectorAll("[data-sv]").forEach(function(b){b.addEventListener("click",op);});m.querySelector(".svx").addEventListener("click",cl);m.addEventListener("click",function(ev){if(ev.target===m)cl();});'
+      +'document.querySelectorAll("[data-sv]").forEach(function(b){b.addEventListener("click",op);});m.querySelector(".svx").addEventListener("click",cl);m.addEventListener("click",function(ev){if(ev.target===m)cl();});if(location.hash==="#visita")setTimeout(op,400);'
       +'f.addEventListener("submit",function(ev){ev.preventDefault();var v=function(k){return String(f[k].value||"").trim();};'
       +'if(!v("nom")||!v("in")||!v("oc")||!v("di")){er.textContent="Complete todos los datos, por favor.";er.style.display="block";return;}er.style.display="none";'
       +'var di=new Date(v("di")+"T12:00:00").toLocaleDateString("es-CR",{weekday:"long",day:"numeric",month:"long"});'
@@ -4985,7 +4985,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.4.4 · 17 dic 2026';
+  window.APP_VERSION='Versión 2.4.5 · 17 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>

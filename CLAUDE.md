@@ -95,5 +95,6 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 
 ## Solicitar visita (desde 2.4.4, solo alquileres)
 - En fichas «Con mis datos» de alquiler: botón rojo «Solicitar visita» (abre formulario `#svm`/`#svf`: nombre, adultos, niños, mascotas, ingresos, a qué se dedica, día y horario) y botón blanco «Consultar por WhatsApp» (`waInfo`, mensaje libre). Venta y corredores siguen igual.
+- Si la ficha se abre con `#visita` (Linktree de rótulos de alquiler), el formulario se abre solo (desde 2.4.5).
 - `SV_JS` arma el mensaje y abre wa.me; la página no guarda nada. Eventos GA: `abrir_solicitud_visita`, `solicitud_visita`.
 - Formato del mensaje (lo leerá MH Gestión, botón «Pegar solicitud de la web», pendiente): líneas «🏠 Propiedad: «título» en zona», «🔗 url», «👤 Nombre:», «👨‍👩‍👧 Personas:», «🐾 Mascotas:», «💼 Ingresos:», «🧑‍💼 Se dedica a:», «📅 Preferencia: día, horario», cierre «(Solicitud desde www.mhfinancecr.com)». No cambiarlo sin actualizar Gestión.
