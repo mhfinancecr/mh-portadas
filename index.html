@@ -4081,12 +4081,14 @@ function sha256_pure(ascii){
     });
   }
 
+  // Enlace actual de una ficha publicada: siempre con el dominio propio (las guardadas antes de 2.3.1 tenían mhfinancecr.github.io/mh-fichas/)
+  function pubUrl(p){ if(!p) return ''; if(p.slug) return GH.siteBase()+p.slug+'/'; return p.url||''; }
   let currentPub=null; // {contacto:{slug,url,files,photos,date}, neutra:{...}}
   function showWeb(){
     const mode=state.fcmode, p=currentPub&&currentPub[mode];
     const has=!!(p&&p.url);
     document.getElementById('web-url').style.display=has?'block':'none';
-    document.getElementById('web-url').textContent=has?p.url:'';
+    document.getElementById('web-url').textContent=has?pubUrl(p):'';
     ['web-copy','web-share','web-open','web-rm'].forEach(function(id){ document.getElementById(id).style.display=has?'':'none'; });
     document.getElementById('web-pub').textContent=has?'Actualizar ficha web':'Publicar ficha web';
   }
@@ -4418,7 +4420,7 @@ function sha256_pure(ascii){
       return Promise.all([rtRead(), rtNames()]).then(function(r){
         const map=r[0], names=r[1], cur=rtSlugOf(map[n]);
         if(cur&&cur!==pub.slug&&!confirm('El rótulo '+rtLab(n)+' hoy muestra «'+(names[cur]||cur)+'».\n\n¿Pasarlo a «'+name+'»?')) return;
-        map[n]=pub.url||(GH.siteBase()+pub.slug+'/');
+        map[n]=pubUrl(pub);
         fb('Guardando '+rtLab(n)+'…');
         return rtWrite(map,'Rótulo '+rtLab(n)+': '+name).then(function(){ fb('✓ '+rtLab(n)+' ahora muestra «'+name+'». En 1 o 2 minutos el QR ya la muestra.'); renderCanales(rec); });
       });
@@ -4538,7 +4540,7 @@ function sha256_pure(ascii){
       return Promise.all([rtRead(), rtNames()]).then(function(r){
         const map=r[0], names=r[1], cur=rtSlugOf(map[n]);
         if(cur&&cur!==pub.slug&&!confirm('El rótulo '+rtLab(n)+' hoy muestra «'+(names[cur]||cur)+'».\n\n¿Pasarlo a «'+name+'»?')) return;
-        map[n]=pub.url||(GH.siteBase()+pub.slug+'/'); fb('Guardando '+rtLab(n)+'…');
+        map[n]=pubUrl(pub); fb('Guardando '+rtLab(n)+'…');
         return rtWrite(map,'Rótulo '+rtLab(n)+': '+name).then(function(){ fb('✓ '+rtLab(n)+' ahora muestra «'+name+'». En 1 o 2 minutos el QR ya la muestra.'); renderRotulosTab(); renderHub(); });
       });
     }).catch(function(e){ fb(e&&e.status?ghError(e):'No se pudo asignar el rótulo'); });
