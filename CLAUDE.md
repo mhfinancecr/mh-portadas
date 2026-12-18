@@ -92,3 +92,8 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Etiqueta de Google `GTM-M2FTJSJR` (cuenta de Google de Mario, propiedad «MH Finance Costa Rica», flujo «Página Web»). `GA_ID`/`GA_TAG` en `MHWEB`; `fichaPage` la pone solo en la versión «Con mis datos» (nunca en `-c`).
 - Eventos propios: `clic_whatsapp` (texto, pagina), `clic_correo`, `clic_llamada`. El mismo bloque va al inicio de `<head>` en `mh-fichas/index.html` y `propiedades/index.html`: si cambia, cambiar los tres.
 - Las fichas viejas la reciben cuando se vuelven a publicar.
+
+## Solicitar visita (desde 2.4.4, solo alquileres)
+- En fichas «Con mis datos» de alquiler: botón rojo «Solicitar visita» (abre formulario `#svm`/`#svf`: nombre, adultos, niños, mascotas, ingresos, a qué se dedica, día y horario) y botón blanco «Consultar por WhatsApp» (`waInfo`, mensaje libre). Venta y corredores siguen igual.
+- `SV_JS` arma el mensaje y abre wa.me; la página no guarda nada. Eventos GA: `abrir_solicitud_visita`, `solicitud_visita`.
+- Formato del mensaje (lo leerá MH Gestión, botón «Pegar solicitud de la web», pendiente): líneas «🏠 Propiedad: «título» en zona», «🔗 url», «👤 Nombre:», «👨‍👩‍👧 Personas:», «🐾 Mascotas:», «💼 Ingresos:», «🧑‍💼 Se dedica a:», «📅 Preferencia: día, horario», cierre «(Solicitud desde www.mhfinancecr.com)». No cambiarlo sin actualizar Gestión.

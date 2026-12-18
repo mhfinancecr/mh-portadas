@@ -2245,7 +2245,7 @@ var MHWEB = (function(){
   };
   function logoColor(cls){ return '<svg class="'+(cls||'')+'" width="54" height="58" viewBox="0 0 677 727" role="img" aria-label="MH Finance" style="display:block;flex-shrink:0"><g transform="translate(0,727) scale(0.1,-0.1)"><path class="m" fill="#21234C" d="'+MHP.M+'"/><path class="h" fill="#6E1C1E" d="'+MHP.H+'"/></g></svg>'; }
   function logoWhite(){ return '<svg width="42" height="45" viewBox="0 0 677 727" aria-hidden="true" style="display:block;flex-shrink:0"><g transform="translate(0,727) scale(0.1,-0.1)" fill="#FFFFFF"><path d="'+MHP.WHITE+'"></path></g></svg>'; }
-  function waIcon(size){ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true" style="flex:none"><path d="'+MHP.WA+'"/></svg>'; }
+  function waIcon(size,col){ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="'+(col||'#FFFFFF')+'" aria-hidden="true" style="flex:none"><path d="'+MHP.WA+'"/></svg>'; }
 
   /* ---------- Estilos compartidos (encabezado, pie, tarjetas) ---------- */
   var CSS = 'body{margin:0;background:#F8F5F1;font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;color:#4A4D63;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}'
@@ -2402,6 +2402,24 @@ var MHWEB = (function(){
 
   // o: ver fichaHTML en MH Portadas (R, neutral, op, uso, etiqueta, titulo, zona, condo, piso, precioTxt, perTxt, oldPrecio, deposito,
   //    beds, baths, parking, area, lot, desc, lists, nota, photos, url, ogURL, ogDesc, head, fecha, waNum, email)
+  // Formulario «Solicitar visita» (solo alquileres): arma el mensaje y abre WhatsApp; no guarda nada.
+  function SV_JS(num,tit,zona){
+    return '(function(){var m=document.getElementById("svm"),f=document.getElementById("svf"),er=document.getElementById("sve");if(!m)return;'
+      +'var d=new Date();d.setDate(d.getDate()+1);f.di.min=new Date().toISOString().slice(0,10);f.di.value=d.toISOString().slice(0,10);'
+      +'function op(){m.classList.add("on");document.body.style.overflow="hidden";setTimeout(function(){f.nom.focus();},50);if(window.gtag)gtag("event","abrir_solicitud_visita",{pagina:location.pathname});}'
+      +'function cl(){m.classList.remove("on");document.body.style.overflow="";}'
+      +'document.querySelectorAll("[data-sv]").forEach(function(b){b.addEventListener("click",op);});m.querySelector(".svx").addEventListener("click",cl);m.addEventListener("click",function(ev){if(ev.target===m)cl();});'
+      +'f.addEventListener("submit",function(ev){ev.preventDefault();var v=function(k){return String(f[k].value||"").trim();};'
+      +'if(!v("nom")||!v("in")||!v("oc")||!v("di")){er.textContent="Complete todos los datos, por favor.";er.style.display="block";return;}er.style.display="none";'
+      +'var di=new Date(v("di")+"T12:00:00").toLocaleDateString("es-CR",{weekday:"long",day:"numeric",month:"long"});'
+      +'var ad=+v("ad")||1,ni=+v("ni")||0;'
+      +'var t="Hola Mario, quiero solicitar una visita.\\n\\n🏠 Propiedad: «"+'+JSON.stringify(tit)+'+"»'+(zona?' en '+zona.replace(/"/g,''):'')+'\\n🔗 "+location.origin+location.pathname'
+      +'+"\\n\\n👤 Nombre: "+v("nom")+"\\n👨‍👩‍👧 Personas: "+ad+(ad===1?" adulto":" adultos")+(ni?", "+ni+(ni===1?" niño":" niños"):", sin niños")'
+      +'+"\\n🐾 Mascotas: "+v("ma")+"\\n💼 Ingresos: "+v("in")+"\\n🧑‍💼 Se dedica a: "+v("oc")+"\\n📅 Preferencia: "+di+", "+v("ho").toLowerCase()'
+      +'+"\\n\\n(Solicitud desde www.mhfinancecr.com)";'
+      +'if(window.gtag)gtag("event","solicitud_visita",{pagina:location.pathname});'
+      +'var u="https://wa.me/'+num+'?text="+encodeURIComponent(t);setTimeout(function(){location.href=u;},150);cl();});})();';
+  }
   function fichaPage(o){
     var R=o.R||'/', cor=!!o.neutral, cli=!cor, e=esc;
     var photos=o.photos||[], N=photos.length;
@@ -2410,6 +2428,8 @@ var MHWEB = (function(){
     var waNum=String(o.waNum||WA_NUM).replace(/\D/g,''), email=o.email||EMAIL;
     var waMsg='Hola Mario, me interesa la propiedad «'+(o.titulo||'')+'»'+(zona1?' en '+zona1:'')+'. ¿Podemos agendar una visita?';
     var wa='https://wa.me/'+waNum+'?text='+encodeURIComponent(waMsg);
+    var alq=cli&&o.op!=='venta';
+    var waInfo='https://wa.me/'+waNum+'?text='+encodeURIComponent('Hola Mario, quiero más información sobre la propiedad «'+(o.titulo||'')+'»'+(zona1?' en '+zona1:'')+'.');
     var mail='mailto:'+email+'?subject='+encodeURIComponent((o.titulo||'Propiedad')+(zona1?' · '+zona1:''));
     var opTxt=o.op==='venta'?'En venta':'En alquiler', pLabel=o.op==='venta'?'Precio de venta':'Precio de alquiler';
     var tags='<span class="t-op">'+opTxt+'</span>'+(o.uso?'<span style="background:#FFFFFF;color:#1D1F3F;border:1px solid #E2DDD5;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px">'+(o.uso==='comercial'?'Comercial':'Residencial')+'</span>':'')+(o.etiqueta?'<span class="t-et" style="border:1px solid #F2D3D8">'+e(o.etiqueta)+'</span>':'');
@@ -2437,7 +2457,10 @@ var MHWEB = (function(){
     var shareBtn='<button type="button" class="sbt" id="shr">'+svgI(I.share,18,'#1D1F3F')+'<span>Compartir esta ficha</span></button>';
     var side='<aside class="side">'+price
       +(cli?'<div style="display:flex;align-items:center;gap:12px;padding-top:18px;border-top:1px solid #ECE8E2"><span style="width:48px;height:48px;border-radius:50%;background:#1D1F3F;color:#FFFFFF;display:grid;place-items:center;font-size:15px;font-weight:800;flex:none">MH</span><span style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:16px;color:#1D1F3F">Mario Herrera</strong><span style="font-size:13px;color:#5E6178">Asesor inmobiliario · MH Finance Costa Rica</span></span></div>'
-        +'<a class="sbt red" href="'+e(wa)+'">'+waIcon(20)+'Agendar visita por WhatsApp</a><a class="sbt" href="'+e(mail)+'">'+svgI(I.mail,18,'#1D1F3F')+'Escribir por correo</a>'
+        +(alq?'<button type="button" class="sbt red" data-sv="1">'+svgI(I.cal||'M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',20,'#FFFFFF')+'Solicitar visita</button><span style="margin-top:-6px;font-size:12.5px;color:#5E6178;text-align:center">Requiere completar un perfil corto (1 minuto)</span>'
+          +'<a class="sbt" href="'+e(waInfo)+'">'+waIcon(20,'#1D1F3F')+'Consultar por WhatsApp</a><span style="margin-top:-6px;font-size:12.5px;color:#5E6178;text-align:center">Para pedir información, sin compromiso</span>'
+          :'<a class="sbt red" href="'+e(wa)+'">'+waIcon(20)+'Agendar visita por WhatsApp</a>')
+        +'<a class="sbt" href="'+e(mail)+'">'+svgI(I.mail,18,'#1D1F3F')+'Escribir por correo</a>'
         :'<p style="margin:0;padding-top:18px;border-top:1px solid #ECE8E2;font-size:15px;line-height:1.55;color:#4A4D63">Para coordinar una visita o pedir más información, consulte con el corredor que le compartió esta ficha.</p>')
       +shareBtn+(cli?'<span style="font-size:13px;color:#5E6178;text-align:center">Ficha actualizada el '+e(fecha)+'</span>':'')+'</aside>';
     var title=(o.titulo||'Propiedad')+(zona1?' · '+zona1:'');
@@ -2445,7 +2468,18 @@ var MHWEB = (function(){
     var others=cli?'<section id="otras" style="padding:48px 0 72px;display:none;flex-direction:column;gap:24px"><div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap"><h2 style="margin:0;font-size:clamp(26px,2.6vw,34px);font-weight:800;letter-spacing:-0.02em;color:#1D1F3F">Otras propiedades que le pueden <span style="color:#B3132E">interesar</span></h2><a href="'+R+'propiedades/" style="font-weight:700;font-size:15px;color:#1D1F3F;background:#FFFFFF;border:1px solid #E2DDD5;padding:12px 20px;border-radius:12px">Ver todas las propiedades</a></div><div id="otras-g" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px"></div></section>':'<div style="height:64px"></div>';
     var foot=cli? footer(R) : '<footer style="border-top:1px solid #ECE8E2;background:#FFFFFF"><div style="max-width:1240px;margin:0 auto;padding:22px 24px;font-size:13px;color:#5E6178">Ficha de propiedad. Precio y disponibilidad sujetos a cambio sin previo aviso.</div></footer>';
     var mbar='<div class="mbar" style="position:fixed;left:0;right:0;bottom:0;z-index:30;background:#FFFFFF;border-top:1px solid #ECE8E2;padding:12px 16px max(12px,env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -8px 24px rgba(22,24,58,.08)"><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:12px;color:#5E6178">'+pLabel+'</span><strong style="font-size:19px;color:#1D1F3F;white-space:nowrap">'+e(o.precioTxt||'Consultar')+(o.perTxt?'<span style="font-size:13px;font-weight:600;color:#5E6178"> '+e(o.perTxt)+'</span>':'')+'</strong></span>'
-      +(cli?'<a href="'+e(wa)+'" style="display:flex;align-items:center;gap:8px;background:#B3132E;color:#FFFFFF;padding:13px 18px;border-radius:12px;font-size:15px;font-weight:700;white-space:nowrap">'+waIcon(20)+'Agendar visita</a>':'')+'</div>';
+      +(alq?'<span style="display:flex;gap:8px"><a href="'+e(waInfo)+'" aria-label="Consultar por WhatsApp" style="width:48px;height:48px;border-radius:12px;border:1px solid #E2DDD5;display:grid;place-items:center">'+waIcon(22,'#1D1F3F')+'</a><button type="button" data-sv="1" style="border:0;cursor:pointer;display:flex;align-items:center;gap:8px;background:#B3132E;color:#FFFFFF;padding:13px 18px;border-radius:12px;font:700 15px \'Plus Jakarta Sans\',sans-serif;white-space:nowrap">Solicitar visita</button></span>'
+        :(cli?'<a href="'+e(wa)+'" style="display:flex;align-items:center;gap:8px;background:#B3132E;color:#FFFFFF;padding:13px 18px;border-radius:12px;font-size:15px;font-weight:700;white-space:nowrap">'+waIcon(20)+'Agendar visita</a>':''))+'</div>';
+    var svf=alq?('<div class="svm" id="svm" role="dialog" aria-modal="true" aria-label="Solicitar visita"><form class="svb" id="svf" novalidate>'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0;font-size:22px;font-weight:800;color:#1D1F3F">Solicitar visita</h2><p style="margin:6px 0 0;font-size:14px;color:#5E6178;line-height:1.5">Para coordinar con el propietario, cuénteme un poco de su perfil. Al enviar se abre WhatsApp con el mensaje listo.</p></div><button type="button" class="svx" aria-label="Cerrar">×</button></div>'
+      +'<label>Nombre<input name="nom" required autocomplete="name"></label>'
+      +'<div class="sv2"><label>Adultos<input name="ad" type="number" min="1" max="12" value="1" required></label><label>Niños<input name="ni" type="number" min="0" max="12" value="0"></label></div>'
+      +'<label>Mascotas<select name="ma"><option>No</option><option>Sí, perro</option><option>Sí, gato</option><option>Sí, otra</option></select></label>'
+      +'<label>Ingresos<select name="in" required><option value="">Elegir…</option><option>Asalariado</option><option>Independiente</option><option>Pensionado</option><option>Otro</option></select></label>'
+      +'<label>¿A qué se dedica?<input name="oc" maxlength="80" required placeholder="Ej.: ingeniera, comercio propio"></label>'
+      +'<div class="sv2"><label>Día preferido<input name="di" type="date" required></label><label>Horario<select name="ho"><option>Mañana</option><option>Tarde</option><option>Noche</option></select></label></div>'
+      +'<p class="sve" id="sve"></p><button type="submit" class="sbt red">'+waIcon(20)+'Enviar por WhatsApp</button>'
+      +'<p style="margin:0;font-size:12px;color:#5E6178;text-align:center;line-height:1.5">Sus datos solo se envían a Mario por WhatsApp; esta página no los guarda.</p></form></div>'):'';
     var lb='<div class="lb" id="lb" role="dialog" aria-label="Fotos de la propiedad"><button type="button" class="x" aria-label="Cerrar">×</button><img id="lbi" alt="Foto ampliada de la propiedad"><div class="nav"><button type="button" class="pv" aria-label="Foto anterior">‹</button><span id="lbc"></span><button type="button" class="nx" aria-label="Foto siguiente">›</button></div></div>';
     var js='(function(){var P='+JSON.stringify(photos).replace(/</g,'\\u003c')+',i=0,lb=document.getElementById("lb"),im=document.getElementById("lbi"),ct=document.getElementById("lbc");'
       +'function sh(){im.src=P[i];ct.textContent=(i+1)+" / "+P.length;if(P.length>1){var a=new Image();a.src=P[(i+1)%P.length];}}'
@@ -2483,8 +2517,9 @@ var MHWEB = (function(){
       +'<p style="margin:0;display:flex;align-items:center;gap:8px;font-size:16px;color:#5E6178">'+svgI(I.pin,18,'#B3132E')+e([o.condo,o.zona].filter(Boolean).filter(function(x,i,a){ return a.indexOf(x)===i; }).join(' · ')+(o.piso?' · '+o.piso:''))+'</p></div>'
       +(f.length?'<div class="facts">'+f.join('')+'</div>':'')
       +(desc?'<section class="dsc"><h2>Sobre la propiedad</h2>'+desc+'</section>':'')
-      +'</div>'+side+'</div>'+others+'</main>'+foot+'</div>'+mbar+lb
-      +'<script>'+js+'<\/script></body></html>';
+      +'</div>'+side+'</div>'+others+'</main>'+foot+'</div>'+mbar+lb+svf
+      +(alq?'<style>.svm{position:fixed;inset:0;z-index:60;background:rgba(14,15,35,.55);display:none;align-items:flex-end;justify-content:center}.svm.on{display:flex}@media(min-width:700px){.svm{align-items:center}}.svb{background:#FFFFFF;width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;font-family:"Plus Jakarta Sans",system-ui,sans-serif}@media(min-width:700px){.svb{border-radius:22px}}.svb label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#5E6178;flex:1}.svb input,.svb select{height:46px;border:1px solid #E2DDD5;border-radius:12px;padding:0 12px;font:500 16px "Plus Jakarta Sans",sans-serif;color:#1D1F3F;background:#FFFFFF;width:100%}.sv2{display:flex;gap:12px}.svx{border:0;background:#F4F1EC;width:36px;height:36px;border-radius:50%;font-size:22px;cursor:pointer;color:#1D1F3F;flex:none}.sve{margin:0;color:#B3132E;font-size:14px;font-weight:700;display:none}</style>':'')
+      +'<script>'+js+(alq?SV_JS(waNum,o.titulo||'',zona1):'')+'<\/script></body></html>';
   }
 
   /* ---------- Página «no disponible» (ficha retirada) ---------- */
@@ -4950,7 +4985,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.4.3 · 17 dic 2026';
+  window.APP_VERSION='Versión 2.4.4 · 17 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
