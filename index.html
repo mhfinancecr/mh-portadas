@@ -2221,6 +2221,13 @@ var MHP={"M": "M2238 7250 c-16 -12 -28 -27 -28 -34 0 -7 22 -60 49 -117 86 -185 1
 var MHWEB = (function(){
   'use strict';
   var WA_NUM = '50660401917', EMAIL = 'mario.herrera@mhfinancecr.com';
+  // Google Analytics (etiqueta de Google GTM-M2FTJSJR). Solo en páginas públicas «Con mis datos», nunca en la versión para corredores.
+  var GA_ID = 'GTM-M2FTJSJR';
+  var GA_TAG = '<script async src="https://www.googletagmanager.com/gtm.js?id='+GA_ID+'"><\/script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());'
+    +'document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";'
+    +'if(/wa\\.me\\//.test(h))gtag("event","clic_whatsapp",{texto:(a.textContent||a.getAttribute("aria-label")||"").trim().slice(0,60),pagina:location.pathname});'
+    +'else if(/^mailto:/.test(h))gtag("event","clic_correo",{pagina:location.pathname});'
+    +'else if(/^tel:/.test(h))gtag("event","clic_llamada",{pagina:location.pathname});},true);<\/script>';
   var FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">';
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -2458,7 +2465,7 @@ var MHWEB = (function(){
         +'var s=function(x,y){return String(y.actualizado||"").localeCompare(String(x.actualizado||""));};a.sort(s);b.sort(s);var t=a.concat(b).slice(0,3);if(!t.length)return;'
         +'document.getElementById("otras-g").innerHTML=t.map(function(p){return M.card(p,true);}).join("");document.getElementById("otras").style.display="flex";}).catch(function(){});})();':'')
       +MENU_JS;
-    return '<!DOCTYPE html><html lang="es-CR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'+(o.head||'')
+    return '<!DOCTYPE html><html lang="es-CR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'+(cli?GA_TAG:'')+(o.head||'')
       +(cor?'<meta name="robots" content="noindex, nofollow">':(o.noindex?'<meta name="robots" content="noindex">':''))
       +'<title>'+e(title)+'</title>'
       +(cli?'<meta name="description" content="'+e(o.ogDesc||'')+'"><link rel="canonical" href="'+e(o.url||'')+'">':'')
@@ -2539,7 +2546,7 @@ var MHWEB = (function(){
     j.slug=slug; j.img=abs(data.miniatura)||abs(data.foto)||''; return j;
   }
 
-  return { esc:esc, CSS:CSS, FONT:FONT, header:header, footer:footer, MENU_JS:MENU_JS, RT:RT, fichaPage:fichaPage, noDispPage:noDispPage, descHTML:descHTML, indexItem:indexItem, ogCanvas:ogCanvas, fechaLarga:fechaLarga, svgI:svgI, I:I, logoColor:logoColor, waIcon:waIcon, WA_NUM:WA_NUM, EMAIL:EMAIL };
+  return { esc:esc, CSS:CSS, FONT:FONT, header:header, footer:footer, MENU_JS:MENU_JS, GA_TAG:GA_TAG, RT:RT, fichaPage:fichaPage, noDispPage:noDispPage, descHTML:descHTML, indexItem:indexItem, ogCanvas:ogCanvas, fechaLarga:fechaLarga, svgI:svgI, I:I, logoColor:logoColor, waIcon:waIcon, WA_NUM:WA_NUM, EMAIL:EMAIL };
 })();
 if(typeof module!=='undefined') module.exports=MHWEB;
 
@@ -4943,7 +4950,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.4.2 · 17 dic 2026';
+  window.APP_VERSION='Versión 2.4.3 · 17 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
