@@ -86,3 +86,4 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - `noDispHTML(name, neutral)`: página «no disponible» con encabezado y pie del sitio; la de corredores sin datos de Mario.
 - Ojo: el texto `name="mh-estado"` no puede aparecer literal dentro de las fichas activas (el catálogo y el Linktree lo usan para saber que una ficha está retirada).
 - Catálogo en «Mis enlaces»: https://www.mhfinancecr.com/propiedades/ . El Linktree (repo qr) también apunta ahí.
+- Imagen para compartir de cada ficha (desde 2.4.2): `makeOG` usa `MHWEB.ogCanvas(img, fichaData, logo)` = mismo diseño que las tarjetas de la página (etiqueta roja, precio, título, pin rojo claro, datos con íconos). Corredores: sin logo. Necesita Plus Jakarta Sans 800 (cargada en el `<link>` y con `document.fonts.load` al abrir).
