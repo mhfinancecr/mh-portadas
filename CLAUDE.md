@@ -89,7 +89,7 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Imagen para compartir de cada ficha (desde 2.4.2): `makeOG` usa `MHWEB.ogCanvas(img, fichaData, logo)` = mismo diseño que las tarjetas de la página (etiqueta roja, precio, título, pin rojo claro, datos con íconos). Corredores: sin logo. Necesita Plus Jakarta Sans 800 (cargada en el `<link>` y con `document.fonts.load` al abrir).
 
 ## Google Analytics (desde 2.4.3)
-- Etiqueta de Google `GTM-M2FTJSJR` (cuenta de Google de Mario, propiedad «MH Finance Costa Rica», flujo «Página Web»). `GA_ID`/`GA_TAG` en `MHWEB`; `fichaPage` la pone solo en la versión «Con mis datos» (nunca en `-c`).
+- Desde 2.4.9 mide directo con Google Analytics 4, ID de medición `G-7HG6DTGF34` (gtag.js + `gtag("config")`), sin Tag Manager: el `GTM-M2FTJSJR` de antes no existía en la cuenta de Mario y no medía nada. Propiedad «MH Finance Costa Rica», flujo «Página Web». `GA_ID`/`GA_TAG` en `MHWEB`; `fichaPage` la pone solo en la versión «Con mis datos» (nunca en `-c`).
 - Eventos propios: `clic_whatsapp` (texto, pagina), `clic_correo`, `clic_llamada`. El mismo bloque va al inicio de `<head>` en `mh-fichas/index.html` y `propiedades/index.html`: si cambia, cambiar los tres.
 - Las fichas viejas la reciben cuando se vuelven a publicar.
 

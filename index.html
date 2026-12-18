@@ -2221,9 +2221,9 @@ var MHP={"M": "M2238 7250 c-16 -12 -28 -27 -28 -34 0 -7 22 -60 49 -117 86 -185 1
 var MHWEB = (function(){
   'use strict';
   var WA_NUM = '50660401917', EMAIL = 'mario.herrera@mhfinancecr.com';
-  // Google Analytics (etiqueta de Google GTM-M2FTJSJR). Solo en páginas públicas «Con mis datos», nunca en la versión para corredores.
-  var GA_ID = 'GTM-M2FTJSJR';
-  var GA_TAG = '<script async src="https://www.googletagmanager.com/gtm.js?id='+GA_ID+'"><\/script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());'
+  // Google Analytics (G-7HG6DTGF34). Solo en páginas públicas «Con mis datos», nunca en la versión para corredores.
+  var GA_ID = 'G-7HG6DTGF34'; // Google Analytics 4, directo (sin Tag Manager), desde 2.4.9
+  var GA_TAG = '<script async src="https://www.googletagmanager.com/gtag/js?id='+GA_ID+'"><\/script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","'+GA_ID+'");'
     +'document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";'
     +'if(/wa\\.me\\//.test(h))gtag("event","clic_whatsapp",{texto:(a.textContent||a.getAttribute("aria-label")||"").trim().slice(0,60),pagina:location.pathname});'
     +'else if(/^mailto:/.test(h))gtag("event","clic_correo",{pagina:location.pathname});'
@@ -4987,7 +4987,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.4.8 · 17 dic 2026';
+  window.APP_VERSION='Versión 2.4.9 · 17 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
