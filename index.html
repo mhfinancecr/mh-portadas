@@ -2330,7 +2330,7 @@ var MHWEB = (function(){
         +'<img class="cimg" src="'+esc(p.img)+'" alt="'+esc(p.titulo)+'" loading="lazy" decoding="async"><div class="cgr"></div>'
         +'<div class="ctg"><span class="t-op">'+(p.op==='venta'?'En venta':'En alquiler')+'</span>'+(p.etiqueta&&!sm?'<span class="t-et">'+esc(p.etiqueta)+'</span>':'')+'</div>'
         +'<div class="cb"><p class="cp">'+esc(p.precioTexto||'Consultar')+'<span>'+(p.periodo==='mes'&&p.precioTexto?' / mes':'')+'</span></p><h3>'+esc(p.titulo)+'</h3>'
-        +(sm?'<p class="cl">'+esc(locOf(p))+'</p>':'<p class="cl">'+ic(I.pin,15,2).replace('</svg>','<circle cx="12" cy="9.5" r="2.5"/></svg>')+esc(locOf(p))+'</p>')
+        +(sm?'<p class="cl">'+esc(locOf(p))+'</p>':'<p class="cl">'+ic(I.pin,15,2).replace('</svg>','<circle cx="12" cy="9.5" r="2.5"/></svg>').replace('stroke="#FFFFFF"','stroke="#FF4D61"')+esc(locOf(p))+'</p>')
         +(f.length?'<div class="cf">'+f.map(function(x){ return '<span>'+x+'</span>'; }).join('')+'</div>':'')
         +'</div></a>';
     }
@@ -4918,7 +4918,7 @@ function sha256_pure(ascii){
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.4 · 17 dic 2026';
+  window.APP_VERSION='Versión 2.4.1 · 17 dic 2026';
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
 <script>
