@@ -103,3 +103,9 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Un solo botón (`.lt-go` en la propiedad, Publicación y Ficha): `ltStart` (revisa lo que falta) → `ltRun`: texto (`MHPost.generate` solo si está vacío) → `saveProp` → `pubWeb` con «Con mis datos» → `syncNow` → `ltTextos`. Avance en `#lt-ov`; si un paso falla se detiene y ofrece «Probar de nuevo».
 - `pubWeb(guardado)` es el mismo código del botón «Publicar ficha web», ahora como función: devuelve `{ok,url}` o `{ok:false,msg}`. Con `guardado` (resultado de `saveProp`) no guarda dos veces (en Safari, volver a guardar deja ilegibles las fotos leídas antes).
 - Los textos por red salen del «Texto de la publicación» en el momento; no se guardan aparte.
+
+## Cierre en ambas vías (desde 2.6, no romper)
+- `ordLee`: lee los encargos cifrados de MH Gestión en mh-respaldos (`ordenes/<aparato>.dat`, `{v:1,at,o:{id:{c,e,at}}}`) al abrir, al volver a la app y cada 5 min; los aplica con `setNeg(id,e,true)` solo si sigue disponible y es el mismo ciclo. `sync.dat` confirma. No cambiar el formato sin actualizar MH Gestión.
+- `retiraPend`: vuelve a retirar las fichas de propiedades cerradas o perdidas que quedaron visibles; aviso fijo en Inicio y en la propiedad. `fichaFalta`: detecta fichas borradas en GitHub.
+- `pregRetiro` («Retirar de internet») y `borraProp` (borrar de la lista) preguntan qué pasó, para que el cambio llegue a la página y a MH Gestión. `borraProp` no borra si algo falla.
+- «Pegar de MH Gestión» (`gesLee`/`gesPega`): texto `MHPROP{v:1,op,n,tipo,l,p,m}`.
