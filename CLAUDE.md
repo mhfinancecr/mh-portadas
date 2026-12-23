@@ -98,3 +98,8 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Si la ficha se abre con `#visita` (Linktree de rótulos de alquiler), el formulario se abre solo (desde 2.4.5).
 - `SV_JS` arma el mensaje y abre wa.me; la página no guarda nada. Eventos GA: `abrir_solicitud_visita`, `solicitud_visita`.
 - Formato del mensaje (lo leerá MH Gestión, botón «Pegar solicitud de la web», pendiente): líneas «🏠 Propiedad: «título» en zona», «🔗 url», «👤 Nombre:», «👨‍👩‍👧 Personas:», «🐾 Mascotas:», «💼 Ingresos:», «🧑‍💼 Se dedica a:», «📅 Preferencia: día, horario», cierre «(Solicitud desde www.mhfinancecr.com)». No cambiarlo sin actualizar Gestión.
+
+## Guardar y publicar todo (desde 2.5)
+- Un solo botón (`.lt-go` en la propiedad, Publicación y Ficha): `ltStart` (revisa lo que falta) → `ltRun`: texto (`MHPost.generate` solo si está vacío) → `saveProp` → `pubWeb` con «Con mis datos» → `syncNow` → `ltTextos`. Avance en `#lt-ov`; si un paso falla se detiene y ofrece «Probar de nuevo».
+- `pubWeb(guardado)` es el mismo código del botón «Publicar ficha web», ahora como función: devuelve `{ok,url}` o `{ok:false,msg}`. Con `guardado` (resultado de `saveProp`) no guarda dos veces (en Safari, volver a guardar deja ilegibles las fotos leídas antes).
+- Los textos por red salen del «Texto de la publicación» en el momento; no se guardan aparte.
