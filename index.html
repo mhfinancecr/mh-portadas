@@ -5595,14 +5595,14 @@ return coloGris(b); }
         x.save(); x.translate(X,Y2); x.scale(k2,k2); x.shadowColor='rgba(0,0,0,.45)'; x.shadowBlur=14; x.shadowOffsetY=6; x.beginPath(); [[0,0],[0,45],[10.5,35.5],[17.5,52],[25.5,48.6],[18.6,32.6],[33,32.6]].forEach(function(p,n){ x[n?'lineTo':'moveTo'](p[0],p[1]); }); x.closePath(); x.lineJoin='round'; x.fillStyle='#fff'; x.fill(); x.shadowColor='transparent'; x.lineWidth=2.6; x.strokeStyle='#14162F'; x.stroke(); x.restore(); } }
   }
   // ---- Sonido: música de fondo solo mientras se ven las imágenes (termina con su acorde final) y, en el cierre, esa misma nota queda sonando, con un «ting» en el logo y el clic (decisión de Mario)
-  // tema-1/2/3.mp3, final-1/2/3.mp3, fondo.mp3, ting.mp3 y clic.wav son originales, hechos para esta app: no tienen dueño externo ni reclamos
+  // cancion-1/2/3.mp3, final-1/2/3.mp3, fondo.mp3, ting.mp3 y clic.wav son originales, hechos para esta app: no tienen dueño externo ni reclamos
   // VM_R: compás de cada canción (v = velocidad, b = tiempos que dura, f = tiempo del ciclo de 16 donde resuelve). VM_FIN: ms después de las imágenes en que cae el final
-  const VM_NOTA=.62, VM_FIN=150, VM_R={1:{v:112,b:144,f:8},2:{v:122,b:160,f:0},3:{v:92,b:120,f:0}}, VM=[['1','Suave'],['2','Con energía'],['3','Cálida']], VM_LS='mh_portadas_musica';
+  const VM_NOTA=.62, VM_FIN=150, VM_R={1:{v:118,b:144,f:8},2:{v:127,b:160,f:0},3:{v:97,b:120,f:0}}, VM=[['1','Suave'],['2','Con energía'],['3','Cálida']], VM_LS='mh_portadas_musica';
   function vmElige(p){ let k='a'; try{ k=localStorage.getItem(VM_LS)||'a'; }catch(e){} if(k!=='a') return k; let h=0; String(p.id||'').split('').forEach(function(c){ h=(h*31+c.charCodeAt(0))%9973; }); return VM[h%3][0]; } // «Variar sola»: siempre la misma para cada propiedad
   // La canción propia se guarda solo en este aparato (base aparte, no va en el respaldo)
   function vmBase(modo,fn){ return new Promise(function(res,rej){ const q=indexedDB.open('mh_portadas_musica',1); q.onupgradeneeded=function(){ q.result.createObjectStore('m'); }; q.onerror=function(){ rej(q.error); }; q.onsuccess=function(){ const d=q.result, t=d.transaction('m',modo), z=fn(t.objectStore('m')); t.oncomplete=function(){ d.close(); res(z.result); }; t.onerror=t.onabort=function(){ d.close(); rej(t.error); }; }; }); }
   function vmMia(){ return vmBase('readonly',function(m){ return m.get('mia'); }).catch(function(){ return null; }); }
-  function vmDatos(k){ return k==='0'?Promise.resolve(null):k==='m'?vmMia().then(function(m){ return m?new Response(new Blob([m.b])).arrayBuffer():null; }):fetch('tema-'+k+'.mp3').then(function(r){ if(!r.ok) throw new Error('musica'); return r.arrayBuffer(); }); }
+  function vmDatos(k){ return k==='0'?Promise.resolve(null):k==='m'?vmMia().then(function(m){ return m?new Response(new Blob([m.b])).arrayBuffer():null; }):fetch('cancion-'+k+'.mp3').then(function(r){ if(!r.ok) throw new Error('musica'); return r.arrayBuffer(); }); }
   // Se llama dentro del toque (lo exige el iPhone). tf = fin de las imágenes; voz = el recorrido lleva su sonido
   function vdSonido(p,tf,voz){ let ac=null; try{ ac=new (window.AudioContext||window.webkitAudioContext)(); if(ac.resume) ac.resume(); }catch(e){ return null; }
     const dest=ac.createMediaStreamDestination(), gm=ac.createGain(), go=ac.createGain(), k=vmElige(p), R=VM_R[k], nf=R?1:VM_NOTA, B={}, hecho={}; gm.gain.value=0; gm.connect(dest); go.connect(dest); let a0=0, E=0;
@@ -5628,7 +5628,7 @@ return coloGris(b); }
     mk.onchange=function(){ calla(); if(mk.value!=='m'){ guarda(mk.value); nota(); return; } vmMia().then(function(m){ if(m){ guarda('m'); nota(); } }); mf.value=''; mf.click(); nota(); };
     mn.onclick=function(ev){ if(ev.target.id==='vm-o'){ ev.preventDefault(); calla(); mf.value=''; mf.click(); } };
     mf.onchange=function(){ const f=mf.files[0]; if(!f) return; if(f.size>4e7){ fb('Esa canción es muy pesada. Usá un MP3.'); return; } new Response(f).arrayBuffer().then(function(d){ return vmBase('readwrite',function(m){ return m.put({n:f.name.replace(/\.[a-z0-9]+$/i,''),b:d},'mia'); }); }).then(function(){ mk.value='m'; guarda('m'); nota(); }).catch(function(){ fb('No se pudo guardar la canción'); }); };
-    mp.onclick=function(){ if(!au.paused){ calla(); return; } const k=mk.value==='a'?vmElige(p):mk.value; mp.textContent='■ Parar'; if(k!=='m'){ au.src='tema-'+k+'.mp3'; au.play().catch(calla); return; } vmMia().then(function(m){ if(!m){ calla(); mf.click(); return; } ur=URL.createObjectURL(new Blob([m.b])); au.src=ur; return au.play(); }).catch(calla); };
+    mp.onclick=function(){ if(!au.paused){ calla(); return; } const k=mk.value==='a'?vmElige(p):mk.value; mp.textContent='■ Parar'; if(k!=='m'){ au.src='cancion-'+k+'.mp3'; au.play().catch(calla); return; } vmMia().then(function(m){ if(!m){ calla(); mf.click(); return; } ur=URL.createObjectURL(new Blob([m.b])); au.src=ur; return au.play(); }).catch(calla); };
     o.addEventListener('click',function(ev){ const b=ev.target.closest('[data-vq]'), k=b?b.getAttribute('data-vq'):(ev.target===o?'x':''); if(k) calla(); if(k==='x') o.remove(); else if(k==='fotos') vdFotos(p).catch(vdFalla); else if(k==='video') o.querySelector('#vt-f').click(); });
     o.querySelector('#vt-f').addEventListener('change',function(ev){ const f=ev.target.files[0]; if(f) vtAbre(p,f); }); return Promise.resolve(); }
   function vdFalla(x){ const o=document.getElementById('md-ov'); if(o) o.remove(); fb(x&&x.message==='sin foto'?'Esta propiedad no tiene fotos guardadas en este aparato':'No se pudo crear el video. Probá de nuevo.'); }
@@ -5691,7 +5691,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.15.5 · 24 dic 2026';
+  window.APP_VERSION='Versión 2.15.6 · 24 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
