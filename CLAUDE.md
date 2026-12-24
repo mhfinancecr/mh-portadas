@@ -32,7 +32,7 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Cada `slug/index.html` lleva en el `<head>` `<script type="application/json" id="mh-data">` (`fichaJSON`): `{v:1, op, tipo (desde 2.9.2), uso, titulo, zona, condominio, precio (número o null), moneda (USD|CRC|null), periodo ('mes'|null), precioTexto, etiqueta, habitaciones, banos, parqueos, construccion, lote, foto, miniatura, fotos, corredores, actualizado}`. No cambiar nombres sin actualizar la página web.
 - `uso`: campo «Uso de la propiedad» (`pg-uso`: residencial | comercial | vacío = automático); en automático `usoOf` lo deduce del tipo y el nombre (local, oficina, bodega, consultorio…).
 
-- `tipo`: palabra corta reconocida (`tipoWeb`: Casa, Apartamento, Lote, Local comercial…; vacío si no se reconoce) para la etiqueta roja «Casa en venta». `tipoPone` lo agrega solo en `propiedades.json` a las fichas publicadas antes.
+- `tipo`: palabra corta reconocida (`tipoWeb`: Casa, Apartamento, Lote, Local comercial…; vacío si no se reconoce; desde 2.10.2 también «Propiedad con 2 casas» / «Propiedad con 2 apartamentos» para una sola propiedad con varias unidades) para la etiqueta roja «Casa en venta». `tipoPone` lo agrega solo en `propiedades.json` a las fichas publicadas antes.
 - Metros (`area`, `lot`): siempre leerlos con `mtr()` (entiende «407.69», «1,030.79», «9022 m²»). Nunca quitar los puntos a mano ni usar `parseInt`: así salió 407.69 como 40.769 m² (corregido en 2.9.4).
 
 ## Rótulos con QR

@@ -1176,7 +1176,7 @@ html[data-theme="dark"] #tabbar button.on{color:var(--accent)!important;backgrou
       <div class="field">
         <label class="lab">Tipo de propiedad</label>
         <input id="pg-tipo" class="inp" placeholder="ej: casa de dos plantas">
-        <div class="hint">Si lo dejás vacío, usa el nombre de la portada.</div>
+        <div class="hint">Si lo dejás vacío, usa el nombre de la portada. Si son varias unidades en una sola propiedad, escribilo así: «propiedad con 2 casas».</div>
       </div>
       <div class="field">
         <label class="lab">Uso de la propiedad</label>
@@ -4068,7 +4068,10 @@ function sha256_pure(ascii){
   // Tipo corto para la etiqueta roja («Casa en venta»): sale de «Tipo de propiedad» y, si está vacío, del nombre. Si no se reconoce, queda vacío («En venta»)
   function tipoWeb(d){ const T=[['Lote',/\b(lotes?|terrenos?)\b/],['Finca',/\bfincas?\b/],['Bodega',/\b(bodegas?|ofibodegas?|naves?)\b/],['Oficina',/\boficinas?\b/],['Consultorio',/\bconsultorios?\b/],['Local comercial',/\blocal(es)?\b/],['Edificio',/\bedificios?\b/],['Apartamento',/\b(apartamentos?|aptos?|apartaestudios?|penthouse|estudio)\b/],['Casa',/\b(casas?|townhouse|quinta)\b/]];
     const ve=function(t){ t=String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); let b='', q=1e9; T.forEach(function(x){ const i=t.search(x[1]); if(i>=0&&i<q){ q=i; b=x[0]; } }); return b; };
-    if(String(d['pg-tipo']||'').trim()) return ve(d['pg-tipo']); const n=ve(d.name); if(n) return n; return parseInt(d.lot)>0&&!parseInt(d.area)&&!parseInt(d.beds)?'Lote':''; }
+    // «propiedad con 2 casas», «dos apartamentos»: una sola propiedad con varias unidades (si antes dice otro tipo, como «casa con 2 apartamentos», manda ese)
+    const multi=function(t){ const x=String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), m=x.match(/\b(2|3|4|dos|tres|cuatro)\s+(casas|apartamentos|aptos)\b/); if(!m||ve(x.slice(0,m.index))) return ''; return 'Propiedad con '+({dos:2,tres:3,cuatro:4}[m[1]]||m[1])+' '+(m[2]==='casas'?'casas':'apartamentos'); };
+    const tp=function(t){ return multi(t)||ve(t); };
+    if(String(d['pg-tipo']||'').trim()) return tp(d['pg-tipo']); const n=tp(d.name); if(n) return n; return parseInt(d.lot)>0&&!parseInt(d.area)&&!parseInt(d.beds)?'Lote':''; }
   // Fichas publicadas antes de 2.9.2: agrega el tipo al índice de la página (propiedades.json) sin volver a publicarlas
   function tipoPone(){ if(!GH.cfg().token) return Promise.resolve(); return DB.all().then(function(ps){ const M={}; (ps||[]).forEach(function(p){ const c=p&&p.pub&&p.pub.contacto; if(p&&p.data&&c&&c.slug&&!c.oculta){ const t=tipoWeb(p.data); if(t) M[c.slug]=t; } }); if(!Object.keys(M).length) return;
       return GH.api(GH.repoPath()+'/contents/propiedades.json?ref=main').then(function(j){ const o=JSON.parse(new TextDecoder().decode(sUnb64((j&&j.content||'').replace(/\s/g,'')))); let n=0; (o.items||[]).forEach(function(x){ if(x.tipo==null&&M[x.slug]){ x.tipo=M[x.slug]; n++; } }); if(!n) return; return GH.commit([{path:'propiedades.json',b64:utf8B64(JSON.stringify(o))}],[],'Índice: tipo de propiedad'); }); }).catch(function(){}); }
@@ -5310,7 +5313,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.10.1 · 23 dic 2026';
+  window.APP_VERSION='Versión 2.10.2 · 23 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
