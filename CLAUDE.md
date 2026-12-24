@@ -202,7 +202,7 @@ _Enviado desde www.mhfinancecr.com_
 
 ## Sonido del video (desde 2.15; decisiones de Mario)
 - `vdSonido(p,tf,voz)`: música de fondo **solo mientras se ven las imágenes** (se desenfoca y se funde entre `tf-2600` y `tf+1600`) y en el cierre una sola nota suave (`fondo.mp3`, volumen `VM_NOTA`; Mario no quiere que quede mudo ni un corte brusco) con dos efectos: `campana.mp3` (campanitas de entrada de una casa, finas y con eco, cuando llega el logo; Mario rechazó el sonido de «brillo») y `clic.wav` (cursor que hace clic en www.mhfinancecr.com, `VD_CLIC`). Todo se dispara desde `vdGraba` con `so.paso(t)`; el AudioContext se crea dentro del toque (iPhone).
-- `musica-1.mp3` (Suave, 112), `musica-2.mp3` (Con energía, 122) y `musica-3.mp3` (Cálida, 92): originales, hechas por código para esta app, sin dueño externo. No reemplazarlas por canciones con derechos: el repositorio es público.
+- `tema-1.mp3` (Suave, 112), `tema-2.mp3` (Con energía, 122) y `tema-3.mp3` (Cálida, 92), en registro medio-bajo (Mario no quiere notas muy altas): originales, hechas por código para esta app, sin dueño externo. No reemplazarlas por canciones con derechos: el repositorio es público.
 - Elección en localStorage `mh_portadas_musica` (`a` = varía sola según la propiedad | 1 | 2 | 3 | `m` | 0). La canción propia vive en IndexedDB `mh_portadas_musica` (solo en el aparato, no va en el respaldo).
 - Con recorrido y sonido original, la música baja a 0,3.
 - Los sonidos quedan guardados en el aparato por `sw.js` (primero la copia guardada): si se cambia uno, **ponerle nombre nuevo** al archivo.
