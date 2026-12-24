@@ -24,7 +24,13 @@ def activos(): return [x for x in lee('propiedades.json', {}).get('items', []) i
 def ficha(slug): return os.path.join(REPO, slug, 'index.html')
 def fotos(slug):
     m = re.search(r'var P=(\[.*?\]),i=0', open(ficha(slug), encoding='utf8').read()); return [p for p in json.loads(m.group(1)) if isinstance(p, str)][:8] if m else []
-def clave(it, ph):
+def recorrido(slug):
+    """Recorrido que Mario subió desde la app: slug/video/recorrido.{mp4,webm} + recorrido.json. Sin él, el video se hace con las fotos."""
+    r = lee(slug + '/video/recorrido.json')
+    if not isinstance(r, dict) or r.get('ext') not in ('mp4', 'webm') or not re.fullmatch(r'[a-z0-9]{6,12}', str(r.get('t', ''))): return None
+    f = os.path.join(REPO, slug, 'video', 'recorrido.' + r['ext']); return dict(t=r['t'], voz=bool(r.get('voz')), m=str(r.get('m', 'a')), f=f) if os.path.isfile(f) else None
+def clave(it, ph, rc=None):
+    if rc: ph = ['recorrido', rc['t'], rc['voz'], rc['m']]
     c = ['op', 'tipo', 'titulo', 'zona', 'precioTexto', 'periodo', 'habitaciones', 'banos', 'parqueos', 'construccion', 'lote']
     return hashlib.sha1(json.dumps([DISENO, [it.get(k) for k in c], ph], ensure_ascii=False).encode()).hexdigest()[:12]
 def precio(it): return (it.get('precioTexto') or '') + '|' + it['op']
@@ -39,27 +45,47 @@ VEL = {int(a): int(b) for a, b in re.findall(r'(\d):(\d+)', re.search(r'VM_R=\{(
 CLIC, FIN, NOTA = int(re.search(r'VD_CLIC=(\d+)', HTML).group(1)), int(re.search(r'VM_FIN=(\d+)', HTML).group(1)), 1
 PAG = '<!doctype html><meta charset="utf-8"><style>@font-face{font-family:"Plus Jakarta Sans";font-weight:200 800;src:url(/a/video/plus-jakarta-sans-latin-ext-wght-normal.woff2);unicode-range:U+0100-02BA,U+20A0-20C0}@font-face{font-family:"Plus Jakarta Sans";font-weight:200 800;src:url(/a/video/plus-jakarta-sans-latin-wght-normal.woff2)}</style><body>'
 
-ARMA = r"""async([cod,it,P,seg])=>{ for(const w of [500,600,700,800]) await document.fonts.load(w+' 40px "Plus Jakarta Sans"','Aa₡$'); const LG=window.LGG||(window.LGG=await new Promise(r=>MHTrends.makeLogos(r)));
- window.V=await (new Function('MHWEB','state','num','D0','P',cod+`;VD.seg=${seg};return (async()=>{ const I=MHWEB.I, mil=v=>v>=10000?String(Math.round(v/1000)/10).replace('.',',')+' ha':String(Math.round(v)).replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.')+' m²', sp=[];
+ARMA = r"""async([cod,it,P,seg,tour])=>{ for(const w of [500,600,700,800]) await document.fonts.load(w+' 40px "Plus Jakarta Sans"','Aa₡$'); const LG=window.LGG||(window.LGG=await new Promise(r=>MHTrends.makeLogos(r)));
+ window.V=await (new Function('MHWEB','state','num','D0','P','tour',cod+`;VD.seg=${seg};return (async()=>{ const I=MHWEB.I, mil=v=>v>=10000?String(Math.round(v/1000)/10).replace('.',',')+' ha':String(Math.round(v)).replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.')+' m²', sp=[];
  [['habitaciones',I.bed],['banos',I.bath],['parqueos',I.car]].forEach(a=>{ if(D0[a[0]]) sp.push([a[1],String(D0[a[0]]),'']); }); if(D0.construccion) sp.push([I.cons,mil(D0.construccion),'']); if(D0.lote) sp.push([I.lote,mil(D0.lote),'']);
  const D={op:D0.op,etq:(D0.tipo?D0.tipo+' en ':'En ')+(D0.op==='venta'?'venta':'alquiler'),zona:MHWEB.coZ(D0),nombre:D0.titulo,precio:D0.precioTexto,mes:D0.periodo==='mes'&&/\\d/.test(D0.precioTexto||''),sp};
  const F=[]; for(const u of P){ const im=new Image(); im.src='/f/'+D0.slug+'/'+u; await im.decode(); const q=Math.min(1,2600/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*q); c.height=Math.round(im.height*q); c.getContext('2d').drawImage(im,0,0,c.width,c.height); F.push(c); }
- const pan=vdPanel(D), fin=vdFin(D,F), c=document.createElement('canvas'); c.width=1080; c.height=1920; const x=c.getContext('2d'); return {total:vdTotal(F.length),cuadro:(t,q)=>{ vdCuadro(x,F,D,pan,fin,t); return c.toDataURL('image/jpeg',q||.93).split(',')[1]; }}; })()`))(MHWEB,{logoWhite:LG.white},()=>'',it,P); return V.total; }"""
+ let pon=null; if(tour){ const v=document.createElement('canvas'); v.width=v.videoWidth=1080; v.height=v.videoHeight=1920; let ult=-1; pon=async i=>{ i=Math.max(1,Math.min(tour.n,i)); if(i===ult) return; ult=i; const b=await createImageBitmap(await (await fetch('/r/'+String(i).padStart(5,'0')+'.jpg')).blob()); v.getContext('2d').drawImage(b,0,0,1080,1920); b.close(); }; await pon(1); F.splice(0,F.length,v); D.v=v; D.tf=tour.tf; }
+ const pan=vdPanel(D), fin=vdFin(D,F), c=document.createElement('canvas'); c.width=1080; c.height=1920; const x=c.getContext('2d'); return {total:tour?tour.tf+VD.fin:vdTotal(F.length),cuadro:async (t,q)=>{ if(pon) await pon(Math.floor(t*.03)+1); vdCuadro(x,F,D,pan,fin,t); return c.toDataURL('image/jpeg',q||.93).split(',')[1]; }}; })()`))(MHWEB,{logoWhite:LG.white},()=>'',it,P,tour); return V.total; }"""
 # La misma mezcla de vdSonido, fuera de línea
-SONIDO = r"""async([k,vel,tf,T,clic,fin])=>{ const ac=new OfflineAudioContext(2,Math.ceil(T*44100),44100), de=async u=>ac.decodeAudioData(await (await fetch('/a/'+u)).arrayBuffer()), [m,n,b,c,w]=await Promise.all(['pista-'+k+'.mp3','final-'+k+'.mp3','timbre.mp3','clic.wav','mensaje.mp3'].map(de));
+SONIDO = r"""async([k,vel,tf,T,clic,fin,voz])=>{ const ac=new OfflineAudioContext(2,Math.ceil(T*44100),44100), de=async u=>ac.decodeAudioData(await (await fetch('/a/'+u)).arrayBuffer()), [m,n,b,c,w]=await Promise.all([k?'pista-'+k+'.mp3':'fondo.mp3',k?'final-'+k+'.mp3':'fondo.mp3','timbre.mp3','clic.wav','mensaje.mp3'].map(de));
  const gm=ac.createGain(), go=ac.createGain(); gm.connect(ac.destination); go.connect(ac.destination); const toca=(x,v,s,t)=>{ const q=ac.createBufferSource(), g=ac.createGain(); q.buffer=x; g.gain.value=v; q.connect(g); g.connect(s); q.start(t); };
- const q=60/vel, a0=.03, E=a0+Math.round((tf+fin)/q)*q; toca(m,1,gm,a0); gm.gain.setValueAtTime(.9,0); gm.gain.setValueAtTime(.9,E-.012); gm.gain.linearRampToValueAtTime(0,E+.12); go.gain.setValueAtTime(1,0); go.gain.setValueAtTime(1,T-2.2); go.gain.linearRampToValueAtTime(0,T-.1);
+ const V=voz?.3:.9, G=voz&&k?.6:k?1:.62; let E=tf-2.6; if(k){ const q=60/vel, a0=.03; E=a0+Math.round((tf+fin)/q)*q; toca(m,1,gm,a0); gm.gain.setValueAtTime(V,0); gm.gain.setValueAtTime(V,E-.012); gm.gain.linearRampToValueAtTime(0,E+.12); } go.gain.setValueAtTime(G,0); go.gain.setValueAtTime(G,T-2.2); go.gain.linearRampToValueAtTime(0,T-.1);
+ if(voz){ const vz=await ac.decodeAudioData(await (await fetch('/r/voz.wav')).arrayBuffer()), g=ac.createGain(), q=ac.createBufferSource(); q.buffer=vz; q.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(0,0); g.gain.linearRampToValueAtTime(1,.9); g.gain.setValueAtTime(1,tf-.3); g.gain.linearRampToValueAtTime(0,tf+1.1); q.start(0); }
  toca(n,1,go,E); toca(b,.42,ac.destination,tf+.95); toca(w,.5,ac.destination,tf+4.95); toca(c,.8,ac.destination,tf+clic);
  const r=await ac.startRendering(), L=r.getChannelData(0), R=r.getChannelData(1), o=new Int16Array(L.length*2), z=v=>Math.max(-1,Math.min(1,v))*32767; for(let i=0;i<L.length;i++){ o[2*i]=z(L[i]); o[2*i+1]=z(R[i]); } let s=''; const u=new Uint8Array(o.buffer); for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode(...u.subarray(i,i+32768)); return btoa(s); }"""
 
-def hace(pg, it, ph, dest):
-    k = int(re.sub(r'\D', '', it['slug'][-4:]) or 0) % 3 + 1; bar = 240000 / VEL[k]; n = len(ph)
-    tf = max(1, round((200 + n * 3300 + FIN) / bar)) * bar - FIN  # las fotos se ajustan para que la música termine en un compás completo
-    T = pg.evaluate(ARMA, [DIB, it, ph, (tf - 200) / n]); N = int(T / 1000 * 30)
-    raw = os.path.join(dest, 's.raw'); open(raw, 'wb').write(base64.b64decode(pg.evaluate(SONIDO, [k, VEL[k], tf / 1000, T / 1000, CLIC / 1000, FIN / 1000])))
+RD = [None]  # carpeta con los cuadros del recorrido que se está armando
+def hace(pg, it, ph, dest, rc=None):
+    k = int(re.sub(r'\D', '', it['slug'][-4:]) or 0) % 3 + 1; off = FIN; tour = None; voz = False
+    if rc:
+        if rc['m'] in ('0', '1', '2', '3'): k = int(rc['m'])
+        RD[0] = d = os.path.join(dest, 'r'); os.makedirs(d)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-t', '95', '-i', rc['f'], '-an', '-vf', 'fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920', '-q:v', '3', os.path.join(d, '%05d.jpg')], check=True)
+        n = len(os.listdir(d))
+        if n < 60: raise RuntimeError('recorrido vacío o dañado')
+        if rc['voz']: voz = subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-t', '95', '-i', rc['f'], '-vn', '-ar', '44100', '-ac', '2', os.path.join(d, 'voz.wav')]).returncode == 0
+        # igual que vmTour: el final se corre un poco para que la música termine en un compás completo
+        tf = n / 30 * 1000 - 1300
+        if k:
+            bar = 240000 / VEL[k]; E = max(1, int((tf + 900) // bar)) * bar
+            if E >= tf - 300 or E + 300 < 2700: off = E - tf
+            else: tf, off = E + 300, -300
+        tour = {'n': n, 'tf': tf}; T = pg.evaluate(ARMA, [DIB, it, [], 3300, tour])
+    else:
+        bar = 240000 / VEL[k]; n = len(ph)
+        tf = max(1, round((200 + n * 3300 + FIN) / bar)) * bar - FIN  # las fotos se ajustan para que la música termine en un compás completo
+        T = pg.evaluate(ARMA, [DIB, it, ph, (tf - 200) / n, None])
+    N = int(T / 1000 * 30)
+    raw = os.path.join(dest, 's.raw'); open(raw, 'wb').write(base64.b64decode(pg.evaluate(SONIDO, [k, VEL.get(k, 0), tf / 1000, T / 1000, CLIC / 1000, off / 1000, voz])))
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', raw, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '25', '-maxrate', '3500k', '-bufsize', '7000k', '-pix_fmt', 'yuv420p', '-g', '60', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', os.path.join(dest, 'video.mp4')], stdin=subprocess.PIPE)
     for a in range(0, N, 10):
-        for d in pg.evaluate("([a,b])=>{const o=[];for(let i=a;i<b;i++)o.push(V.cuadro(i*1000/30));return o}", [a, min(N, a + 10)]): ff.stdin.write(base64.b64decode(d))
+        for d in pg.evaluate("async([a,b])=>{const o=[];for(let i=a;i<b;i++)o.push(await V.cuadro(i*1000/30));return o}", [a, min(N, a + 10)]): ff.stdin.write(base64.b64decode(d))
     ff.stdin.close()
     if ff.wait(): raise RuntimeError('ffmpeg')
     open(os.path.join(dest, 'portada.jpg'), 'wb').write(base64.b64decode(pg.evaluate('V.cuadro(2600,.8)'))); os.remove(raw)
@@ -101,7 +127,7 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch(); pg = b.new_page()
         def ruta(r):
-            u = r.request.url.split('?')[0].split('mh.test', 1)[1]; base, x = (REPO, u[3:]) if u.startswith('/f/') else (APP, u[3:]) if u.startswith('/a/') else ('', '')
+            u = r.request.url.split('?')[0].split('mh.test', 1)[1]; base, x = (REPO, u[3:]) if u.startswith('/f/') else (APP, u[3:]) if u.startswith('/a/') else (RD[0], u[3:]) if u.startswith('/r/') and RD[0] else ('', '')
             q = os.path.normpath(os.path.join(base, x)) if base else ''
             if u == '/': r.fulfill(body=PAG, content_type='text/html; charset=utf-8')
             elif q.startswith(base + os.sep) and os.path.isfile(q): r.fulfill(path=q)
@@ -118,25 +144,26 @@ def main():
             s = it['slug']
             if SOLO and s != SOLO: continue
             try:
-                ph = fotos(s); v = lee('videos.json', {'items': {}})['items'].get(s)
-                if not ph: print('sin fotos:', s); continue
-                k = clave(it, ph)
+                ph = fotos(s); rc = recorrido(s); v = lee('videos.json', {'items': {}})['items'].get(s)
+                if not ph and not rc: print('sin fotos:', s); continue
+                k = clave(it, ph, rc)
                 if v and v['k'] == k:
                     if pone(pg, it, v, True): continue
                     def otra():
                         a = next((x for x in activos() if x['slug'] == s), None); w = lee('videos.json')['items'].get(s); return False if not a or not w or pone(pg, a, w, True) else pone(pg, a, w)
                     if sube('Volver a poner el video: ' + it['titulo'], otra): cambios = True; print('puesto otra vez:', s, flush=True)
                     continue
-                t0 = time.time(); tmp = tempfile.mkdtemp(); d = hace(pg, it, ph, tmp); t = format36(int(time.time() * 1000))
+                t0 = time.time(); tmp = tempfile.mkdtemp(); d = hace(pg, it, ph, tmp, rc); t = format36(int(time.time() * 1000))
                 def nuevo():
                     a = next((x for x in activos() if x['slug'] == s), None)
-                    if not a or clave(a, fotos(s)) != k: return False  # cambió o se cerró mientras se hacía
+                    if not a or clave(a, fotos(s), recorrido(s)) != k: return False  # cambió o se cerró mientras se hacía
                     w = {'k': k, 't': t, 'd': d, 'p': precio(a)}
+                    if rc: w['r'] = rc['t']
                     if pone(pg, a, w) is False: return False
                     q = os.path.join(REPO, s, 'video'); os.makedirs(q, exist_ok=True)
                     for f in ('video.mp4', 'portada.jpg'): shutil.copy(os.path.join(tmp, f), q)
                     V = lee('videos.json', {'v': 1, 'items': {}}); V['items'][s] = w; guarda(V)
-                ok = sube('Video: ' + it['titulo'] + ' (' + s[-4:] + ')', nuevo); print('hecho:' if ok else 'cambió mientras tanto:', s, d, 's', os.path.getsize(os.path.join(tmp, 'video.mp4')) // 1024, 'KB en', round(time.time() - t0), 's', flush=True); shutil.rmtree(tmp)
+                ok = sube('Video: ' + it['titulo'] + ' (' + s[-4:] + ')', nuevo); print(('hecho (recorrido):' if rc else 'hecho:') if ok else 'cambió mientras tanto:', s, d, 's', os.path.getsize(os.path.join(tmp, 'video.mp4')) // 1024, 'KB en', round(time.time() - t0), 's', flush=True); shutil.rmtree(tmp)
                 if ok: hechos += 1; cambios = True; publica()
             except Exception as e: fallas += 1; print('FALLA', s, repr(e)[:400], flush=True)
         if cambios: publica(True)
