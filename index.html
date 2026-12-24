@@ -2339,7 +2339,7 @@ var MHWEB = (function(){
       }
       return '<a class="card'+(sm?' sm':'')+'" href="'+esc(p.url)+'">'
         +'<img class="cimg" src="'+esc(p.img)+'" alt="'+esc(p.titulo)+'" loading="lazy" decoding="async"><div class="cgr"></div>'
-        +'<div class="ctg"><span class="t-op">'+(p.op==='venta'?'En venta':'En alquiler')+'</span>'+(p.etiqueta&&!sm?'<span class="t-et">'+esc(p.etiqueta)+'</span>':'')+'</div>'
+        +'<div class="ctg"><span class="t-op">'+(p.tipo?esc(p.tipo)+' en ':'En ')+(p.op==='venta'?'venta':'alquiler')+'</span>'+(p.etiqueta&&!sm?'<span class="t-et">'+esc(p.etiqueta)+'</span>':'')+'</div>'
         +'<div class="cb"><p class="cp">'+esc(p.precioTexto||'Consultar')+'<span>'+(p.periodo==='mes'&&p.precioTexto?' / mes':'')+'</span></p><h3>'+esc(p.titulo)+'</h3>'+(sm?'':'<i class="rl"></i>')
         +(sm?'<p class="cl">'+esc(locOf(p))+'</p>':'<p class="cl">'+ic(I.pin,15,2).replace('</svg>','<circle cx="12" cy="9.5" r="2.5"/></svg>').replace('stroke="#FFFFFF"','stroke="#FF4D61"')+esc(locOf(p))+'</p>')
         +(f.length?'<div class="cf">'+f.map(function(x){ return '<span role="img" aria-label="'+x.t+'" title="'+x.t+'">'+x.h+'</span>'; }).join('')+'</div>':'')
@@ -2436,7 +2436,7 @@ var MHWEB = (function(){
     var alq=cli&&o.op!=='venta';
     var waInfo='https://wa.me/'+waNum+'?text='+encodeURIComponent('Hola Mario, quiero más información sobre la propiedad «'+(o.titulo||'')+'»'+(zona1?' en '+zona1:'')+'.');
     var mail='mailto:'+email+'?subject='+encodeURIComponent((o.titulo||'Propiedad')+(zona1?' · '+zona1:''));
-    var opTxt=o.op==='venta'?'En venta':'En alquiler', pLabel=o.op==='venta'?'Precio de venta':'Precio de alquiler';
+    var opTxt=(o.tipo?o.tipo+' en ':'En ')+(o.op==='venta'?'venta':'alquiler'), pLabel=o.op==='venta'?'Precio de venta':'Precio de alquiler';
     var tags='<span class="t-op">'+opTxt+'</span>'+(o.uso?'<span style="background:#FFFFFF;color:#1D1F3F;border:1px solid #E2DDD5;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px">'+(o.uso==='comercial'?'Comercial':'Residencial')+'</span>':'')+(o.etiqueta?'<span class="t-et" style="border:1px solid #F2D3D8">'+e(o.etiqueta)+'</span>':'');
     function fact(icon,val,lab){ return '<div class="fact">'+svgI(icon,22,'#B3132E')+'<b>'+e(val)+'</b><span>'+lab+'</span></div>'; }
     var num=function(v){ var x=parseInt(String(v==null?'':v).replace(/[^\d]/g,''),10); return isNaN(x)?null:x; };
@@ -2573,7 +2573,7 @@ var MHWEB = (function(){
     function icon(d,X,Y,s,col){ x.save(); x.translate(X,Y); x.scale(s/24,s/24); x.strokeStyle=col; x.lineWidth=1.9; x.lineCap='round'; x.lineJoin='round'; x.stroke(new Path2D(d)); x.restore(); }
     var L=48; x.textBaseline='middle';
     // etiquetas arriba
-    var tags=[[p.op==='venta'?'En venta':'En alquiler','#B3132E','#FFFFFF','700 26px ']]; if(p.etiqueta) tags.push([String(p.etiqueta).toUpperCase(),'#FFFFFF','#B3132E','800 22px ']);
+    var tags=[[(p.tipo?p.tipo+' en ':'En ')+(p.op==='venta'?'venta':'alquiler'),'#B3132E','#FFFFFF','700 26px ']]; if(p.etiqueta) tags.push([String(p.etiqueta).toUpperCase(),'#FFFFFF','#B3132E','800 22px ']);
     var tx=L; tags.forEach(function(t){ x.font=t[3]+F; var w=x.measureText(t[0]).width+44; rr(tx,40,w,52,26); x.fillStyle=t[1]; x.fill(); x.fillStyle=t[2]; x.fillText(t[0],tx+22,67); tx+=w+12; });
     if(logo){ var lh=92, lw=lh*(logo.naturalWidth||logo.width)/(logo.naturalHeight||logo.height); x.save(); x.shadowColor='rgba(0,0,0,.45)'; x.shadowBlur=14; x.drawImage(logo,W-L-lw,34,lw,lh); x.restore(); }
     // datos abajo (de abajo hacia arriba)
@@ -4051,11 +4051,18 @@ function sha256_pure(ascii){
   // Uso de la propiedad: lo elegido en «Uso de la propiedad» o, en automático, según el tipo y el nombre
   function usoOf(){ const u=num('pg-uso'); if(u==='residencial'||u==='comercial') return u;
     return /\b(local(es)?|oficinas?|bodegas?|comercial(es)?|consultorios?|nave|industrial|restaurante|tienda|ofibodega|plaza)\b/i.test((num('pg-tipo')||'')+' '+(num('name')||''))?'comercial':'residencial'; }
+  // Tipo corto para la etiqueta roja («Casa en venta»): sale de «Tipo de propiedad» y, si está vacío, del nombre. Si no se reconoce, queda vacío («En venta»)
+  function tipoWeb(d){ const T=[['Lote',/\b(lotes?|terrenos?)\b/],['Finca',/\bfincas?\b/],['Bodega',/\b(bodegas?|ofibodegas?|naves?)\b/],['Oficina',/\boficinas?\b/],['Consultorio',/\bconsultorios?\b/],['Local comercial',/\blocal(es)?\b/],['Edificio',/\bedificios?\b/],['Apartamento',/\b(apartamentos?|aptos?|apartaestudios?|penthouse|estudio)\b/],['Casa',/\b(casas?|townhouse|quinta)\b/]];
+    const ve=function(t){ t=String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); let b='', q=1e9; T.forEach(function(x){ const i=t.search(x[1]); if(i>=0&&i<q){ q=i; b=x[0]; } }); return b; };
+    if(String(d['pg-tipo']||'').trim()) return ve(d['pg-tipo']); const n=ve(d.name); if(n) return n; return parseInt(d.lot)>0&&!parseInt(d.area)&&!parseInt(d.beds)?'Lote':''; }
+  // Fichas publicadas antes de 2.9.2: agrega el tipo al índice de la página (propiedades.json) sin volver a publicarlas
+  function tipoPone(){ if(!GH.cfg().token) return Promise.resolve(); return DB.all().then(function(ps){ const M={}; (ps||[]).forEach(function(p){ const c=p&&p.pub&&p.pub.contacto; if(p&&p.data&&c&&c.slug&&!c.oculta){ const t=tipoWeb(p.data); if(t) M[c.slug]=t; } }); if(!Object.keys(M).length) return;
+      return GH.api(GH.repoPath()+'/contents/propiedades.json?ref=main').then(function(j){ const o=JSON.parse(new TextDecoder().decode(sUnb64((j&&j.content||'').replace(/\s/g,'')))); let n=0; (o.items||[]).forEach(function(x){ if(x.tipo==null&&M[x.slug]){ x.tipo=M[x.slug]; n++; } }); if(!n) return; return GH.commit([{path:'propiedades.json',b64:utf8B64(JSON.stringify(o))}],[],'Índice: tipo de propiedad'); }); }).catch(function(){}); }
   // Datos de la ficha en JSON (los lee la página web): operación, uso, precio numérico y moneda, zona, habitaciones, baños, parqueos…
   function fichaData(o){
     const d=o.d||{}; const isWord=!/\d/.test(d.price||''); const n=function(v){ const x=parseInt(String(v||'').replace(/[^\d]/g,''),10); return isNaN(x)?null:x; };
     const cur=/\$|usd|dólar|dolar/i.test(d.currency||'')?'USD':(/₡|crc|colon/i.test(d.currency||'')?'CRC':null);
-    const j={ v:1, op:(o.op==='venta'?'venta':'alquiler'), uso:usoOf(), titulo:d.name||'', zona:d.location||'', condominio:o.condo||'',
+    const j={ v:1, op:(o.op==='venta'?'venta':'alquiler'), tipo:tipoWeb(Object.assign({},d,{'pg-tipo':num('pg-tipo')})), uso:usoOf(), titulo:d.name||'', zona:d.location||'', condominio:o.condo||'',
       precio:isWord?null:n(d.price), moneda:isWord?null:cur, periodo:(o.op==='venta'?null:'mes'), precioTexto:(isWord?(d.price||''):((d.currency||'')+(d.price||''))),
       etiqueta:o.sub||'', habitaciones:n(d.beds), banos:n(d.baths), parqueos:n(d.parking), construccion:n(d.area), lote:n(d.lot),
       foto:(o.photos&&o.photos[0])||'', miniatura:o.thumb||'', fotos:(o.photos||[]).length, corredores:!!o.neutral, actualizado:new Date().toISOString().slice(0,10) };
@@ -4078,7 +4085,7 @@ function sha256_pure(ascii){
     let ph=(o.phone||'60401917').replace(/\D/g,''); if(ph.length===8) ph='506'+ph;
     return MHWEB.fichaPage({ R:siteRoot(), neutral:!!o.neutral, slug:String(o.slug||'').replace(/-c$/,''),
       head:(o.thumb?'<meta name="mh-thumb" content="'+esc(o.thumb)+'">':'')+fichaJSON(o),
-      op:op==='venta'?'venta':'alquiler', uso:j.uso, etiqueta:sub?capf(String(sub).toLowerCase()):'', titulo:d.name||'Propiedad', zona:d.location||'', condo:o.condo||'', piso:o.piso||'',
+      op:op==='venta'?'venta':'alquiler', tipo:esc(j.tipo), uso:j.uso, etiqueta:sub?capf(String(sub).toLowerCase()):'', titulo:d.name||'Propiedad', zona:d.location||'', condo:o.condo||'', piso:o.piso||'',
       precioTxt:priceTxt, perTxt:perTxt, precioNota:nota, oldPrecio:oldP, deposito:(op!=='venta'&&!o.fromPost)?(o.deposito||'un mes'):'',
       beds:d.beds, baths:d.baths, parking:d.parking, area:d.area, lot:d.lot,
       desc:o.desc||'', lists:[['Características',cap(o.car)],[o.condo?'Amenidades del condominio':'Amenidades',cap(o.am)],['Condiciones de alquiler',cond]], nota:o.nota||'',
@@ -5246,7 +5253,7 @@ return coloGris(b); }
     new MutationObserver(ver).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','style']}); function ver(){ if(!e.offsetParent||Date.now()-leido<60000||!GH.cfg().token) return; leido=Date.now(); coloTodo().then(function(o){ st(tot(o)); }).catch(function(){}); }
     document.getElementById('cn-ok').addEventListener('click',function(){ const v=document.getElementById('cn-n').value.replace(/[^\d]/g,''), n=parseInt(v,10)||0; if(!GH.cfg().token){ st('Falta la llave de GitHub (arriba).'); return; } if(!v&&!confirm('¿Quitar el número de negocios cerrados de la página?')) return; if(n>99999){ st('Revisá el número.'); return; } st('Guardando…');
       coloCuenta().then(coloTodo).then(function(o){ o.base=n?{n:n,at:Date.now()}:null; return GH.commit([coloEsc(o)],[],'Colocadas: número de negocios cerrados').then(function(){ document.getElementById('cn-n').value=''; st('✓ Guardado. '+tot(o)); }); }).catch(function(){ st('No se pudo guardar. Revisá la conexión.'); }); }); })();
-  function viasAuto(){ if(document.visibilityState!=='visible'||!PTOK||!PTOK.ready) return; ordLee().then(retiraPend).then(fichaFalta).then(coloCuenta).then(coloPide); }
+  function viasAuto(){ if(document.visibilityState!=='visible'||!PTOK||!PTOK.ready) return; ordLee().then(retiraPend).then(fichaFalta).then(coloCuenta).then(coloPide).then(tipoPone); }
   setTimeout(viasAuto,3500); document.addEventListener('visibilitychange',function(){ setTimeout(viasAuto,1500); }); setInterval(viasAuto,5*60000);
 
   /* ===== Init ===== */
@@ -5266,7 +5273,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.9.1 · 23 dic 2026';
+  window.APP_VERSION='Versión 2.9.2 · 23 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
