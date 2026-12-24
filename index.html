@@ -3287,7 +3287,7 @@ function sha256_pure(ascii){
   /* ===== Mis enlaces: Linktree y catálogo para copiar o enviar ===== */
   function myLinks(){
     let o='mhfinancecr'; try{ const g=JSON.parse(localStorage.getItem('mh_portadas_gh')||'{}'); if(g.owner) o=g.owner; }catch(e){}
-    return { qr:{url:'https://'+o+'.github.io/qr/', t:'Contacto, redes y propiedades de MH Finance Costa Rica'}, cat:{url:(o.toLowerCase()==='mhfinancecr'?'https://www.mhfinancecr.com/propiedades/':'https://'+o+'.github.io/mh-fichas/propiedades/'), t:'Propiedades disponibles · MH Finance Costa Rica'} };
+    return { qr:{url:(o.toLowerCase()==='mhfinancecr'?'https://www.mhfinancecr.com/enlaces/':'https://'+o+'.github.io/qr/'), t:'Contacto, redes y propiedades de MH Finance Costa Rica'}, cat:{url:(o.toLowerCase()==='mhfinancecr'?'https://www.mhfinancecr.com/propiedades/':'https://'+o+'.github.io/mh-fichas/propiedades/'), t:'Propiedades disponibles · MH Finance Costa Rica'} };
   }
   function lkFb(m){ const e=document.getElementById('lk-fb'); e.textContent=m; clearTimeout(lkFb._t); lkFb._t=setTimeout(function(){ e.textContent=''; },2500); }
   function copyText(t){
@@ -5739,7 +5739,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.18 · 24 dic 2026';
+  window.APP_VERSION='Versión 2.18.1 · 24 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
