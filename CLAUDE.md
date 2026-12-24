@@ -17,7 +17,7 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 
 ## Estado del negocio y conexión con MH Gestión (no romper)
 - Cada propiedad tiene `rec.neg = {estado: disponible|cerrada|perdida, ciclo, desde, u}`; selector en la lista de «Mis propiedades» (`setNeg`). Reactivar sube el ciclo.
-- Cerrada/perdida → `hideWeb`: reemplaza `slug/index.html` por una página «no disponible» (`<meta name="mh-estado" content="no-disponible">`), borra las fotos y marca `pub[modo].oculta`. Para volver a mostrarla hay que publicar de nuevo la ficha.
+- Cerrada/perdida → `hideWeb`: reemplaza `slug/index.html` por una página «no disponible» (`<meta name="mh-estado" content="no-disponible">`; con foto en blanco y negro si es cerrada, ver «Colocadas y reactivar»), borra las fotos y marca `pub[modo].oculta`. Para volver a mostrarla hay que publicar de nuevo la ficha.
 - `cerrada(p)` depende de `negOf(p).estado`.
 - Al guardar o cambiar estado → `syncSoon()` → `syncNow()`: publica `sync.dat` en la raíz de mh-fichas, cifrado con AES-GCM (PBKDF2 SHA-256, 200 000 iteraciones) con la frase de localStorage `mh_sync_key`. Combina con lo ya publicado: gana el ítem con `u` más reciente. Formato: `{v:1,app:'mh-sync',s,i,d}`; ítems `{id,c,e,n,l,op,p,m,t,d,u}`.
 - MH Gestión (repositorio mh-reportes) lee ese archivo: **no cambiar formato, cifrado ni nombres** sin actualizar las dos apps.
@@ -109,3 +109,9 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - `retiraPend`: vuelve a retirar las fichas de propiedades cerradas o perdidas que quedaron visibles; aviso fijo en Inicio y en la propiedad. `fichaFalta`: detecta fichas borradas en GitHub.
 - `pregRetiro` («Retirar de internet») y `borraProp` (borrar de la lista) preguntan qué pasó, para que el cambio llegue a la página y a MH Gestión. `borraProp` no borra si algo falla.
 - «Pegar de MH Gestión» (`gesLee`/`gesPega`): texto `MHPROP{v:1,op,n,tipo,l,p,m}`.
+
+## Colocadas y reactivar (desde 2.7)
+- Cerrada (no perdida) y con ficha «Con mis datos»: `coloArma` hace UNA foto en blanco y negro (píxeles, no filtro) `slug/colocada-<stamp>.<ext>`; `noDispPage` la muestra con «Alquilada/Vendida», tipo y zona, sin precio ni nombre visible, y con otras 3 disponibles. La versión `-c` queda con el aviso sencillo. Perdida: nunca lleva foto.
+- `colocadas.json` en la raíz de mh-fichas: `{v:1,actualizado,items:[{slug,op,uso,tipo,zona,img,fecha}]}`. Lo lee la sección `#colocadas` del inicio. `idxFiles(slug,item,colo)` lo mantiene en el mismo cambio (publicar o retirar la ficha la saca de ahí). No cambiar nombres en un solo lado.
+- Dura `COLO_DIAS` (60, también escrito en la página y en el inicio): `coloVence` (una vez al día, al abrir) borra la foto. `coloSet(id,poner)` = botón «Quitar la foto de la página» / «Mostrarla…» en la propiedad. En el registro: `pub.contacto.colo={foto,fecha}`.
+- `reactAbre`: hoja «Reactivar» con precio y condiciones; llama `setNeg(id,'disponible',true)` y `ltRun`. Los selectores de estado usan la misma hoja al elegir «Disponible». El texto propio se conserva y solo se le cambia el precio, salvo que se marque escribirlo de nuevo.
