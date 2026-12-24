@@ -136,3 +136,42 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Los diseños anteriores siguen como opción. `dv:2` en lo guardado: las propiedades guardadas antes se abren con «Página»; lo que Mario elija después se respeta.
 - Nada en amarillo o naranja para alquileres: venta y alquiler van en rojo #B3132E en todos los diseños.
 - `nomArregla`: corrige «Condomino» → «Condominio» en lo guardado; el slug publicado no cambia.
+
+## «Busco algo parecido» (desde 2.12)
+- En la página de cada propiedad cerrada: botón `#bpb` abre el formulario `#bpm`/`#bpf` (`bpForm`, código `BP`, dentro de `noDispPage`). Alquiler: lo que busca + perfil (nombre, ingresos y ocupación obligatorios). Venta: solo lo que busca, nada obligatorio y sin datos de la persona (decisión de Mario). La página no guarda nada.
+- Eventos GA: `abrir_busco_parecido`, `busco_parecido` {operacion, tipo}. Las páginas de cerradas llevan GA desde 2.12.
+- «Ficha» dentro de WhatsApp = vista previa del enlace: `og:image` 1200×630 (`coloCanvas`/`coloOG`, `slug/og-<stamp>.jpg`, menos de 300 KB), `og:title` y `og:description`. `items[].og` en `colocadas.json`. El enlace de la propiedad va de primero en el mensaje para que WhatsApp use ese.
+- MH Gestión todavía **no** lee este mensaje. Formato fijo (en venta no va «MI PERFIL»; solo símbolos BMP):
+```
+*MH FINANCE COSTA RICA*
+_Busco algo parecido_
+━━━━━━━━━━━━━━━
+
+Hola Mario, vi esta propiedad en su página y busco algo parecido para *alquilar*:
+
+https://www.mhfinancecr.com/colocada-myw4krr8/
+
+*LA PROPIEDAD QUE VI*
+♦️ Casa alquilada
+♦️ Residencial Málaga, Sabanilla de Montes de Oca
+
+*LO QUE BUSCO*
+♦️ *Tipo:* Casa
+♦️ *Zona:* Residencial Málaga, Sabanilla de Montes de Oca
+♦️ *Presupuesto máximo:* ₡850.000 al mes
+♦️ *Habitaciones:* Sin preferencia
+♦️ *Baños:* Sin preferencia
+♦️ *Parqueos:* Sin preferencia
+♦️ *Para cuándo:* Lo antes posible
+♦️ *Detalles:* Patio y línea blanca
+
+*MI PERFIL*
+♦️ *Nombre:* Ana Prueba
+♦️ *Personas:* 2 adultos, 1 niño
+♦️ *Mascotas:* Sí, perro
+♦️ *Ingresos:* Asalariado
+♦️ *Se dedica a:* Ingeniera
+
+━━━━━━━━━━━━━━━
+_Enviado desde www.mhfinancecr.com_
+```

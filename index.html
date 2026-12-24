@@ -2611,19 +2611,53 @@ var MHWEB = (function(){
   /* ---------- Página «no disponible» (ficha retirada) ---------- */
   // «Casa vendida», «Apartamento alquilado» (igual en el inicio y en /colocadas/)
   function coW(p){ var t=String(p.tipo||''), v=p.op==='venta', f=/^(casa|finca|bodega|oficina|quinta)/i.test(t); if(!t||/^(propiedad|otro)/i.test(t)) return v?'Vendida':'Alquilada'; return t+(v?(f?' vendida':' vendido'):(f?' alquilada':' alquilado')); }
+  // «Busco algo parecido» (2.12): formulario de perfil en las alquiladas y mensaje con formato para WhatsApp. Formato FIJO, ver CLAUDE.md
+  function BP(D){
+    var R='━━━━━━━━━━━━━━━', b='♦️ ', al=D.op!=='venta', f=document.getElementById('bpf'), m=document.getElementById('bpm'), er=document.getElementById('bpe'), bt=document.getElementById('bpb');
+    function op(e){ e.preventDefault(); m.classList.add('on'); document.body.style.overflow='hidden'; if(window.gtag) gtag('event','abrir_busco_parecido',{pagina:location.pathname}); }
+    function cl(){ m.classList.remove('on'); document.body.style.overflow=''; }
+    bt.addEventListener('click',op); m.querySelector('.svx').addEventListener('click',cl); m.addEventListener('click',function(e){ if(e.target===m) cl(); }); document.addEventListener('keydown',function(e){ if(e.key==='Escape') cl(); });
+    f.pre.addEventListener('input',function(){ var n=f.pre.value.replace(/\D/g,'').slice(0,10); f.pre.value=n.replace(/\B(?=(\d{3})+(?!\d))/g,'.'); });
+    f.addEventListener('submit',function(e){ e.preventDefault(); var v=function(k){ return String(f[k].value||'').replace(/[*_~`\n]/g,' ').replace(/\s+/g,' ').trim(); }, L=function(k,x){ return '\n'+b+'*'+k+':* '+x; };
+      if(al&&(!v('nom')||!v('ing')||!v('oc'))){ er.textContent='Complete su nombre, sus ingresos y a qué se dedica, por favor.'; er.style.display='block'; er.scrollIntoView({block:'center'}); return; } er.style.display='none';
+      var t='*MH FINANCE COSTA RICA*\n_Busco algo parecido_\n'+R+'\n\nHola Mario, vi esta propiedad en su página y busco algo parecido para *'+(al?'alquilar':'comprar')+'*:\n\n'+D.url+'\n\n*LA PROPIEDAD QUE VI*\n'+b+D.lab+(D.zona?'\n'+b+D.zona:'')+(D.datos?'\n'+b+D.datos:'')
+        +'\n\n*LO QUE BUSCO*'+L('Tipo',v('ti'))+L('Zona',v('zo')||'Abierto a opciones')+L('Presupuesto máximo',v('pre')?v('mo')+v('pre')+(al?' al mes':''):'Por definir')+L('Habitaciones',v('ha'))+L('Baños',v('ba'))+L('Parqueos',v('pa'))+L('Para cuándo',v('cu'))+(v('de')?L('Detalles',v('de')):'');
+      if(al){ var a=Math.max(1,parseInt(v('ad'),10)||1), n=Math.max(0,parseInt(v('ni'),10)||0); t+='\n\n*MI PERFIL*'+L('Nombre',v('nom'))+L('Personas',a+(a===1?' adulto':' adultos')+(n?', '+n+(n===1?' niño':' niños'):', sin niños'))+L('Mascotas',v('ma'))+L('Ingresos',v('ing'))+L('Se dedica a',v('oc')); }
+      t+='\n\n'+R+'\n_Enviado desde www.mhfinancecr.com_';
+      if(window.gtag) gtag('event','busco_parecido',{operacion:al?'alquiler':'venta',tipo:v('ti')}); cl(); var u='https://wa.me/'+D.num+'?text='+encodeURIComponent(t); setTimeout(function(){ location.href=u; },150); });
+  }
+  function bpForm(k,zk){ var al=k.op!=='venta', TP=['Casa','Casa en condominio','Apartamento','Lote','Local comercial','Oficina','Bodega'], tp=TP.indexOf(k.tipo)>=0?k.tipo:'Otro', o=function(l,s){ return l.map(function(x){ return '<option'+(x==='Sin preferencia'?' value="Sin preferencia"':'')+(x===s?' selected':'')+'>'+(x==='Sin preferencia'?'Elegir…':x)+'</option>'; }).join(''); }, mn=function(n){ n=Math.min(4,Math.floor(n||0)); return n===4?'4 o más':n?n+' o más':'Sin preferencia'; }, NN=['Sin preferencia','1 o más','2 o más','3 o más','4 o más'], hs=function(t){ return '<p style="margin:4px 0 -4px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#B3132E">'+t+'</p>'; };
+    return '<style>.svm{position:fixed;inset:0;z-index:60;background:rgba(14,15,35,.55);display:none;align-items:flex-end;justify-content:center}.svm.on{display:flex}.svb{background:#FFFFFF;width:100%;max-width:500px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;text-align:left}@media(min-width:700px){.svm{align-items:center}.svb{border-radius:22px}}.svb label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#5E6178;flex:1;min-width:0}.svb input,.svb select{height:46px;border:1px solid #E2DDD5;border-radius:12px;padding:0 12px;font:500 16px "Plus Jakarta Sans",sans-serif;color:#1D1F3F;background:#FFFFFF;width:100%;min-width:0}.sv3 select{padding:0 6px;font-size:15px}.sv2{display:flex;gap:12px}.svx{border:0;background:#F4F1EC;width:36px;height:36px;border-radius:50%;font-size:22px;cursor:pointer;color:#1D1F3F;flex:none}</style>'
+      +'<div class="svm" id="bpm" role="dialog" aria-modal="true" aria-label="Busco algo parecido"><form class="svb" id="bpf" novalidate><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0;font-size:22px;font-weight:800;color:#1D1F3F">Busco algo parecido</h2><p style="margin:6px 0 0;font-size:14px;color:#5E6178;line-height:1.5">'+(al?'Cuénteme qué necesita y un poco de su perfil, y le ayudo a buscarlo.':'Cuénteme qué necesita y le ayudo a buscarlo. Cambie lo que quiera; nada es obligatorio.')+'</p></div><button type="button" class="svx" aria-label="Cerrar">×</button></div>'
+      +(al?hs('Lo que busca'):'')+'<label>Tipo de propiedad<select name="ti">'+o(TP.concat('Otro'),tp)+'</select></label><label>Zona<input name="zo" maxlength="80" value="'+esc(zk)+'"></label><div class="sv2"><label style="flex:0 0 92px">Moneda<select name="mo">'+o(al?['₡','$']:['$','₡'])+'</select></label><label>Presupuesto máximo'+(al?' por mes':'')+'<input name="pre" inputmode="numeric" maxlength="13" placeholder="Opcional"></label></div>'
+      +'<div class="sv2 sv3"><label>Habitaciones<select name="ha">'+o(NN,mn(k.habitaciones))+'</select></label><label>Baños<select name="ba">'+o(NN,mn(k.banos))+'</select></label><label>Parqueos<select name="pa">'+o(NN,mn(k.parqueos))+'</select></label></div>'
+      +'<label>¿Para cuándo?<select name="cu"><option>Lo antes posible</option><option>En 1 mes</option><option>En 2 o 3 meses</option><option>Más adelante</option></select></label><label>Detalles importantes<input name="de" maxlength="160" placeholder="Opcional. Ej.: una planta, patio"></label>'
+      +(al?hs('Su perfil')+'<label>Nombre<input name="nom" required maxlength="80" autocomplete="name"></label><div class="sv2"><label>Adultos<input name="ad" type="number" min="1" max="12" value="1"></label><label>Niños<input name="ni" type="number" min="0" max="12" value="0"></label></div><label>Mascotas<select name="ma"><option>No</option><option>Sí, perro</option><option>Sí, gato</option><option>Sí, otra</option></select></label><label>Ingresos<select name="ing" required><option value="">Elegir…</option><option>Asalariado</option><option>Independiente</option><option>Pensionado</option><option>Otro</option></select></label><label>¿A qué se dedica?<input name="oc" maxlength="80" required placeholder="Ej.: ingeniera, comercio propio"></label>':'')
+      +'<p id="bpe" style="margin:0;color:#B3132E;font-size:14px;font-weight:700;display:none"></p><button type="submit" style="display:flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;background:#B3132E;color:#FFFFFF;border-radius:12px;padding:15px 18px;font:700 16px \'Plus Jakarta Sans\',sans-serif">'+waIcon(20)+'Enviar por WhatsApp</button><p style="margin:0;font-size:12px;color:#5E6178;text-align:center;line-height:1.5">Se abre WhatsApp con el mensaje listo. Esta página no guarda sus datos.</p></form></div>'; }
+  // Ficha que se ve dentro de WhatsApp (imagen del enlace, 1200×630): foto en blanco y negro con la etiqueta y la zona
+  function coloCanvas(img,k,logo){
+    var W=1200,H=630,c=document.createElement('canvas'); c.width=W; c.height=H; var x=c.getContext('2d'), F='"Plus Jakarta Sans", -apple-system, Helvetica, Arial, sans-serif', L=52, iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height, q=Math.max(W/iw,H/ih);
+    x.fillStyle='#2A2C48'; x.fillRect(0,0,W,H); x.drawImage(img,(W-iw*q)/2,(H-ih*q)/2,iw*q,ih*q);
+    var g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'rgba(14,15,35,.45)'); g.addColorStop(.25,'rgba(14,15,35,.05)'); g.addColorStop(.42,'rgba(14,15,35,.12)'); g.addColorStop(.7,'rgba(14,15,35,.68)'); g.addColorStop(1,'rgba(14,15,35,.94)'); x.fillStyle=g; x.fillRect(0,0,W,H);
+    x.textBaseline='middle'; var w=coW(k); x.font='700 34px '+F; var tw=x.measureText(w).width+56; x.beginPath(); x.roundRect?x.roundRect(L,42,tw,66,33):x.rect(L,42,tw,66); x.fillStyle='#B3132E'; x.fill(); x.fillStyle='#FFFFFF'; x.fillText(w,L+28,76);
+    if(logo){ var lh=104, lw=lh*(logo.naturalWidth||logo.width)/(logo.naturalHeight||logo.height); x.save(); x.shadowColor='rgba(0,0,0,.45)'; x.shadowBlur=14; x.drawImage(logo,W-L-lw,34,lw,lh); x.restore(); }
+    x.textBaseline='alphabetic'; var z=coZ(k)||k.tipo, d=coD(k), y=H-54, s=60; x.fillStyle='#E3E4EE'; x.font='600 32px '+F; x.fillText(d||'Ya no está disponible',L,y); y-=66; x.fillStyle='#FFFFFF'; x.fillRect(L,y,84,6); y-=30;
+    do{ x.font='800 '+s+'px '+F; s-=2; }while(x.measureText(z).width>W-2*L&&s>30); x.fillText(z,L,y); return c; }
+  function coZ(k){ return String(k.zona||'').split(',').map(function(s){ return s.trim(); }).filter(Boolean).filter(function(x,i,l){ return !(i===l.length-1&&l.length>2&&/^(san jos[eé]|heredia|alajuela|cartago|puntarenas|lim[oó]n|guanacaste)$/i.test(x)); }).join(', '); }
+  function coD(k){ var n=function(x,u,m){ return x>0?x+' '+(x===1?u:m):''; }; return [n(k.habitaciones,'habitación','habitaciones'),n(k.banos,'baño','baños'),n(k.parqueos,'parqueo','parqueos'),k.construccion>0?k.construccion+' m² de construcción':''].filter(Boolean).join(' · '); }
   function noDispPage(o){
     var R=o.R||'/', cor=!!o.neutral;
     var wa='https://wa.me/'+WA_NUM+'?text='+encodeURIComponent('Hola Mario, vi que la propiedad «'+(o.titulo||'')+'» ya no está disponible. ¿Tiene algo parecido?');
     // Colocada (o.colo): foto en blanco y negro, sin precio. Queda sin vencimiento
-    var k=cor?null:o.colo, kw=k?coW(k):'', zk=k?String(k.zona||'').split(',').map(function(s){ return s.trim(); }).filter(Boolean).filter(function(x,i,l){ return !(i===l.length-1&&l.length>2&&/^(san jos[eé]|heredia|alajuela|cartago|puntarenas|lim[oó]n|guanacaste)$/i.test(x)); }).join(', '):'';
+    var k=cor?null:o.colo, kw=k?coW(k):'', zk=k?coZ(k):'';
     var fig=k?'<div id="cof" style="position:relative;border-radius:16px;overflow:hidden;background:#2A2C48;aspect-ratio:4/3"><img src="'+esc(k.img)+'" alt="'+esc(kw+(zk?' en '+zk:''))+'" style="display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1)"><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,15,35,0) 45%,rgba(14,15,35,.85) 100%)"></div><span style="position:absolute;top:16px;left:16px;background:#B3132E;color:#FFFFFF;font-size:13px;font-weight:700;letter-spacing:.02em;padding:8px 14px;border-radius:999px">'+kw+'</span><div style="position:absolute;left:20px;right:20px;bottom:18px;text-align:left;color:#FFFFFF"><p style="margin:0;font-size:22px;font-weight:800;line-height:1.2">'+esc(zk||k.tipo)+'</p><span style="display:block;width:44px;height:3px;border-radius:2px;background:#FFFFFF;margin-top:10px"></span></div></div>':'';
-    var nk=function(x,u,m){ return x>0?x+' '+(x===1?u:m):''; }, dk=k?[nk(k.habitaciones,'habitación','habitaciones'),nk(k.banos,'baño','baños'),nk(k.parqueos,'parqueo','parqueos'),k.construccion>0?k.construccion+' m² de construcción':''].filter(Boolean).join(' · '):'';
+    var dk=k?coD(k):'';
     var bt='display:flex;align-items:center;justify-content:center;gap:10px;padding:15px 18px;border-radius:12px;font-weight:700;';
-    var wk=k?'https://wa.me/'+WA_NUM+'?text='+encodeURIComponent('Hola Mario, vi en su página esta propiedad que ya se '+(k.op==='venta'?'vendió':'alquiló')+': '+k.tipo+(zk?' en '+zk:'')+(k.habitaciones>0?', '+nk(k.habitaciones,'habitación','habitaciones'):'')+'.\n\nBusco algo parecido para '+(k.op==='venta'?'comprar':'alquilar')+' en esa zona. ¿Me puede ayudar?\n\nhttps://www.mhfinancecr.com/'+k.slug+'/'):'';
+    var S='https://www.mhfinancecr.com', uk=k?S+'/'+k.slug+'/'+(/^colocada-/.test(k.slug)?'':'?c'):'', wk=k?'https://wa.me/'+WA_NUM+'?text='+encodeURIComponent('Hola Mario, busco algo parecido a esta propiedad: '+uk):'', bpj=k?'('+BP.toString()+')('+JSON.stringify({op:k.op,tipo:k.tipo,lab:kw,zona:zk,datos:dk,url:uk,num:WA_NUM}).replace(/</g,'\\u003c')+');':'';
     var kb=k?'<p class="eyebrow" style="align-self:center">Negocio cerrado</p><h1 style="margin:0;font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.15;letter-spacing:-0.02em;color:#1D1F3F">Esta propiedad ya se '+(k.op==='venta'?'vendió':'alquiló')+'</h1>'
       +(dk?'<p style="margin:0;font-size:15px;font-weight:600;color:#5E6178">'+dk+'</p>':'')
       +'<p style="margin:0;font-size:16px;line-height:1.6;color:#4A4D63">¿Busca algo parecido o en la misma zona? Cuénteme qué necesita y le ayudo a buscarlo, aunque todavía no esté publicado.</p>'
-      +'<a href="'+esc(wk)+'" style="'+bt+'background:#B3132E;color:#FFFFFF;font-size:16px;margin-top:6px">Busco algo parecido</a>'
+      +'<a id="bpb" href="'+esc(wk)+'" style="'+bt+'background:#B3132E;color:#FFFFFF;font-size:16px;margin-top:6px">Busco algo parecido</a>'
       +'<a href="'+R+'propiedades/" style="'+bt+'background:#FFFFFF;color:#1D1F3F;border:1px solid #E2DDD5;font-size:15px">Ver propiedades disponibles</a>'
       +'<p style="margin:6px 0 0;padding-top:18px;border-top:1px solid #ECE8E2;font-size:15px;line-height:1.55;color:#4A4D63">¿Tiene una propiedad en esta zona? <a href="'+R+'#propietario" style="color:#B3132E;font-weight:700;text-decoration:underline;text-underline-offset:3px">Quiero venderla o alquilarla</a></p>':'';
     var otr=k?'<section id="otras" style="display:none;max-width:1240px;margin:0 auto;padding:0 24px clamp(48px,8vw,96px);flex-direction:column;gap:24px"><h2 class="h2" style="font-size:clamp(24px,3vw,32px)">Otras que <span>sí están disponibles</span></h2><div id="otras-g" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px"></div></section>':'';
@@ -2635,13 +2669,13 @@ var MHWEB = (function(){
         +'<a href="'+R+'propiedades/" style="display:flex;align-items:center;justify-content:center;gap:10px;background:#B3132E;color:#FFFFFF;padding:15px 18px;border-radius:12px;font-size:16px;font-weight:700;margin-top:6px">Ver propiedades disponibles'+svgI(I.arrow,16,'#FFFFFF',2.4)+'</a>'
         +'<a href="'+wa+'" style="display:flex;align-items:center;justify-content:center;gap:10px;background:#FFFFFF;color:#1D1F3F;border:1px solid #E2DDD5;padding:15px 18px;border-radius:12px;font-size:15px;font-weight:700">Escribirme por WhatsApp</a>')))
       +'</div></main>';
-    return '<!DOCTYPE html><html lang="es-CR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-      +'<meta name="robots" content="noindex"><meta name="mh-estado" content="no-disponible"><title>Propiedad no disponible'+(cor?'':' · MH Finance')+'</title><meta name="theme-color" content="#FFFFFF">'
+    return '<!DOCTYPE html><html lang="es-CR"><head>'+(k?GA_TAG:'')+'<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+      +'<meta name="robots" content="noindex"><meta name="mh-estado" content="no-disponible">'+(k?'<meta property="og:type" content="website"><meta property="og:title" content="'+esc(kw+(zk?' · '+zk:''))+'"><meta property="og:description" content="'+esc((dk?dk+' · ':'')+'MH Finance Costa Rica')+'">'+(k.og?'<meta property="og:image" content="'+esc(S+k.og)+'"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">':''):'')+'<title>'+(k?esc(kw+(zk?' · '+zk:'')):'Propiedad no disponible')+(cor?'':' · MH Finance')+'</title><meta name="theme-color" content="#FFFFFF">'
       +FONT+'<style>'+CSS+'</style></head><body><div style="background:#F8F5F1;min-height:100vh;display:flex;flex-direction:column">'
       +(cor?'<div style="background:#FFFFFF;border-bottom:1px solid #ECE8E2"><div style="max-width:1240px;margin:0 auto;padding:18px 24px"><span style="font-size:13px;letter-spacing:0.12em;text-transform:uppercase;font-weight:800;color:#1D1F3F">Ficha de propiedad</span></div></div>':header(R))
       +'<div style="flex:1">'+box+otr+'</div>'
       +(cor?'<footer style="border-top:1px solid #ECE8E2;background:#FFFFFF"><div style="max-width:1240px;margin:0 auto;padding:22px 24px;font-size:13px;color:#5E6178">Ficha de propiedad. Precio y disponibilidad sujetos a cambio sin previo aviso.</div></footer>':footer(R))
-      +'</div><script>'+MENU_JS+kjs+'<\/script></body></html>';
+      +'</div>'+(k?bpForm(k,zk):'')+'<script>'+MENU_JS+kjs+bpj+'<\/script></body></html>';
   }
 
 
@@ -2683,7 +2717,7 @@ var MHWEB = (function(){
     j.slug=slug; j.img=abs(data.miniatura)||abs(data.foto)||''; return j;
   }
 
-  return { esc:esc, CSS:CSS, FONT:FONT, header:header, footer:footer, MENU_JS:MENU_JS, GA_TAG:GA_TAG, RT:RT, fichaPage:fichaPage, noDispPage:noDispPage, descHTML:descHTML, indexItem:indexItem, ogCanvas:ogCanvas, fechaLarga:fechaLarga, svgI:svgI, I:I, logoColor:logoColor, waIcon:waIcon, WA_NUM:WA_NUM, EMAIL:EMAIL };
+  return { esc:esc, CSS:CSS, FONT:FONT, header:header, footer:footer, MENU_JS:MENU_JS, GA_TAG:GA_TAG, RT:RT, fichaPage:fichaPage, noDispPage:noDispPage, descHTML:descHTML, indexItem:indexItem, ogCanvas:ogCanvas, coloCanvas:coloCanvas, fechaLarga:fechaLarga, svgI:svgI, I:I, logoColor:logoColor, waIcon:waIcon, WA_NUM:WA_NUM, EMAIL:EMAIL };
 })();
 if(typeof module!=='undefined') module.exports=MHWEB;
 
@@ -4358,7 +4392,7 @@ function sha256_pure(ascii){
       const ix=p.slug+'/index.html';
       files.push({path:ix, b64:utf8B64(noDispHTML((rec.data&&rec.data.name)||'', m==='neutra', m==='contacto'&&k?k.item:null))});
       (p.files||[]).forEach(function(f){ if(f!==ix) del.push(f); });
-      pub[m]=Object.assign({}, p, { files:m==='contacto'&&k?[ix,k.foto]:[ix], photos:[], sig:'', oculta:true, date:Date.now(), colo:m==='contacto'&&k?{foto:k.foto,fecha:k.item.fecha}:null });
+      pub[m]=Object.assign({}, p, { files:m==='contacto'&&k?[ix].concat(k.paths):[ix], photos:[], sig:'', oculta:true, date:Date.now(), colo:m==='contacto'&&k?{foto:k.foto,fecha:k.item.fecha}:null });
     });
     if(k&&files.length) k.files.forEach(function(x){ files.push(x); });
     if(!files.length) return Promise.resolve(false);
@@ -5288,20 +5322,22 @@ function sha256_pure(ascii){
 return coloGris(b); }
   function coloGris(b){
     return memBlob(b).then(function(m){ return decodeScaled(m,1100); }).then(function(c){ if(!c||!c.width) return null; const x=c.getContext('2d'), im=x.getImageData(0,0,c.width,c.height), a=im.data; for(let i=0;i<a.length;i+=4){ a[i]=a[i+1]=a[i+2]=Math.round(a[i]*.299+a[i+1]*.587+a[i+2]*.114); } x.putImageData(im,0,0); const r=picB64(c,0.78); c.width=0; c.height=0; return r&&r.length>200?r:null; }).catch(function(){ return null; }); }
+  // Imagen del enlace (la «ficha» que se ve dentro de WhatsApp). Si algo falla, la página sale igual, sin imagen
+  function coloOG(b,it){ return new Promise(function(res){ const im=new Image(); im.onload=function(){ try{ const c=MHWEB.coloCanvas(im,it,state.logoWhite||null); let q=.82, r=canvasB64(c,q); while(r.length>380000&&q>.4){ q-=.12; r=canvasB64(c,q); } const p=it.slug+'/og-'+Date.now().toString(36)+'.jpg'; it.og=siteRoot()+p; res({path:p,b64:r}); }catch(e){ res(null); } }; im.onerror=function(){ res(null); }; im.src='data:image/'+(PIC_EXT==='webp'?'webp':'jpeg')+';base64,'+b; }); }
   function coloN(v){ const x=parseFloat(String(v||'').replace(/,/g,'').replace(/[^\d.]/g,'')); return x>0?x:null; }
   // {item, foto, files}: lo que se publica para una propiedad cerrada; null si no hay foto
   function coloArma(rec,fecha){ const d=rec.data||{}, slug=rec.pub.contacto.slug, op=opOf(d);
     // Se vuelve a leer del aparato: en Safari, las fotos leídas antes de guardar quedan ilegibles
     const lee=function(){ return DB.get('props',rec.id).then(function(p){ return coloFoto(p||rec); }); };
     return lee().then(function(b){ return b||new Promise(function(r){ setTimeout(r,500); }).then(lee); }).then(function(b){ if(!b) return null; const foto=slug+'/colocada-'+Date.now().toString(36)+'.'+PIC_EXT;
-      const it={ slug:slug, op:op, uso:/^(residencial|comercial)$/.test(d['pg-uso']||'')?d['pg-uso']:(/\b(local(es)?|oficinas?|bodegas?|comercial(es)?|consultorios?|ofibodega)\b/i.test((d['pg-tipo']||'')+' '+(d.name||''))?'comercial':'residencial'), tipo:String(d['pg-tipo']||'').trim().slice(0,60)||'Propiedad', zona:d.location||'', habitaciones:coloN(d.beds), banos:coloN(d.baths), parqueos:coloN(d.parking), construccion:mtr(d.area)||null, img:siteRoot()+foto, fecha:fecha||coloHoy() };
-      return { item:it, foto:foto, files:[{path:foto,b64:b}] }; }); }
+      const it={ slug:slug, op:op, uso:/^(residencial|comercial)$/.test(d['pg-uso']||'')?d['pg-uso']:(/\b(local(es)?|oficinas?|bodegas?|comercial(es)?|consultorios?|ofibodega)\b/i.test((d['pg-tipo']||'')+' '+(d.name||''))?'comercial':'residencial'), tipo:tipoWeb(d)||String(d['pg-tipo']||'').trim().slice(0,60).replace(/^./,function(x){ return x.toUpperCase(); })||'Propiedad', zona:d.location||'', habitaciones:coloN(d.beds), banos:coloN(d.baths), parqueos:coloN(d.parking), construccion:mtr(d.area)||null, img:siteRoot()+foto, fecha:fecha||coloHoy() };
+      return coloOG(b,it).then(function(g){ const F=[{path:foto,b64:b}].concat(g?[g]:[]); return { item:it, foto:foto, files:F, paths:F.map(function(x){ return x.path; }) }; }); }); }
   // Pone o quita la foto de una propiedad ya retirada
   function coloSet(id,poner){ return DB.get('props',id).then(function(rec){ const c=rec&&rec.pub&&rec.pub.contacto; if(!c||!c.slug||!c.oculta||(!poner&&!c.colo)) return false; if(!GH.cfg().token) throw new Error('sin llave');
       const ix=c.slug+'/index.html', viejas=(c.files||[]).filter(function(f){ return f!==ix; });
       return (poner?coloArma(rec,c.colo&&c.colo.fecha):Promise.resolve(null)).then(function(k){ if(poner&&!k) throw new Error('sin foto');
         return coloFile(c.slug,k&&k.item).then(function(cf){ const files=[{path:ix,b64:utf8B64(noDispHTML((rec.data&&rec.data.name)||'',false,k&&k.item))}].concat(k?k.files:[],cf); return GH.commit(files,viejas,(k?'Mostrar en colocadas: ':'Quitar de colocadas: ')+c.slug); })
-          .then(function(){ return DB.get('props',id); }).then(function(cur){ if(!cur) return; cur.pub=Object.assign({},cur.pub); cur.pub.contacto=Object.assign({},c,{files:k?[ix,k.foto]:[ix],colo:k?{foto:k.foto,fecha:k.item.fecha}:null}); if(currentId===id) currentPub=cur.pub; return DB.put(id,cur); }).then(function(){ return true; }); }); }); }
+          .then(function(){ return DB.get('props',id); }).then(function(cur){ if(!cur) return; cur.pub=Object.assign({},cur.pub); cur.pub.contacto=Object.assign({},c,{files:k?[ix].concat(k.paths):[ix],colo:k?{foto:k.foto,fecha:k.item.fecha}:null}); if(currentId===id) currentPub=cur.pub; return DB.put(id,cur); }).then(function(){ return true; }); }); }); }
   const _coloHub=renderHub;
   renderHub=function(){ _coloHub(); const h=document.getElementById('lt-hub'); if(!h) return; let e=document.getElementById('colo-hub'); if(!e){ e=document.createElement('div'); e.id='colo-hub'; h.parentNode.appendChild(e); } if(!currentId){ e.innerHTML=''; return; } const id=currentId;
     DB.get('props',id).then(function(p){ if(currentId!==id) return; const c=p&&p.pub&&p.pub.contacto, est=negOf(p).estado; let t='';
@@ -5338,7 +5374,7 @@ return coloGris(b); }
           L.forEach(function(x){ c=c.then(function(){ const d=x.d, slug='colocada-'+d.k, ix=slug+'/index.html', viejas=R.filter(function(f){ return f.indexOf(slug+'/')===0; }); if(d.quitar){ o.items=o.items.filter(function(i){ return i.slug!==slug; }); viejas.forEach(function(f){ del.push(f); }); no++; x.ok=1; return; }
               if(!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha||'')||!/^[A-Za-z0-9+/=]+$/.test(d.foto||'')) return; return coloGris(new Blob([sUnb64(d.foto)],{type:'image/jpeg'})).then(function(b){ if(!b) return; const foto=slug+'/colocada-'+Date.now().toString(36)+'.'+PIC_EXT, tipo=lim(d.tipo,60)||'Propiedad';
                 const it={slug:slug,op:d.op==='venta'?'venta':'alquiler',uso:/local|oficina|bodega|comercial/i.test(tipo)?'comercial':'residencial',tipo:tipo,zona:lim(d.zona,80),habitaciones:null,banos:null,parqueos:null,construccion:null,img:siteRoot()+foto,fecha:d.fecha};
-                o.items=o.items.filter(function(i){ return i.slug!==slug; }); o.items.push(it); files.push({path:foto,b64:b},{path:ix,b64:utf8B64(noDispHTML('',false,it))}); viejas.forEach(function(f){ if(f!==ix) del.push(f); }); si++; x.ok=1; }); }); });
+                return coloOG(b,it).then(function(g){ if(g) files.push(g); o.items=o.items.filter(function(i){ return i.slug!==slug; }); o.items.push(it); files.push({path:foto,b64:b},{path:ix,b64:utf8B64(noDispHTML('',false,it))}); viejas.forEach(function(f){ if(f!==ix) del.push(f); }); si++; x.ok=1; }); }); }); });
           return c.then(function(){ const H=L.filter(function(x){ return x.ok; }); if(!H.length) return; o.items.sort(function(a,b){ return String(b.fecha).localeCompare(String(a.fecha)); }); files.push(coloEsc(o));
             return GH.commit(files,del,'Colocadas: cierres anteriores').then(function(){ H.forEach(function(x){ _coHechos[x.p]=T[x.p]; }); _avHecho.push((si?(si===1?'Se publicó 1 cierre anterior':'Se publicaron '+si+' cierres anteriores')+' en «Colocadas».':'')+(no?(si?' ':'')+(no===1?'Se quitó 1.':'Se quitaron '+no+'.'):'')); ptAlerts(); const q={}; H.forEach(function(x){ q[x.p]=1; }); return MHB.commit([],function(p){ return !q[p]; },'Colocadas: encargos cumplidos'); }); }); }); }); }).catch(function(){}).then(function(){ _coB=false; }); }
   // Ajustes: número confirmado de negocios cerrados
@@ -5395,7 +5431,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.11.1 · 23 dic 2026';
+  window.APP_VERSION='Versión 2.12 · 23 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
