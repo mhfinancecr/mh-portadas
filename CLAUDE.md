@@ -206,3 +206,10 @@ _Enviado desde www.mhfinancecr.com_
 - Elección en localStorage `mh_portadas_musica` (`a` = varía sola según la propiedad | 1 | 2 | 3 | `m` | 0). La canción propia vive en IndexedDB `mh_portadas_musica` (solo en el aparato, no va en el respaldo).
 - Con recorrido y sonido original, la música baja a 0,3.
 - Los sonidos quedan guardados en el aparato por `sw.js` (primero la copia guardada): si se cambia uno, **ponerle nombre nuevo** al archivo.
+
+## Video automático en la ficha (desde 2.16; pedido de Mario)
+- Cada ficha activa «Con mis datos» lleva su video de primero. **Lo hace solo** un flujo de GitHub en mh-fichas (`.github/workflows/videos.yml`) con `video/video.py` de este repositorio: corre al cambiar `propiedades.json`, usa el mismo código de la app (`vdCuadro`, `MHWEB`, sonidos) y sube `slug/video/{video.mp4,portada.jpg,og.jpg}` + `videos.json`. No usa llaves de Mario ni datos privados.
+- Si se cambia el diseño del video o sus sonidos en la app: revisar que `video.py` siga encontrando los cortes de código (`corte(...)`) y la mezcla (`SONIDO` = `vdSonido`), y **subir `DISENO`** para que se rehagan todos.
+- `videos.json` = `{v:1,items:{slug:{k,t,d,p}}}`: `k` huella de los datos y fotos, `t` sello, `d` segundos, `p` = precio|operación. `pubWeb` lo lee (`vwLista`): si el precio es el mismo, la ficha se vuelve a publicar con el video puesto (`MHWEB.ponVideo`) y la imagen para compartir lleva ▶ (`ogCanvas(...,vid)`); si cambió, sale sin video y el nuevo entra solo. Nunca en `-c`.
+- `ponVideo` pone el bloque entre marcas `<!--mhv-->…<!--/mhv-->` antes de la galería. En la página: arranca sin sonido, «Activar sonido» lo empieza de nuevo con audio, se pausa al salir de la vista. Eventos GA: `video_con_sonido`, `video_completo`.
+- En la app: Video para historias y reels → «El video de la ficha» (`vwAbre`): guardar, compartir el archivo o el enlace.
