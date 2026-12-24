@@ -2609,12 +2609,14 @@ var MHWEB = (function(){
   }
 
   /* ---------- Página «no disponible» (ficha retirada) ---------- */
+  // «Casa vendida», «Apartamento alquilado» (igual en el inicio y en /colocadas/)
+  function coW(p){ var t=String(p.tipo||''), v=p.op==='venta', f=/^(casa|finca|bodega|oficina|quinta)/i.test(t); if(!t||/^(propiedad|otro)/i.test(t)) return v?'Vendida':'Alquilada'; return t+(v?(f?' vendida':' vendido'):(f?' alquilada':' alquilado')); }
   function noDispPage(o){
     var R=o.R||'/', cor=!!o.neutral;
     var wa='https://wa.me/'+WA_NUM+'?text='+encodeURIComponent('Hola Mario, vi que la propiedad «'+(o.titulo||'')+'» ya no está disponible. ¿Tiene algo parecido?');
     // Colocada (o.colo): foto en blanco y negro, sin precio. Queda sin vencimiento
-    var k=cor?null:o.colo, kw=k?(k.op==='venta'?'Vendida':'Alquilada'):'', zk=k?String(k.zona||'').split(',').map(function(s){ return s.trim(); }).filter(Boolean).filter(function(x,i,l){ return !(i===l.length-1&&l.length>2&&/^(san jos[eé]|heredia|alajuela|cartago|puntarenas|lim[oó]n|guanacaste)$/i.test(x)); }).join(', '):'';
-    var fig=k?'<div id="cof" style="position:relative;border-radius:16px;overflow:hidden;background:#2A2C48;aspect-ratio:4/3"><img src="'+esc(k.img)+'" alt="'+esc(kw+': '+k.tipo+(zk?' en '+zk:''))+'" style="display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1)"><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,15,35,0) 45%,rgba(14,15,35,.85) 100%)"></div><span style="position:absolute;top:16px;left:16px;background:#B3132E;color:#FFFFFF;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:9px 16px;border-radius:999px">'+kw+'</span><div style="position:absolute;left:20px;right:20px;bottom:18px;text-align:left;color:#FFFFFF"><p style="margin:0;font-size:22px;font-weight:800;line-height:1.2">'+esc(k.tipo)+'</p><p style="margin:4px 0 0;font-size:15px;color:#E3E4EE">'+esc(zk)+'</p></div></div>':'';
+    var k=cor?null:o.colo, kw=k?coW(k):'', zk=k?String(k.zona||'').split(',').map(function(s){ return s.trim(); }).filter(Boolean).filter(function(x,i,l){ return !(i===l.length-1&&l.length>2&&/^(san jos[eé]|heredia|alajuela|cartago|puntarenas|lim[oó]n|guanacaste)$/i.test(x)); }).join(', '):'';
+    var fig=k?'<div id="cof" style="position:relative;border-radius:16px;overflow:hidden;background:#2A2C48;aspect-ratio:4/3"><img src="'+esc(k.img)+'" alt="'+esc(kw+(zk?' en '+zk:''))+'" style="display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1)"><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,15,35,0) 45%,rgba(14,15,35,.85) 100%)"></div><span style="position:absolute;top:16px;left:16px;background:#B3132E;color:#FFFFFF;font-size:13px;font-weight:700;letter-spacing:.02em;padding:8px 14px;border-radius:999px">'+kw+'</span><div style="position:absolute;left:20px;right:20px;bottom:18px;text-align:left;color:#FFFFFF"><p style="margin:0;font-size:22px;font-weight:800;line-height:1.2">'+esc(zk||k.tipo)+'</p><span style="display:block;width:44px;height:3px;border-radius:2px;background:#FFFFFF;margin-top:10px"></span></div></div>':'';
     var nk=function(x,u,m){ return x>0?x+' '+(x===1?u:m):''; }, dk=k?[nk(k.habitaciones,'habitación','habitaciones'),nk(k.banos,'baño','baños'),nk(k.parqueos,'parqueo','parqueos'),k.construccion>0?k.construccion+' m² de construcción':''].filter(Boolean).join(' · '):'';
     var bt='display:flex;align-items:center;justify-content:center;gap:10px;padding:15px 18px;border-radius:12px;font-weight:700;';
     var wk=k?'https://wa.me/'+WA_NUM+'?text='+encodeURIComponent('Hola Mario, vi en su página esta propiedad que ya se '+(k.op==='venta'?'vendió':'alquiló')+': '+k.tipo+(zk?' en '+zk:'')+(k.habitaciones>0?', '+nk(k.habitaciones,'habitación','habitaciones'):'')+'.\n\nBusco algo parecido para '+(k.op==='venta'?'comprar':'alquilar')+' en esa zona. ¿Me puede ayudar?\n\nhttps://www.mhfinancecr.com/'+k.slug+'/'):'';
@@ -5393,7 +5395,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.11 · 23 dic 2026';
+  window.APP_VERSION='Versión 2.11.1 · 23 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
