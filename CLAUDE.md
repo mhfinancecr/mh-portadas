@@ -129,3 +129,9 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 ## ¿De quién es la propiedad? (desde 2.10)
 - Campos `pg-coloc` (vacío | propia | comp | colega) y `pg-corredor`. **Dato privado**: no ponerlo nunca en fichas, portadas, PDF, textos, `propiedades.json` ni `sync.dat`.
 - Va cifrado a mh-respaldos: `corredores/portadas-<aparato>.dat` = `MHB.enc({v:1,o:{id:{co,cr,u}}})` (`crrSube`; `u` = `rec.coU`, solo si Mario lo cambió aquí). MH Gestión lo aplica al pipeline. `crrLee` lee `corredores/gestion-<aparato>.dat` = `{v:1,n:[nombres],p:{id:{co,cr}}}`: sugerencias y relleno de lo que esté sin indicar. No cambiar el formato en un solo lado.
+
+## Portadas con el estilo de la página (desde 2.11)
+- `MHTrends`: diseños `pagina` (`dPagina`, el principal) y `panel` (`dPanel`), con ayudas comunes en `pagBase`. Usan los íconos `MHWEB.I`, la letra Plus Jakarta Sans y los colores de las tarjetas de la página: etiqueta #B3132E con `tipoWeb` («Casa en venta»), etiqueta extra blanca con letra roja, botón rojo con el WhatsApp y www.mhfinancecr.com. Si cambia la tarjeta de la página, cambiarlos también.
+- Los diseños anteriores siguen como opción. `dv:2` en lo guardado: las propiedades guardadas antes se abren con «Página»; lo que Mario elija después se respeta.
+- Nada en amarillo o naranja para alquileres: venta y alquiler van en rojo #B3132E en todos los diseños.
+- `nomArregla`: corrige «Condomino» → «Condominio» en lo guardado; el slug publicado no cambia.
