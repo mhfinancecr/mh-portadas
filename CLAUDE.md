@@ -194,3 +194,4 @@ _Enviado desde www.mhfinancecr.com_
 - Video 1080×1920 (`vdAbre`, `vdCuadro`, MediaRecorder; hasta 8 fotos, sin música) y artes de «Vendida»/«Alquilada» (`arAbre`, `arDibuja`: 1080×1080, 1080×1350, 1080×1920; blanco y negro, sin precio ni nombre). Todo se hace en el aparato; no se sube nada. Botones en `#md-hub`.
 - Datos para Google: `ldFicha`, `ldNegocio`, `ldTag` (JSON-LD, solo «Con mis datos»).
 - Opiniones de clientes: tarjeta `c-opi` en Ajustes; escribe `opiniones.json` de mh-fichas. Solo reales y con permiso (casilla obligatoria).
+- Video (2.13.2, decisión de Mario): la foto cubre toda la pantalla, la información va abajo sobre un degradado azul (`VH` = 1240), etiqueta y logo cerca del borde superior y **sin barras de avance**.
