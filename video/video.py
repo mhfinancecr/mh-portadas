@@ -12,7 +12,9 @@ import base64, hashlib, json, os, posixpath, re, shutil, subprocess, sys, tempfi
 from playwright.sync_api import sync_playwright
 
 DISENO = 1        # el de la página (video.mp4). Mario lo aprobó: no cambiarlo sin que lo pida
-DISENO_REDES = 2  # el de historias y estados (redes.mp4)
+DISENO_REDES = 3  # el de historias y estados (redes.mp4)
+# Instagram y WhatsApp vuelven a comprimir todo: el de redes sale con más calidad para que aguante, pero por debajo de 16 MB en 37 s. Color bt709, el que esperan esas apps
+CAL_REDES = ['-vf', 'scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p', '-preset', 'slow', '-crf', '19', '-maxrate', '3300k', '-bufsize', '6600k', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709']
 AQUI = os.path.dirname(os.path.abspath(__file__)); APP = os.path.dirname(AQUI)
 REPO = os.path.abspath(sys.argv[1]); LOCAL = '--local' in sys.argv; SOLO = sys.argv[sys.argv.index('--solo') + 1] if '--solo' in sys.argv else ''
 SITIO = 'https://www.mhfinancecr.com/'
@@ -84,9 +86,9 @@ def hace(pg, it, ph, dest, rc=None, red=False):
         T = pg.evaluate(ARMA, [DIB, it, ph, (tf - 200) / n, None, red])
     N = int(T / 1000 * 30)
     raw = os.path.join(dest, 's.raw'); open(raw, 'wb').write(base64.b64decode(pg.evaluate(SONIDO, [k, VEL.get(k, 0), tf / 1000, T / 1000, CLIC / 1000, off / 1000, voz])))
-    ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', raw, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '25', '-maxrate', '3500k', '-bufsize', '7000k', '-pix_fmt', 'yuv420p', '-g', '60', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', os.path.join(dest, 'redes.mp4' if red else 'video.mp4')], stdin=subprocess.PIPE)
+    ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', raw, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', *(CAL_REDES if red else ['-preset', 'medium', '-crf', '25', '-maxrate', '3500k', '-bufsize', '7000k']), '-pix_fmt', 'yuv420p', '-g', '60', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', os.path.join(dest, 'redes.mp4' if red else 'video.mp4')], stdin=subprocess.PIPE)
     for a in range(0, N, 10):
-        for d in pg.evaluate("async([a,b])=>{const o=[];for(let i=a;i<b;i++)o.push(await V.cuadro(i*1000/30));return o}", [a, min(N, a + 10)]): ff.stdin.write(base64.b64decode(d))
+        for d in pg.evaluate("async([a,b,q])=>{const o=[];for(let i=a;i<b;i++)o.push(await V.cuadro(i*1000/30,q));return o}", [a, min(N, a + 10), .98 if red else .93]): ff.stdin.write(base64.b64decode(d))
     ff.stdin.close()
     if ff.wait(): raise RuntimeError('ffmpeg')
     if not red: open(os.path.join(dest, 'portada.jpg'), 'wb').write(base64.b64decode(pg.evaluate('V.cuadro(2600,.8)')))
