@@ -102,7 +102,7 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - En fichas «Con mis datos» de alquiler: botón rojo «Solicitar visita» (abre formulario `#svm`/`#svf`: nombre, adultos, niños, mascotas, ingresos, a qué se dedica, día y horario) y botón blanco «Consultar por WhatsApp» (`waInfo`, mensaje libre). Venta y corredores siguen igual.
 - Si la ficha se abre con `#visita` (Linktree de rótulos de alquiler), el formulario se abre solo (desde 2.4.5).
 - `SV_JS` arma el mensaje y abre wa.me; la página no guarda nada. Eventos GA: `abrir_solicitud_visita`, `solicitud_visita`.
-- Formato del mensaje (lo leerá MH Gestión, botón «Pegar solicitud de la web», pendiente): líneas «🏠 Propiedad: «título» en zona», «🔗 url», «👤 Nombre:», «👨‍👩‍👧 Personas:», «🐾 Mascotas:», «💼 Ingresos:», «🧑‍💼 Se dedica a:», «📅 Preferencia: día, horario», cierre «(Solicitud desde www.mhfinancecr.com)». No cambiarlo sin actualizar Gestión.
+- Formato del mensaje (lo leerá MH Gestión, botón «Pegar solicitud de la web», pendiente): líneas «• Propiedad: «título» en zona», «• url», «• Nombre:», «• Personas:», «• Mascotas:», «• Ingresos:», «• Se dedica a:», «• Preferencia: día, horario», cierre «(Solicitud desde www.mhfinancecr.com)». No cambiarlo sin actualizar Gestión.
 
 ## Guardar y publicar todo (desde 2.5)
 - Un solo botón (`.lt-go` en la propiedad, Publicación y Ficha): `ltStart` (revisa lo que falta) → `ltRun`: texto (`MHPost.generate` solo si está vacío) → `saveProp` → `pubWeb` con «Con mis datos» → `syncNow` → `ltTextos`. Avance en `#lt-ov`; si un paso falla se detiene y ofrece «Probar de nuevo».
@@ -149,29 +149,31 @@ _Busco algo parecido_
 
 Hola Mario, vi esta propiedad en su página y busco algo parecido para *alquilar*:
 
-https://www.mhfinancecr.com/colocada-myw4krr8/
+https://www.mhfinancecr.com/colocada-myw4krr8/?alquiler
 
 *LA PROPIEDAD QUE VI*
-♦️ Casa alquilada
-♦️ Residencial Málaga, Sabanilla de Montes de Oca
+• Casa alquilada
+• Residencial Málaga, Sabanilla de Montes de Oca
 
 *LO QUE BUSCO*
-♦️ *Tipo:* Casa
-♦️ *Zona:* Residencial Málaga, Sabanilla de Montes de Oca
-♦️ *Presupuesto máximo:* ₡850.000 al mes
-♦️ *Habitaciones:* Sin preferencia
-♦️ *Baños:* Sin preferencia
-♦️ *Parqueos:* Sin preferencia
-♦️ *Para cuándo:* Lo antes posible
-♦️ *Detalles:* Patio y línea blanca
+• *Tipo:* Casa
+• *Zona:* Residencial Málaga, Sabanilla de Montes de Oca
+• *Presupuesto máximo:* ₡850.000 al mes
+• *Habitaciones:* Sin preferencia
+• *Baños:* Sin preferencia
+• *Parqueos:* Sin preferencia
+• *Para cuándo:* Lo antes posible
+• *Detalles:* Patio y línea blanca
 
 *MI PERFIL*
-♦️ *Nombre:* Ana Prueba
-♦️ *Personas:* 2 adultos, 1 niño
-♦️ *Mascotas:* Sí, perro
-♦️ *Ingresos:* Asalariado
-♦️ *Se dedica a:* Ingeniera
+• *Nombre:* Ana Prueba
+• *Personas:* 2 adultos, 1 niño
+• *Mascotas:* Sí, perro
+• *Ingresos:* Asalariado
+• *Se dedica a:* Ingeniera
 
 ━━━━━━━━━━━━━━━
 _Enviado desde www.mhfinancecr.com_
 ```
+- Viñetas: **solo «•»** en todos los mensajes de WhatsApp (busco, visita y propietario). ♦️ y los emojis llegan dañados (�) en WhatsApp de Mac: comprobado por Mario el 23 dic 2026.
+- En venta, nombre opcional («*MIS DATOS*»). El enlace termina en `?alquiler` o `?compra`. `coloCanvas` = portada «Busco algo parecido a esta propiedad» con la foto en un marco al lado.
