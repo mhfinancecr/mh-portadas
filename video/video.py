@@ -11,7 +11,8 @@ DISENO: subirlo para que se vuelvan a hacer TODOS los videos (por ejemplo, si ca
 import base64, hashlib, json, os, posixpath, re, shutil, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
 
-DISENO = 1
+DISENO = 1        # el de la página (video.mp4). Mario lo aprobó: no cambiarlo sin que lo pida
+DISENO_REDES = 1  # el de historias y reels (redes.mp4)
 AQUI = os.path.dirname(os.path.abspath(__file__)); APP = os.path.dirname(AQUI)
 REPO = os.path.abspath(sys.argv[1]); LOCAL = '--local' in sys.argv; SOLO = sys.argv[sys.argv.index('--solo') + 1] if '--solo' in sys.argv else ''
 SITIO = 'https://www.mhfinancecr.com/'
@@ -29,10 +30,10 @@ def recorrido(slug):
     r = lee(slug + '/video/recorrido.json')
     if not isinstance(r, dict) or r.get('ext') not in ('mp4', 'webm') or not re.fullmatch(r'[a-z0-9]{6,12}', str(r.get('t', ''))): return None
     f = os.path.join(REPO, slug, 'video', 'recorrido.' + r['ext']); return dict(t=r['t'], voz=bool(r.get('voz')), m=str(r.get('m', 'a')), f=f) if os.path.isfile(f) else None
-def clave(it, ph, rc=None):
+def clave(it, ph, rc=None, red=False):
     if rc: ph = ['recorrido', rc['t'], rc['voz'], rc['m']]
     c = ['op', 'tipo', 'titulo', 'zona', 'precioTexto', 'periodo', 'habitaciones', 'banos', 'parqueos', 'construccion', 'lote']
-    return hashlib.sha1(json.dumps([DISENO, [it.get(k) for k in c], ph], ensure_ascii=False).encode()).hexdigest()[:12]
+    return hashlib.sha1(json.dumps([['redes', DISENO_REDES] if red else DISENO, [it.get(k) for k in c], ph], ensure_ascii=False).encode()).hexdigest()[:12]
 def precio(it): return (it.get('precioTexto') or '') + '|' + it['op']
 
 HTML = open(os.path.join(APP, 'index.html'), encoding='utf8').read()
@@ -45,13 +46,13 @@ VEL = {int(a): int(b) for a, b in re.findall(r'(\d):(\d+)', re.search(r'VM_R=\{(
 CLIC, FIN, NOTA = int(re.search(r'VD_CLIC=(\d+)', HTML).group(1)), int(re.search(r'VM_FIN=(\d+)', HTML).group(1)), 1
 PAG = '<!doctype html><meta charset="utf-8"><style>@font-face{font-family:"Plus Jakarta Sans";font-weight:200 800;src:url(/a/video/plus-jakarta-sans-latin-ext-wght-normal.woff2);unicode-range:U+0100-02BA,U+20A0-20C0}@font-face{font-family:"Plus Jakarta Sans";font-weight:200 800;src:url(/a/video/plus-jakarta-sans-latin-wght-normal.woff2)}</style><body>'
 
-ARMA = r"""async([cod,it,P,seg,tour])=>{ for(const w of [500,600,700,800]) await document.fonts.load(w+' 40px "Plus Jakarta Sans"','Aa₡$'); const LG=window.LGG||(window.LGG=await new Promise(r=>MHTrends.makeLogos(r)));
- window.V=await (new Function('MHWEB','state','num','D0','P','tour',cod+`;VD.seg=${seg};return (async()=>{ const I=MHWEB.I, mil=v=>v>=10000?String(Math.round(v/1000)/10).replace('.',',')+' ha':String(Math.round(v)).replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.')+' m²', sp=[];
+ARMA = r"""async([cod,it,P,seg,tour,red])=>{ for(const w of [500,600,700,800]) await document.fonts.load(w+' 40px "Plus Jakarta Sans"','Aa₡$'); const LG=window.LGG||(window.LGG=await new Promise(r=>MHTrends.makeLogos(r)));
+ window.V=await (new Function('MHWEB','state','num','D0','P','tour','red',cod+`;VD.seg=${seg};return (async()=>{ const I=MHWEB.I, mil=v=>v>=10000?String(Math.round(v/1000)/10).replace('.',',')+' ha':String(Math.round(v)).replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.')+' m²', sp=[];
  [['habitaciones',I.bed],['banos',I.bath],['parqueos',I.car]].forEach(a=>{ if(D0[a[0]]) sp.push([a[1],String(D0[a[0]]),'']); }); if(D0.construccion) sp.push([I.cons,mil(D0.construccion),'']); if(D0.lote) sp.push([I.lote,mil(D0.lote),'']);
- const D={op:D0.op,etq:(D0.tipo?D0.tipo+' en ':'En ')+(D0.op==='venta'?'venta':'alquiler'),zona:MHWEB.coZ(D0),nombre:D0.titulo,precio:D0.precioTexto,mes:D0.periodo==='mes'&&/\\d/.test(D0.precioTexto||''),sp};
+ const D={red,op:D0.op,etq:(D0.tipo?D0.tipo+' en ':'En ')+(D0.op==='venta'?'venta':'alquiler'),zona:MHWEB.coZ(D0),nombre:D0.titulo,precio:D0.precioTexto,mes:D0.periodo==='mes'&&/\\d/.test(D0.precioTexto||''),sp};
  const F=[]; for(const u of P){ const im=new Image(); im.src='/f/'+D0.slug+'/'+u; await im.decode(); const q=Math.min(1,2600/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*q); c.height=Math.round(im.height*q); c.getContext('2d').drawImage(im,0,0,c.width,c.height); F.push(c); }
  let pon=null; if(tour){ const v=document.createElement('canvas'); v.width=v.videoWidth=1080; v.height=v.videoHeight=1920; let ult=-1; pon=async i=>{ i=Math.max(1,Math.min(tour.n,i)); if(i===ult) return; ult=i; const b=await createImageBitmap(await (await fetch('/r/'+String(i).padStart(5,'0')+'.jpg')).blob()); v.getContext('2d').drawImage(b,0,0,1080,1920); b.close(); }; await pon(1); F.splice(0,F.length,v); D.v=v; D.tf=tour.tf; }
- const pan=vdPanel(D), fin=vdFin(D,F), c=document.createElement('canvas'); c.width=1080; c.height=1920; const x=c.getContext('2d'); return {total:tour?tour.tf+VD.fin:vdTotal(F.length),cuadro:async (t,q)=>{ if(pon) await pon(Math.floor(t*.03)+1); vdCuadro(x,F,D,pan,fin,t); return c.toDataURL('image/jpeg',q||.93).split(',')[1]; }}; })()`))(MHWEB,{logoWhite:LG.white},()=>'',it,P,tour); return V.total; }"""
+ const pan=vdPanel(D), fin=vdFin(D,F), c=document.createElement('canvas'); c.width=1080; c.height=1920; const x=c.getContext('2d'); return {total:tour?tour.tf+VD.fin:vdTotal(F.length),cuadro:async (t,q)=>{ if(pon) await pon(Math.floor(t*.03)+1); vdCuadro(x,F,D,pan,fin,t); return c.toDataURL('image/jpeg',q||.93).split(',')[1]; }}; })()`))(MHWEB,{logoWhite:LG.white},()=>'',it,P,tour,red); return V.total; }"""
 # La misma mezcla de vdSonido, fuera de línea
 SONIDO = r"""async([k,vel,tf,T,clic,fin,voz])=>{ const ac=new OfflineAudioContext(2,Math.ceil(T*44100),44100), de=async u=>ac.decodeAudioData(await (await fetch('/a/'+u)).arrayBuffer()), [m,n,b,c,w]=await Promise.all([k?'pista-'+k+'.mp3':'fondo.mp3',k?'final-'+k+'.mp3':'fondo.mp3','timbre.mp3','clic.wav','mensaje.mp3'].map(de));
  const gm=ac.createGain(), go=ac.createGain(); gm.connect(ac.destination); go.connect(ac.destination); const toca=(x,v,s,t)=>{ const q=ac.createBufferSource(), g=ac.createGain(); q.buffer=x; g.gain.value=v; q.connect(g); g.connect(s); q.start(t); };
@@ -61,7 +62,7 @@ SONIDO = r"""async([k,vel,tf,T,clic,fin,voz])=>{ const ac=new OfflineAudioContex
  const r=await ac.startRendering(), L=r.getChannelData(0), R=r.getChannelData(1), o=new Int16Array(L.length*2), z=v=>Math.max(-1,Math.min(1,v))*32767; for(let i=0;i<L.length;i++){ o[2*i]=z(L[i]); o[2*i+1]=z(R[i]); } let s=''; const u=new Uint8Array(o.buffer); for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode(...u.subarray(i,i+32768)); return btoa(s); }"""
 
 RD = [None]  # carpeta con los cuadros del recorrido que se está armando
-def hace(pg, it, ph, dest, rc=None):
+def hace(pg, it, ph, dest, rc=None, red=False):
     k = int(re.sub(r'\D', '', it['slug'][-4:]) or 0) % 3 + 1; off = FIN; tour = None; voz = False
     if rc:
         if rc['m'] in ('0', '1', '2', '3'): k = int(rc['m'])
@@ -76,19 +77,20 @@ def hace(pg, it, ph, dest, rc=None):
             bar = 240000 / VEL[k]; E = max(1, int((tf + 900) // bar)) * bar
             if E >= tf - 300 or E + 300 < 2700: off = E - tf
             else: tf, off = E + 300, -300
-        tour = {'n': n, 'tf': tf}; T = pg.evaluate(ARMA, [DIB, it, [], 3300, tour])
+        tour = {'n': n, 'tf': tf}; T = pg.evaluate(ARMA, [DIB, it, [], 3300, tour, red])
     else:
         bar = 240000 / VEL[k]; n = len(ph)
         tf = max(1, round((200 + n * 3300 + FIN) / bar)) * bar - FIN  # las fotos se ajustan para que la música termine en un compás completo
-        T = pg.evaluate(ARMA, [DIB, it, ph, (tf - 200) / n, None])
+        T = pg.evaluate(ARMA, [DIB, it, ph, (tf - 200) / n, None, red])
     N = int(T / 1000 * 30)
     raw = os.path.join(dest, 's.raw'); open(raw, 'wb').write(base64.b64decode(pg.evaluate(SONIDO, [k, VEL.get(k, 0), tf / 1000, T / 1000, CLIC / 1000, off / 1000, voz])))
-    ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', raw, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '25', '-maxrate', '3500k', '-bufsize', '7000k', '-pix_fmt', 'yuv420p', '-g', '60', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', os.path.join(dest, 'video.mp4')], stdin=subprocess.PIPE)
+    ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', raw, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '25', '-maxrate', '3500k', '-bufsize', '7000k', '-pix_fmt', 'yuv420p', '-g', '60', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', os.path.join(dest, 'redes.mp4' if red else 'video.mp4')], stdin=subprocess.PIPE)
     for a in range(0, N, 10):
         for d in pg.evaluate("async([a,b])=>{const o=[];for(let i=a;i<b;i++)o.push(await V.cuadro(i*1000/30));return o}", [a, min(N, a + 10)]): ff.stdin.write(base64.b64decode(d))
     ff.stdin.close()
     if ff.wait(): raise RuntimeError('ffmpeg')
-    open(os.path.join(dest, 'portada.jpg'), 'wb').write(base64.b64decode(pg.evaluate('V.cuadro(2600,.8)'))); os.remove(raw)
+    if not red: open(os.path.join(dest, 'portada.jpg'), 'wb').write(base64.b64decode(pg.evaluate('V.cuadro(2600,.8)')))
+    os.remove(raw)
     return round(T / 1000, 1)
 
 def pone(pg, it, v, solo_ver=False):
@@ -166,6 +168,21 @@ def main():
                 ok = sube('Video: ' + it['titulo'] + ' (' + s[-4:] + ')', nuevo); print(('hecho (recorrido):' if rc else 'hecho:') if ok else 'cambió mientras tanto:', s, d, 's', os.path.getsize(os.path.join(tmp, 'video.mp4')) // 1024, 'KB en', round(time.time() - t0), 's', flush=True); shutil.rmtree(tmp)
                 if ok: hechos += 1; cambios = True; publica()
             except Exception as e: fallas += 1; print('FALLA', s, repr(e)[:400], flush=True)
+        # Segunda vuelta: el de historias y reels (redes.mp4 + rk y rt en videos.json). No toca la ficha
+        for it in sorted(activos(), key=lambda x: str(x.get('actualizado') or ''), reverse=True):
+            s = it['slug']
+            if SOLO and s != SOLO: continue
+            try:
+                ph = fotos(s); rc = recorrido(s); v = lee('videos.json', {'items': {}})['items'].get(s); k = clave(it, ph, rc, True)
+                if not v or (not ph and not rc) or v.get('rk') == k: continue
+                t0 = time.time(); tmp = tempfile.mkdtemp(); hace(pg, it, ph, tmp, rc, True); t = format36(int(time.time() * 1000))
+                def redes():
+                    a = next((x for x in activos() if x['slug'] == s), None); V = lee('videos.json', {'v': 1, 'items': {}})
+                    if not a or s not in V['items'] or clave(a, fotos(s), recorrido(s), True) != k: return False
+                    shutil.copy(os.path.join(tmp, 'redes.mp4'), os.path.join(REPO, s, 'video')); V['items'][s].update(rk=k, rt=t); guarda(V)
+                ok = sube('Video para redes: ' + it['titulo'] + ' (' + s[-4:] + ')', redes); print('redes:' if ok else 'cambió mientras tanto:', s, os.path.getsize(os.path.join(tmp, 'redes.mp4')) // 1024, 'KB en', round(time.time() - t0), 's', flush=True); shutil.rmtree(tmp)
+                if ok: hechos += 1; cambios = True; publica()
+            except Exception as e: fallas += 1; print('FALLA redes', s, repr(e)[:400], flush=True)
         if cambios: publica(True)
         print('listo:', hechos, 'videos,', fallas, 'fallas'); sys.exit(1 if fallas else 0)
 def format36(n):
