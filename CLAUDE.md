@@ -178,3 +178,4 @@ _Enviado desde www.mhfinancecr.com_
 - Viñetas: **solo «•»** en todos los mensajes de WhatsApp (busco, visita y propietario). ♦️ y los emojis llegan dañados (�) en WhatsApp de Mac: comprobado por Mario el 23 dic 2026.
 - En venta, nombre opcional («*MIS DATOS*»). El enlace termina en `?alquiler` o `?compra`. `coloCanvas` = portada «Busco algo parecido a esta propiedad» con la foto en un marco al lado.
 - En compra (2.12.3), bloque opcional «*FORMA DE COMPRA*» después de «LO QUE BUSCO»: «• *Compra:* De contado | Con crédito ya precalificado | Con crédito, necesito precalificar» y «• *Prima:* Sí, completa | Sí, una parte | Todavía no» (no se pregunta si es de contado).
+- Mascotas (2.12.4, solo «Busco algo parecido» de alquiler): casillas Perro / Gato / Otra que se pueden marcar juntas; detalle solo de lo marcado. Mensaje: «• *Mascotas:* 2 perros (raza: labrador; tamaño: grande), 1 gato, 1 conejo» o «No».
