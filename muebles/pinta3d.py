@@ -11,7 +11,7 @@ for m in(PARED,PISO,TECHO): m.node_tree.nodes['Principled BSDF'].inputs['Specula
 x0,x1,y0,y1=A['caja']; plano([(x0,y0,0),(x1,y0,0),(x1,y1,0),(x0,y1,0)],PISO); plano([(x0,y0,TE),(x1,y0,TE),(x1,y1,TE),(x0,y1,TE)],TECHO)
 for a,b in(((x0,y1),(x1,y1)),((x0,y0),(x0,y1)),((x1,y0),(x1,y1)),((x0,y0),(x1,y0))): plano([(*a,0),(*b,0),(*b,TE),(*a,TE)],PARED)
 for e in A['puestos']: # la pared real que queda detrás del mueble
-    if e['n'] in('sofa','tv','cama','refri','estufa','lavadora','escritorio','librero','cuadros','planta'):
+    if e['n'] in('sofa','tv','cama','refri','estufa','lavadora','escritorio','librero','cuadros'):
         fx,fy=math.cos(e['a']),math.sin(e['a']); d=e['p']/2+.012; q=e['w']/2+.7; c=(e['x']-fx*d,e['y']-fy*d); plano([(c[0]-fy*-q,c[1]+fx*-q,0),(c[0]-fy*q,c[1]+fx*q,0),(c[0]-fy*q,c[1]+fx*q,TE),(c[0]-fy*-q,c[1]+fx*-q,TE)],PARED)
 for l in A['luces']:
     if l['t']=='foco': q=D.lights.new('f','POINT'); q.shadow_soft_size=.09

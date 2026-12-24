@@ -64,6 +64,7 @@ def escoge(slug,ph,log=print,hab=0,no=()):
         q=[(prueba(i,'cuarto')-.004*i,i) for g in tan for i in g]; q=[x for x in q if x[0]>.16]
         if q: n,i=max(q); [R.pop(j,None) for g in tan if i in g for j in g]; R[i]=('cuarto',round(float(n),2))
     for tipo,cand,mn in(('sala',[i for i in med if P[i]['sala']>.6 and K[i]=='sala'],.28),('cocina',[i for i in med if i not in R and K[i]!='cuarto' and P[i]['lavado']<.3 and (P[i]['cocina']>.3 or (med[i][4]>.03 and P[i]['cocina']>.02))],.10)):
+        if tipo=='cocina' and any(v[0]=='sala' and med[i][4]>.012 for i,v in R.items()): continue  # la sala escogida ya deja ver la cocina: no mostrarla otra vez con otro acomodo
         q=[(prueba(i,tipo)-.004*i,i) for i in cand if i not in R]; q=[x for x in q if x[0]>mn]
         if q: n,i=max(q); R[i]=(tipo,round(float(n),2))
     log('  ',slug[-4:],'fotos',len(ph),'con muebles',muebles,'cuartos',[[int(ph[i].split('-')[-1].split('.')[0]) for i in g] for g in tan],'→',{ph[i].split('-')[-1]:v for i,v in R.items()}); MED.clear(); MED.update({i:med[i][:3] for i in R}); global _c; _c=ojo._m=Q._g=Q._d=None; med.clear(); gc.collect(); return R,K
