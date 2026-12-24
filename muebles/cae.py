@@ -39,8 +39,8 @@ class Lluvia:
         zz=np.array([s.Z[n] for n in s.n]); fr=cv2.GaussianBlur(((d<zz.min()*.7)&(piso<.3)).astype(np.float32),(0,0),2) if len(zz) else 0
         for n in s.S: s.S[n]=1+(s.S[n]-1)*(1-fr)
         s.orden=sorted(s.n,key=lambda n:(n not in ATRAS,ATRAS.index(n) if n in ATRAS else -s.Z[n]))
-        lu=np.mean([float((a[...,:3].sum()/3)/max(1.,a[...,3].sum())) for n,(a,_,_) in s.O.items() if n in('sofa','cama','alfombra','escritorio','refri','mesa')] or [1]); 
-        if lu<.03: raise RuntimeError('muebles sin luz')
+        lu=max([float(np.percentile(a[...,:3].max(-1)[a[...,3]>.5],97)) for a,_,_ in s.O.values() if (a[...,3]>.5).sum()>50] or [0])  # lo más claro de cada mueble: una refri negra es normal; todo negro es que faltó luz
+        if lu<.03: raise RuntimeError('muebles sin luz %.3f'%lu)
         s.tiempos(vacio)
     def centro(s,n): a,x,y=s.O[n]; return x+a.shape[1]/2
     def tiempos(s,v):
