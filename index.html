@@ -5556,7 +5556,7 @@ return coloGris(b); }
   function vdFin(D,F){ const m=document.createElement('canvas'); m.width=54; m.height=96; mdFoto(m.getContext('2d'),F[0],0,0,54,96,1.05); // la primera foto, desenfocada (Safari no tiene filtros en el lienzo)
     const h=140, p=document.createElement('canvas'), x=p.getContext('2d'); p.width=1000; p.height=240; mdF(x,700,Math.round(h*.42)); const w=mdWa(x,500,50,h,true), b=document.createElement('canvas'); b.width=Math.ceil(w)+4; b.height=h+4; b.getContext('2d').drawImage(p,500-w/2-2,48,b.width,b.height,0,0,b.width,b.height); const lg=document.createElement('canvas'); lg.width=620; lg.height=666; return {m:m,b:b,lg:lg}; }
   // Logo con un destello que lo cruza: sp de 0 a 1
-  function vdLogo(x,P,X,Y,h,al,sp){ const im=state.logoWhite; if(!im||!im.naturalWidth||al<=0) return; const w=h*im.naturalWidth/im.naturalHeight; let o=im; if(sp>0&&sp<1){ const c=P.lg, g=c.getContext('2d'); g.globalCompositeOperation='source-over'; g.clearRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); g.globalCompositeOperation='source-atop'; const a=-200+sp*(c.width+400), r=g.createLinearGradient(a-150,0,a+150,90); r.addColorStop(0,'rgba(255,77,97,0)'); r.addColorStop(.5,'rgba(255,77,97,.95)'); r.addColorStop(1,'rgba(255,77,97,0)'); g.fillStyle=r; g.fillRect(0,0,c.width,c.height); o=c; }
+  function vdLogo(x,P,X,Y,h,al,sp){ const im=state.logoWhite; if(!im||!im.naturalWidth||al<=0) return; const w=h*im.naturalWidth/im.naturalHeight; let o=im; if(sp>0&&sp<1){ const c=P.lg, g=c.getContext('2d'); g.globalCompositeOperation='source-over'; g.clearRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); g.globalCompositeOperation='source-atop'; g.fillStyle='rgba(29,31,63,'+.26*Math.sin(Math.PI*sp)+')'; g.fillRect(0,0,c.width,c.height); const a=-240+sp*(c.width+480), r=g.createLinearGradient(a-190,0,a+190,110); r.addColorStop(0,'rgba(255,255,255,0)'); r.addColorStop(.5,'rgba(255,255,255,1)'); r.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=r; g.fillRect(0,0,c.width,c.height); o=c; }
     x.save(); x.globalAlpha=Math.min(1,al); x.drawImage(o,X-w/2,Y-h/2,w,h); x.restore(); }
   // Un solo pulso del teléfono, lento (decisión de Mario): sale hacia el frente en 1,2 s y vuelve a quedar plano en 1,5 s
   function vdLatido(t){ const u=t-5200; return u<=0||u>=2800?0:u<1200?vS(u/1200):u<1300?1:1-vS((u-1300)/1500); }
@@ -5578,9 +5578,9 @@ return coloGris(b); }
     x.restore();
     // Cierre: el logo llega grande con su destello (como en el video de MH Gestión) y se aleja, sin detenerse ni cortar, hasta su lugar final
     const q=t-tf, fin=vS(q/1300); if(fin<=0) return;
-    x.save(); x.globalAlpha=fin; x.fillStyle='#14162F'; x.fillRect(0,0,W,H); const k1=Math.sin(q/2600), k2=Math.cos(q/3100); vdLuz(x,160+90*k1,330+60*k2,980,'58,64,140',.55); vdLuz(x,900+110*k2,1720+70*k1,1120,'179,19,46',.62); vdLuz(x,120-60*k2,1900,760,'255,77,97',.16); x.restore();
+    x.save(); x.globalAlpha=fin; x.fillStyle=MD.N; x.fillRect(0,0,W,H); vdLuz(x,540,560,900,'70,76,150',.34); x.restore();
     const en=vE((q-250)/1900), m=(1-Math.cos(Math.PI*Math.max(0,Math.min(1,(q-650)/3150))))/2, h=290*Math.exp(.86*(1-en)+.68*(1-m)), Y=900-400*m, fl=Math.max(0,1-Math.abs(q-1050)/900);
-    if(fl>0){ x.save(); x.globalCompositeOperation='lighter'; vdLuz(x,540,Y,620,'255,120,135',.26*fl); const l=1080*(.25+.85*vE((q-350)/1500)), g=x.createLinearGradient(540-l/2,0,540+l/2,0); g.addColorStop(0,'rgba(255,150,160,0)'); g.addColorStop(.5,'rgba(255,225,228,'+.6*fl+')'); g.addColorStop(1,'rgba(255,150,160,0)'); x.fillStyle=g; x.fillRect(540-l/2,Y-2,l,4); x.restore(); }
+    if(fl>0){ x.save(); x.globalCompositeOperation='lighter'; vdLuz(x,540,Y,620,'255,255,255',.15*fl); const l=1080*(.25+.85*vE((q-350)/1500)), g=x.createLinearGradient(540-l/2,0,540+l/2,0); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(.5,'rgba(255,255,255,'+.7*fl+')'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(540-l/2,Y-2,l,4); x.restore(); }
     vdLogo(x,P,540,Y,h,vS((q-250)/900),(q-1150)/1500);
     vdSube(x,'Agende',860,800,136,'#fff',vE((q-3250)/1100)); vdSube(x,'su visita',996,800,136,MD.P,vE((q-3400)/1100)); vdSube(x,D.nombre||D.zona,1090,600,42,'#D5D7E6',vE((q-3600)/1100));
     vdSube(x,'www.mhfinancecr.com',1420,600,44,'#fff',vE((q-4000)/1100));
@@ -5654,7 +5654,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.14.1 · 24 dic 2026';
+  window.APP_VERSION='Versión 2.14.2 · 24 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
