@@ -33,6 +33,8 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - `uso`: campo «Uso de la propiedad» (`pg-uso`: residencial | comercial | vacío = automático); en automático `usoOf` lo deduce del tipo y el nombre (local, oficina, bodega, consultorio…).
 
 - `tipo`: palabra corta reconocida (`tipoWeb`: Casa, Apartamento, Lote, Local comercial…; vacío si no se reconoce; desde 2.10.2 también «Propiedad con 2 casas» / «Propiedad con 2 apartamentos» para una sola propiedad con varias unidades) para la etiqueta roja «Casa en venta». `tipoPone` lo agrega solo en `propiedades.json` a las fichas publicadas antes.
+- «/ mes» en «Detalle de precio»: `syncOp` lo quita en ventas y lo repone al volver a alquiler (desde 2.10.3).
+- La clase `.warn` está escondida por defecto (avisos de foto y descarga): si se usa en otro elemento, ponerle `display` (así quedó escondido el aviso de canales de Inicio hasta 2.10.3).
 - Metros (`area`, `lot`): siempre leerlos con `mtr()` (entiende «407.69», «1,030.79», «9022 m²»). Nunca quitar los puntos a mano ni usar `parseInt`: así salió 407.69 como 40.769 m² (corregido en 2.9.4).
 
 ## Rótulos con QR
