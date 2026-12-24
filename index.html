@@ -5543,7 +5543,7 @@ return coloGris(b); }
 
   // ---- Video vertical 1080×1920 (sin música: se le pone en Instagram o Facebook)
   // Tiempos (ms). Arranca directo con la propiedad, sin intro (decisión de Mario). seg = cada foto; fx = fundido entre fotos; fin = cierre: logo animado, «Agende su visita» y un pulso del teléfono
-  const VD={ini:200,seg:3300,fx:1300,fin:8300}, VH=1356; // VH = donde empieza la información, sobre la foto
+  const VD={ini:200,seg:3300,fx:1300,fin:8900}, VH=1356; // VH = donde empieza la información, sobre la foto
   function vdTotal(n){ return VD.ini+n*VD.seg+VD.fin; }
   const vE=function(v){ v=Math.max(0,Math.min(1,v)); return 1-Math.pow(1-v,4); }, vS=function(v){ v=Math.max(0,Math.min(1,v)); return v*v*v*(v*(v*6-15)+10); }; // salida suave · entrada y salida suaves
   // Información de abajo, en renglones que entran uno por uno: {c, f:[[y0,y1]…]}
@@ -5559,7 +5559,7 @@ return coloGris(b); }
   function vdLogo(x,P,X,Y,h,al,sp){ const im=state.logoWhite; if(!im||!im.naturalWidth||al<=0) return; const w=h*im.naturalWidth/im.naturalHeight; let o=im; if(sp>0&&sp<1){ const c=P.lg, g=c.getContext('2d'); g.globalCompositeOperation='source-over'; g.clearRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); g.globalCompositeOperation='source-atop'; const a=-200+sp*(c.width+400), r=g.createLinearGradient(a-150,0,a+150,90); r.addColorStop(0,'rgba(255,77,97,0)'); r.addColorStop(.5,'rgba(255,77,97,.95)'); r.addColorStop(1,'rgba(255,77,97,0)'); g.fillStyle=r; g.fillRect(0,0,c.width,c.height); o=c; }
     x.save(); x.globalAlpha=Math.min(1,al); x.drawImage(o,X-w/2,Y-h/2,w,h); x.restore(); }
   // Un solo pulso del teléfono, lento (decisión de Mario): sale hacia el frente en 1,2 s y vuelve a quedar plano en 1,5 s
-  function vdLatido(t){ const u=t-4600; return u<=0||u>=2800?0:u<1200?vS(u/1200):u<1300?1:1-vS((u-1300)/1500); }
+  function vdLatido(t){ const u=t-5200; return u<=0||u>=2800?0:u<1200?vS(u/1200):u<1300?1:1-vS((u-1300)/1500); }
   // Texto que sube desde detrás de un borde, como en las presentaciones de Apple; misma letra de la página
   function vdSube(x,t,y,w,s,c,a,mx){ if(!t||a<=0) return; x.save(); x.globalAlpha=Math.min(1,a*1.6); x.textAlign='center'; x.textBaseline='alphabetic'; s=mdFit(x,t,w,s,mx||900); try{ x.letterSpacing=(w>=800?-s*.025:0)+'px'; }catch(e){} x.beginPath(); x.rect(0,y-s*1.05,1080,s*1.38); x.clip(); x.fillStyle=c; x.fillText(t,540,y+(1-a)*s*1.15); x.restore(); try{ x.letterSpacing='0px'; }catch(e){} }
   // Resplandor suave de la marca
@@ -5568,22 +5568,24 @@ return coloGris(b); }
     x.globalAlpha=1; x.fillStyle=MD.N; x.fillRect(0,0,W,H);
     // Fotos: velocidad constante y muy lenta, que no se detiene durante el fundido; una se acerca y la siguiente se aleja
     const foto=function(i,al){ const a=ini(i)-VD.fx, b=ini(i+1)+VD.fx, u=Math.max(0,Math.min(1,(t-a)/(b-a))), z=i%2?1.115-.075*u:1.04+.075*u, d=i%2?1:-1; x.globalAlpha=al; mdFoto(x,F[i],0,0,W,H,z,d*(.13-.26*u),0); x.globalAlpha=1; };
+    const zq=vS((t-tf)/1300); x.save(); if(zq>0){ const z=1+.18*zq; x.translate(W/2,H/2); x.scale(z,z); x.translate(-W/2,-H/2); }
     if(t<tf+VD.fx){ if(D.v){ if(D.todo){ x.save(); x.imageSmoothingQuality='high'; x.drawImage(P.m,-30,-50,W+60,H+100); x.fillStyle='rgba(29,31,63,.55)'; x.fillRect(0,0,W,H); x.restore(); const h=W*D.v.videoHeight/D.v.videoWidth; x.drawImage(D.v,0,Math.max(290,(1300-h)/2+60),W,h); } else mdFoto(x,D.v,0,0,W,H,1); }
       else { let i=Math.max(0,Math.min(n-1,Math.floor((t-VD.ini+VD.fx/2)/VD.seg))), k=i?vS((t-ini(i)+VD.fx/2)/VD.fx):1; if(k<1) foto(i-1,1); foto(i,k); }
       let g=x.createLinearGradient(0,0,0,380); g.addColorStop(0,'rgba(14,15,35,.55)'); g.addColorStop(1,'rgba(14,15,35,0)'); x.fillStyle=g; x.fillRect(0,0,W,380);
       g=x.createLinearGradient(0,1190,0,H); g.addColorStop(0,'rgba(22,24,52,0)'); g.addColorStop(.32,'rgba(22,24,52,.58)'); g.addColorStop(.62,'rgba(22,24,52,.86)'); g.addColorStop(1,'rgba(22,24,52,.95)'); x.fillStyle=g; x.fillRect(0,1190,W,730);
       const e=vS(t/900); x.save(); x.globalAlpha=e; mdEtq(x,D.etq,76,142,70); x.restore(); { const im=state.logoWhite; if(im&&im.naturalWidth){ x.save(); x.globalAlpha=e; x.shadowColor='rgba(14,15,35,.5)'; x.shadowBlur=20; const w=128*im.naturalWidth/im.naturalHeight; x.drawImage(im,1004-w,116,w,128); x.restore(); } }
       pan.f.forEach(function(r,q){ const a=vE((t-350-q*190)/1200); if(a<=0) return; x.globalAlpha=a; x.drawImage(pan.c,0,r[0],W,r[1]-r[0],0,VH+r[0]+(1-a)*46,W,r[1]-r[0]); x.globalAlpha=1; }); }
-    // Cierre: el logo aparece grande con un destello, sube y deja paso a los datos
+    x.restore();
+    // Cierre: el logo llega grande con su destello (como en el video de MH Gestión) y se aleja, sin detenerse ni cortar, hasta su lugar final
     const q=t-tf, fin=vS(q/1300); if(fin<=0) return;
     x.save(); x.globalAlpha=fin; x.fillStyle='#14162F'; x.fillRect(0,0,W,H); const k1=Math.sin(q/2600), k2=Math.cos(q/3100); vdLuz(x,160+90*k1,330+60*k2,980,'58,64,140',.55); vdLuz(x,900+110*k2,1720+70*k1,1120,'179,19,46',.62); vdLuz(x,120-60*k2,1900,760,'255,77,97',.16); x.restore();
-    const en=vE((q-350)/1500), m=vS((q-2050)/1300), h=520*(1.42-.42*en)*(1-m)+290*m, Y=900*(1-m)+500*m, fl=Math.max(0,1-Math.abs(q-1050)/900);
+    const en=vE((q-250)/1900), m=(1-Math.cos(Math.PI*Math.max(0,Math.min(1,(q-650)/3150))))/2, h=290*Math.exp(.86*(1-en)+.68*(1-m)), Y=900-400*m, fl=Math.max(0,1-Math.abs(q-1050)/900);
     if(fl>0){ x.save(); x.globalCompositeOperation='lighter'; vdLuz(x,540,Y,620,'255,120,135',.26*fl); const l=1080*(.25+.85*vE((q-350)/1500)), g=x.createLinearGradient(540-l/2,0,540+l/2,0); g.addColorStop(0,'rgba(255,150,160,0)'); g.addColorStop(.5,'rgba(255,225,228,'+.6*fl+')'); g.addColorStop(1,'rgba(255,150,160,0)'); x.fillStyle=g; x.fillRect(540-l/2,Y-2,l,4); x.restore(); }
-    vdLogo(x,P,540,Y,h,vS((q-350)/800),(q-1050)/1250);
-    vdSube(x,'Agende',860,800,136,'#fff',vE((q-2750)/1100)); vdSube(x,'su visita',996,800,136,MD.P,vE((q-2900)/1100)); vdSube(x,D.nombre||D.zona,1090,600,42,'#D5D7E6',vE((q-3100)/1100));
-    vdSube(x,'www.mhfinancecr.com',1420,600,44,'#fff',vE((q-3500)/1100));
+    vdLogo(x,P,540,Y,h,vS((q-250)/900),(q-1150)/1500);
+    vdSube(x,'Agende',860,800,136,'#fff',vE((q-3250)/1100)); vdSube(x,'su visita',996,800,136,MD.P,vE((q-3400)/1100)); vdSube(x,D.nombre||D.zona,1090,600,42,'#D5D7E6',vE((q-3600)/1100));
+    vdSube(x,'www.mhfinancecr.com',1420,600,44,'#fff',vE((q-4000)/1100));
     // Teléfono: una sola vez crece hacia el frente con sombra y vuelve a su lugar
-    const a=vE((q-3250)/1000), k=q>3900?vdLatido(q):0; if(a>0){ const z=(116/140)*(.92+.08*a)*(1+.34*k), w=P.b.width*z, h2=P.b.height*z, y=1240+(1-a)*30-14*k; x.save(); x.globalAlpha=a; x.shadowColor='rgba(0,0,0,'+(.28+.34*Math.min(1,k))+')'; x.shadowBlur=16+52*k; x.shadowOffsetY=8+34*k; x.drawImage(P.b,540-w/2,y-h2/2,w,h2); x.restore(); }
+    const a=vE((q-3750)/1000), k=q>4700?vdLatido(q):0; if(a>0){ const z=(116/140)*(.92+.08*a)*(1+.34*k), w=P.b.width*z, h2=P.b.height*z, y=1240+(1-a)*30-14*k; x.save(); x.globalAlpha=a; x.shadowColor='rgba(0,0,0,'+(.28+.34*Math.min(1,k))+')'; x.shadowBlur=16+52*k; x.shadowOffsetY=8+34*k; x.drawImage(P.b,540-w/2,y-h2/2,w,h2); x.restore(); }
   }
   const VT_MAX=90, VT_INI=0; // recorrido propio: máximo en segundos y momento en que empieza a correr
   function vdHora(v){ v=Math.max(0,Math.round(v)); return Math.floor(v/60)+':'+('0'+v%60).slice(-2); }
@@ -5652,7 +5654,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.14 · 24 dic 2026';
+  window.APP_VERSION='Versión 2.14.1 · 24 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>

@@ -197,5 +197,5 @@ _Enviado desde www.mhfinancecr.com_
 
 ## Video vertical (desde 2.14; decisiones de Mario)
 - Sin intro: arranca directo con la propiedad a pantalla completa. Información abajo sobre degradado azul (`VH` = 1356), etiqueta y logo arriba, sin barras de avance, movimiento lento y fundidos largos (`VD`).
-- Cierre: logo animado, «Agende su visita» y **un solo pulso lento** del teléfono (`vdLatido`). Letra de la página (Plus Jakarta Sans).
+- Cierre: la última foto se acerca y se disuelve; el logo llega grande con destello (dinámica del video de MH Gestión) y se aleja en un solo movimiento continuo, sin pausa ni corte, hasta su lugar final (`h`, `Y` en `vdCuadro`); luego «Agende su visita» y **un solo pulso lento** del teléfono (`vdLatido`). Letra de la página (Plus Jakarta Sans).
 - `vdAbre` → «Con las fotos» (`vdFotos`) o «Con mi recorrido» (`vtAbre`/`vtGraba`: video del usuario, recorte de 4 a 90 s, sonido opcional por WebAudio, horizontal recortado o completo). Los dos usan `vdCuadro` y `vdGraba`. El video no se guarda ni se sube. El `<video>` tiene que seguir dentro de la página mientras se graba: si se saca, el navegador lo pausa.
