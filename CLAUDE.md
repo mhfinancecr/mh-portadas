@@ -194,4 +194,8 @@ _Enviado desde www.mhfinancecr.com_
 - Video 1080×1920 (`vdAbre`, `vdCuadro`, MediaRecorder; hasta 8 fotos, sin música) y artes de «Vendida»/«Alquilada» (`arAbre`, `arDibuja`: 1080×1080, 1080×1350, 1080×1920; blanco y negro, sin precio ni nombre). Todo se hace en el aparato; no se sube nada. Botones en `#md-hub`.
 - Datos para Google: `ldFicha`, `ldNegocio`, `ldTag` (JSON-LD, solo «Con mis datos»).
 - Opiniones de clientes: tarjeta `c-opi` en Ajustes; escribe `opiniones.json` de mh-fichas. Solo reales y con permiso (casilla obligatoria).
-- Video (2.13.2, decisión de Mario): la foto cubre toda la pantalla, la información va abajo sobre un degradado azul (`VH` = 1240), etiqueta y logo cerca del borde superior y **sin barras de avance**.
+
+## Video vertical (desde 2.14; decisiones de Mario)
+- Sin intro: arranca directo con la propiedad a pantalla completa. Información abajo sobre degradado azul (`VH` = 1356), etiqueta y logo arriba, sin barras de avance, movimiento lento y fundidos largos (`VD`).
+- Cierre: logo animado, «Agende su visita» y **un solo pulso lento** del teléfono (`vdLatido`). Letra de la página (Plus Jakarta Sans).
+- `vdAbre` → «Con las fotos» (`vdFotos`) o «Con mi recorrido» (`vtAbre`/`vtGraba`: video del usuario, recorte de 4 a 90 s, sonido opcional por WebAudio, horizontal recortado o completo). Los dos usan `vdCuadro` y `vdGraba`. El video no se guarda ni se sube. El `<video>` tiene que seguir dentro de la página mientras se graba: si se saca, el navegador lo pausa.
