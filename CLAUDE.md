@@ -99,6 +99,7 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Las fichas viejas la reciben cuando se vuelven a publicar.
 
 ## Solicitar visita (desde 2.4.4, solo alquileres)
+**Desde 2.13 cambió todo (también ventas): ver «Solicitud de visita con portada». Lo de abajo queda como historia.**
 - En fichas «Con mis datos» de alquiler: botón rojo «Solicitar visita» (abre formulario `#svm`/`#svf`: nombre, adultos, niños, mascotas, ingresos, a qué se dedica, día y horario) y botón blanco «Consultar por WhatsApp» (`waInfo`, mensaje libre). Venta y corredores siguen igual.
 - Si la ficha se abre con `#visita` (Linktree de rótulos de alquiler), el formulario se abre solo (desde 2.4.5).
 - `SV_JS` arma el mensaje y abre wa.me; la página no guarda nada. Eventos GA: `abrir_solicitud_visita`, `solicitud_visita`.
@@ -182,3 +183,14 @@ _Enviado desde www.mhfinancecr.com_
 - «¿Dónde la prefiere?» (2.12.5, compra y alquiler): línea «• *La prefiere:* Sin preferencia | En condominio | En residencial privado | Independiente, fuera de condominio» después de «Tipo». Se esconde y no va en local, oficina y bodega. «Casa en condominio» salió de los tipos de este formulario. «En condominio» viene elegido si la propiedad vista lo era.
 - `MHWEB.buscoJS()` (2.12.6) genera `busco.js` de mh-fichas: los mismos formularios (`bpForm`/`BP` con `gen:1`) sin propiedad de referencia. Si se cambia `bpForm` o `BP`, volver a generar ese archivo y las páginas `colocada-*`. Mensaje: «_Búsqueda de propiedad_», sin «LA PROPIEDAD QUE VI», y cierre «_Enviado desde_ https://www.mhfinancecr.com/busco-{comprar|alquilar}/».
 - Mascotas en «Solicitar visita» (2.12.7): mismas casillas (`MASC_H` compartido con `bpForm`; `masc(f)` dentro de `SV_JS`). La línea «• Mascotas:» conserva su nombre, así que MH Gestión la lee igual.
+
+## Solicitud de visita con portada (desde 2.13)
+- `MHWEB.visForm/visCta/visBar/visJS` (código `SV`, `masc`): formulario `#svm`/`#svf` en todas las fichas «Con mis datos». Alquiler = perfil (nombre, personas, mascotas, ingresos, ocupación); venta = nombre + forma de compra y prima opcionales; las dos con día y horario. Nunca en `-c`. `#visita` lo abre solo.
+- Portada del mensaje: carpeta `slug/visita/` = `index.html` (`visPage`, solo vista previa; al abrirla lleva a la ficha) + `portada.jpg` (`visCanvas` = `coloCanvas` con textos `T`). Se publica con la ficha y se borra al cerrar, perder o retirar.
+- Formato FIJO (lo lee MH Gestión, `webParse`): «_Solicitud de visita_», «Hola Mario, quiero visitar esta propiedad para *alquilar|comprar*:», enlace `slug/visita/`, «*LA PROPIEDAD*» («• *Propiedad:* «título» en zona», tipo, «• *Precio:*»), «*MI PERFIL*» o «*MIS DATOS*» + «*FORMA DE COMPRA*», «*CUÁNDO PUEDO*» («• *Preferencia:* día, horario»).
+
+## Fichas por confirmar, video y arte de cierre (desde 2.13)
+- `FV_DIAS` = 60: cuenta desde lo más reciente entre `rec.conf` («Sigue igual») y `pub.contacto.date`. Aviso en Inicio, filtro «Por confirmar» (`_pf='viejas'`) y recuadro `#fv-hub`.
+- Video 1080×1920 (`vdAbre`, `vdCuadro`, MediaRecorder; hasta 8 fotos, sin música) y artes de «Vendida»/«Alquilada» (`arAbre`, `arDibuja`: 1080×1080, 1080×1350, 1080×1920; blanco y negro, sin precio ni nombre). Todo se hace en el aparato; no se sube nada. Botones en `#md-hub`.
+- Datos para Google: `ldFicha`, `ldNegocio`, `ldTag` (JSON-LD, solo «Con mis datos»).
+- Opiniones de clientes: tarjeta `c-opi` en Ajustes; escribe `opiniones.json` de mh-fichas. Solo reales y con permiso (casilla obligatoria).
