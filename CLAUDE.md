@@ -33,7 +33,7 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - `uso`: campo «Uso de la propiedad» (`pg-uso`: residencial | comercial | vacío = automático); en automático `usoOf` lo deduce del tipo y el nombre (local, oficina, bodega, consultorio…).
 
 - `tipo`: palabra corta reconocida (`tipoWeb`: Casa, Apartamento, Lote, Local comercial…; vacío si no se reconoce) para la etiqueta roja «Casa en venta». `tipoPone` lo agrega solo en `propiedades.json` a las fichas publicadas antes.
-- Metros (`area`, `lot`): siempre leerlos con `mtr()` (entiende «407.69», «1,030.79», «9022 m²»). Nunca quitar los puntos a mano ni usar `parseInt`: así salió 407.69 como 40.769 m² (corregido en 2.9.3).
+- Metros (`area`, `lot`): siempre leerlos con `mtr()` (entiende «407.69», «1,030.79», «9022 m²»). Nunca quitar los puntos a mano ni usar `parseInt`: así salió 407.69 como 40.769 m² (corregido en 2.9.4).
 
 ## Rótulos con QR
 - Recuadro «Rótulo con QR» dentro de «Dónde está publicada» (`renderRotulo`, `rtAssign`, `rtRemove`): lee y escribe `rotulos.json` de mh-fichas con la API (`rtRead`/`rtWrite`). Formato: `{"1": "https://www.mhfinancecr.com/slug/", "2": ""}` (las viejas con `mhfinancecr.github.io/mh-fichas/slug/` siguen sirviendo: redirigen y `rtSlugOf` entiende las dos). Un número vacío = rótulo libre. Solo acepta fichas «Con mis datos» publicadas y propiedades disponibles.
