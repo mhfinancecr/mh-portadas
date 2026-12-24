@@ -12,7 +12,7 @@ import base64, hashlib, json, os, posixpath, re, shutil, subprocess, sys, tempfi
 from playwright.sync_api import sync_playwright
 
 DISENO = 1        # el de la página (video.mp4). Mario lo aprobó: no cambiarlo sin que lo pida
-DISENO_REDES = 1  # el de historias y reels (redes.mp4)
+DISENO_REDES = 2  # el de historias y estados (redes.mp4)
 AQUI = os.path.dirname(os.path.abspath(__file__)); APP = os.path.dirname(AQUI)
 REPO = os.path.abspath(sys.argv[1]); LOCAL = '--local' in sys.argv; SOLO = sys.argv[sys.argv.index('--solo') + 1] if '--solo' in sys.argv else ''
 SITIO = 'https://www.mhfinancecr.com/'
@@ -168,7 +168,7 @@ def main():
                 ok = sube('Video: ' + it['titulo'] + ' (' + s[-4:] + ')', nuevo); print(('hecho (recorrido):' if rc else 'hecho:') if ok else 'cambió mientras tanto:', s, d, 's', os.path.getsize(os.path.join(tmp, 'video.mp4')) // 1024, 'KB en', round(time.time() - t0), 's', flush=True); shutil.rmtree(tmp)
                 if ok: hechos += 1; cambios = True; publica()
             except Exception as e: fallas += 1; print('FALLA', s, repr(e)[:400], flush=True)
-        # Segunda vuelta: el de historias y reels (redes.mp4 + rk y rt en videos.json). No toca la ficha
+        # Segunda vuelta: el de historias y estados (redes.mp4 + rk y rt en videos.json). No toca la ficha
         for it in sorted(activos(), key=lambda x: str(x.get('actualizado') or ''), reverse=True):
             s = it['slug']
             if SOLO and s != SOLO: continue
