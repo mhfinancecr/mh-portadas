@@ -2238,7 +2238,7 @@ var MHWEB = (function(){
     bed:'M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 15h18M6 10V7h5v3',
     bath:'M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM6 12V6a2 2 0 0 1 4 0',
     car:'M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2M19 16v2M8 13h.01M16 13h.01',
-    cons:'M3 21h18M5 21V8l7-5 7 5v13M9 12h6M9 16h6', lote:'M3 3h18v18H3zM3 9h18M9 3v18',
+    cons:'M3 21h18M5 21V8l7-5 7 5v13M9 12h6M9 16h6', lote:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 18v-5M12 13a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4z',
     chat:'M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z',
     check:'M5 12l4.5 4.5L19 7', mail:'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 7l9 6 9-6',
     share:'M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13', menu:'M4 7h16M4 12h16M4 17h16'
@@ -2319,7 +2319,7 @@ var MHWEB = (function(){
     var PROV = /^(san jos[eé]|heredia|alajuela|cartago|puntarenas|lim[oó]n|guanacaste)$/i;
     function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     function ic(d,s,sw){ return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="'+(sw||1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'; }
-    var I={pin:'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z',bed:'M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 15h18M6 10V7h5v3',bath:'M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM6 12V6a2 2 0 0 1 4 0',cons:'M3 21h18M5 21V8l7-5 7 5v13M9 12h6M9 16h6',lote:'M3 3h18v18H3zM3 9h18M9 3v18',car:'M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2M19 16v2M8 13h.01M16 13h.01'};
+    var I={pin:'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z',bed:'M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 15h18M6 10V7h5v3',bath:'M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM6 12V6a2 2 0 0 1 4 0',cons:'M3 21h18M5 21V8l7-5 7 5v13M9 12h6M9 16h6',lote:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 18v-5M12 13a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4z',car:'M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2M19 16v2M8 13h.01M16 13h.01'};
     function usd(p){ return p.precio==null?-1:(p.moneda==='CRC'?p.precio/TC:p.precio); }
     function n(x,a,b){ return x+' '+(x===1?a:b); }
     function m2(x){ return String(Math.round(Number(x))).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' m²'; }
@@ -2329,18 +2329,20 @@ var MHWEB = (function(){
     function card(p,sm){
       var hasHab=p.habitaciones!=null, f=[];
       if(!sm){
-        if(hasHab) f.push(ic(I.bed,17)+n(p.habitaciones,'habitación','habitaciones'));
-        if(p.banos!=null) f.push(ic(I.bath,17)+n(p.banos,'baño','baños'));
-        if(p.parqueos>0) f.push(ic(I.car,17)+n(p.parqueos,'parqueo','parqueos'));
-        if(p.construccion>0) f.push(ic(I.cons,17)+'Construcción '+m2(p.construccion));
-        if(p.lote>0) f.push(ic(I.lote,17)+'Lote '+m2(p.lote));
+        // Un solo renglón: ícono y número (la palabra completa va en aria-label). Desde 10.000 m², el lote en hectáreas. Si el lote es el único dato, se escribe «Lote»
+        var it=function(d,v,t){ f.push({h:ic(d,17)+v,t:t}); }, sup=function(x){ return x>=10000?String(Math.round(x/1000)/10).replace('.',',')+' ha':m2(x); };
+        if(hasHab) it(I.bed,p.habitaciones,n(p.habitaciones,'habitación','habitaciones'));
+        if(p.banos!=null) it(I.bath,p.banos,n(p.banos,'baño','baños'));
+        if(p.parqueos>0) it(I.car,p.parqueos,n(p.parqueos,'parqueo','parqueos'));
+        if(p.construccion>0) it(I.cons,m2(p.construccion),'Construcción '+m2(p.construccion));
+        if(p.lote>0) it(I.lote,(f.length?'':'Lote ')+sup(p.lote),'Lote '+m2(p.lote));
       }
       return '<a class="card'+(sm?' sm':'')+'" href="'+esc(p.url)+'">'
         +'<img class="cimg" src="'+esc(p.img)+'" alt="'+esc(p.titulo)+'" loading="lazy" decoding="async"><div class="cgr"></div>'
         +'<div class="ctg"><span class="t-op">'+(p.op==='venta'?'En venta':'En alquiler')+'</span>'+(p.etiqueta&&!sm?'<span class="t-et">'+esc(p.etiqueta)+'</span>':'')+'</div>'
         +'<div class="cb"><p class="cp">'+esc(p.precioTexto||'Consultar')+'<span>'+(p.periodo==='mes'&&p.precioTexto?' / mes':'')+'</span></p><h3>'+esc(p.titulo)+'</h3>'+(sm?'':'<i class="rl"></i>')
         +(sm?'<p class="cl">'+esc(locOf(p))+'</p>':'<p class="cl">'+ic(I.pin,15,2).replace('</svg>','<circle cx="12" cy="9.5" r="2.5"/></svg>').replace('stroke="#FFFFFF"','stroke="#FF4D61"')+esc(locOf(p))+'</p>')
-        +(f.length?'<div class="cf">'+f.map(function(x){ return '<span>'+x+'</span>'; }).join('')+'</div>':'')
+        +(f.length?'<div class="cf">'+f.map(function(x){ return '<span role="img" aria-label="'+x.t+'" title="'+x.t+'">'+x.h+'</span>'; }).join('')+'</div>':'')
         +'</div></a>';
     }
     // Lee las propiedades: primero el índice propiedades.json; si no está, revisa las carpetas en GitHub
@@ -2577,13 +2579,13 @@ var MHWEB = (function(){
     // datos abajo (de abajo hacia arriba)
     var PROV=/^(san jos[eé]|heredia|alajuela|cartago|puntarenas|lim[oó]n|guanacaste)$/i, zp=String(p.zona||'').split(',').map(function(a){return a.trim();}).filter(Boolean); if(zp.length>2&&PROV.test(zp[zp.length-1])) zp.pop();
     var n=function(v,a,b){ return v+' '+(v===1?a:b); }, mil=function(v){ return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' m²'; }, f=[];
-    if(p.habitaciones!=null) f.push([I.bed,n(p.habitaciones,'habitación','habitaciones')]);
-    if(p.banos!=null) f.push([I.bath,n(p.banos,'baño','baños')]);
-    if(p.parqueos>0) f.push([I.car,n(p.parqueos,'parqueo','parqueos')]);
-    if(p.construccion>0) f.push([I.cons,'Construcción '+mil(p.construccion)]);
-    if(p.lote>0) f.push([I.lote,'Lote '+mil(p.lote)]);
+    if(p.habitaciones!=null) f.push([I.bed,String(p.habitaciones)]);
+    if(p.banos!=null) f.push([I.bath,String(p.banos)]);
+    if(p.parqueos>0) f.push([I.car,String(p.parqueos)]);
+    if(p.construccion>0) f.push([I.cons,mil(p.construccion)]);
+    if(p.lote>0) f.push([I.lote,(f.length?'':'Lote ')+(p.lote>=10000?String(Math.round(p.lote/1000)/10).replace('.',',')+' ha':mil(p.lote))]);
     var y=H-50;
-    if(f.length){ var fs=25, an=function(){ x.font='600 '+fs+'px '+F; return f.reduce(function(a,it){ return a+38+x.measureText(it[1]).width+34; },-34); }; while(an()>W-2*L&&fs>17) fs--; var fx=L; f.forEach(function(it){ icon(it[0],fx,y-14,28,'#FFFFFF'); x.fillStyle='#FFFFFF'; x.fillText(it[1],fx+38,y); fx+=38+x.measureText(it[1]).width+34; });
+    if(f.length){ var fs=30, an=function(){ x.font='600 '+fs+'px '+F; return f.reduce(function(a,it){ return a+38+x.measureText(it[1]).width+34; },-34); }; while(an()>W-2*L&&fs>17) fs--; var fx=L; f.forEach(function(it){ icon(it[0],fx,y-14,28,'#FFFFFF'); x.fillStyle='#FFFFFF'; x.fillText(it[1],fx+38,y); fx+=38+x.measureText(it[1]).width+34; });
       y-=40; x.fillStyle='rgba(255,255,255,0.25)'; x.fillRect(L,y,W-2*L,2); y-=36; }
     x.font='500 26px '+F; icon(I.pin,L,y-14,28,'#FF4D61'); x.save(); x.translate(L,y-14); x.scale(28/24,28/24); x.beginPath(); x.arc(12,9.5,2.5,0,7); x.strokeStyle='#FF4D61'; x.lineWidth=1.9; x.stroke(); x.restore();
     x.fillStyle='#E3E4EE'; x.fillText(zp.join(', '),L+38,y); y-=52;
@@ -5264,7 +5266,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.9 · 23 dic 2026';
+  window.APP_VERSION='Versión 2.9.1 · 23 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
