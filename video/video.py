@@ -28,7 +28,14 @@ def ficha(slug): return os.path.join(REPO, slug, 'index.html')
 def fotos(slug):
     m = re.search(r'var P=(\[.*?\]),i=0', open(ficha(slug), encoding='utf8').read()); return [p for p in json.loads(m.group(1)) if isinstance(p, str)][:8] if m else []
 def recorrido(slug):
-    """Recorrido que Mario subió desde la app: slug/video/recorrido.{mp4,webm} + recorrido.json. Sin él, el video se hace con las fotos."""
+    """Primero el recorrido que Mario subió desde la app; si no hay, las imágenes con lluvia de muebles (muebles/muebles.py). Sin ninguno, el video se hace con las fotos."""
+    return propio(slug) or con_muebles(slug)
+def con_muebles(slug):
+    m = lee(slug + '/video/muebles.json'); o = ((lee('muebles.json') or {}).get('items') or {}).get(slug) or {}; f = os.path.join(REPO, slug, 'video', 'muebles.mp4')
+    if not isinstance(m, dict) or not m.get('clips') or o.get('si') is False or not os.path.isfile(f) or not all(os.path.isfile(os.path.join(REPO, slug, p)) for p in m.get('fotos', [])): return None
+    return dict(t=m['t'], voz=False, m='a', f=f, mu=1)
+def propio(slug):
+    """Recorrido que Mario subió desde la app: slug/video/recorrido.{mp4,webm} + recorrido.json"""
     r = lee(slug + '/video/recorrido.json')
     if not isinstance(r, dict) or r.get('ext') not in ('mp4', 'webm') or not re.fullmatch(r'[a-z0-9]{6,12}', str(r.get('t', ''))): return None
     f = os.path.join(REPO, slug, 'video', 'recorrido.' + r['ext']); return dict(t=r['t'], voz=bool(r.get('voz')), m=str(r.get('m', 'a')), f=f) if os.path.isfile(f) else None
@@ -86,7 +93,8 @@ def hace(pg, it, ph, dest, rc=None, red=False):
         T = pg.evaluate(ARMA, [DIB, it, ph, (tf - 200) / n, None, red])
     N = int(T / 1000 * 30)
     raw = os.path.join(dest, 's.raw'); open(raw, 'wb').write(base64.b64decode(pg.evaluate(SONIDO, [k, VEL.get(k, 0), tf / 1000, T / 1000, CLIC / 1000, off / 1000, voz])))
-    ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', raw, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', *(CAL_REDES if red else ['-preset', 'medium', '-crf', '25', '-maxrate', '3500k', '-bufsize', '7000k']), '-pix_fmt', 'yuv420p', '-g', '60', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', os.path.join(dest, 'redes.mp4' if red else 'video.mp4')], stdin=subprocess.PIPE)
+    tope = min(3300, int(15.6e6 * 8 / (T / 1000) / 1000) - 135); cal = [('%dk' % tope) if v == '3300k' else ('%dk' % (2 * tope)) if v == '6600k' else v for v in CAL_REDES]  # menos de 16 MB aunque dure más
+    ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', raw, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', *(cal if red else ['-preset', 'medium', '-crf', '25', '-maxrate', '3500k', '-bufsize', '7000k']), '-pix_fmt', 'yuv420p', '-g', '60', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', os.path.join(dest, 'redes.mp4' if red else 'video.mp4')], stdin=subprocess.PIPE)
     for a in range(0, N, 10):
         for d in pg.evaluate("async([a,b,q])=>{const o=[];for(let i=a;i<b;i++)o.push(await V.cuadro(i*1000/30,q));return o}", [a, min(N, a + 10), .98 if red else .93]): ff.stdin.write(base64.b64decode(d))
     ff.stdin.close()
@@ -162,12 +170,12 @@ def main():
                     a = next((x for x in activos() if x['slug'] == s), None)
                     if not a or clave(a, fotos(s), recorrido(s)) != k: return False  # cambió o se cerró mientras se hacía
                     w = {'k': k, 't': t, 'd': d, 'p': precio(a)}
-                    if rc: w['r'] = rc['t']
+                    if rc: w.update(mu=1) if rc.get('mu') else w.update(r=rc['t'])
                     if pone(pg, a, w) is False: return False
                     q = os.path.join(REPO, s, 'video'); os.makedirs(q, exist_ok=True)
                     for f in ('video.mp4', 'portada.jpg'): shutil.copy(os.path.join(tmp, f), q)
                     V = lee('videos.json', {'v': 1, 'items': {}}); V['items'][s] = w; guarda(V)
-                ok = sube('Video: ' + it['titulo'] + ' (' + s[-4:] + ')', nuevo); print(('hecho (recorrido):' if rc else 'hecho:') if ok else 'cambió mientras tanto:', s, d, 's', os.path.getsize(os.path.join(tmp, 'video.mp4')) // 1024, 'KB en', round(time.time() - t0), 's', flush=True); shutil.rmtree(tmp)
+                ok = sube('Video: ' + it['titulo'] + ' (' + s[-4:] + ')', nuevo); print(('hecho (muebles):' if rc and rc.get('mu') else 'hecho (recorrido):' if rc else 'hecho:') if ok else 'cambió mientras tanto:', s, d, 's', os.path.getsize(os.path.join(tmp, 'video.mp4')) // 1024, 'KB en', round(time.time() - t0), 's', flush=True); shutil.rmtree(tmp)
                 if ok: hechos += 1; cambios = True; publica()
             except Exception as e: fallas += 1; print('FALLA', s, repr(e)[:400], flush=True)
         # Segunda vuelta: el de historias y estados (redes.mp4 + rk y rt en videos.json). No toca la ficha
