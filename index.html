@@ -2380,7 +2380,7 @@ var MHWEB = (function(){
   }
   var MENU_JS = '(function(){var h=document.getElementById("hd"),b=document.getElementById("mbtn");if(!h||!b)return;b.addEventListener("click",function(){var o=h.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});h.querySelectorAll(".mmenu a").forEach(function(a){a.addEventListener("click",function(){h.classList.remove("open");b.setAttribute("aria-expanded","false");});});})();';
   // Enlace «Colocadas» en el menú: aparece solo cuando hay 4 o más negocios cerrados (el mismo texto va en el inicio, el catálogo y /colocadas/)
-  var COLO_NAV = "(function(){fetch(\"/colocadas.json?v=\"+Math.floor(Date.now()/300000)).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){var n=((j&&j.items)||[]).filter(function(p){return p&&p.slug&&p.img;}).length;if(n<4)return;var ac=/^\\/colocadas\\//.test(location.pathname);document.querySelectorAll(\".hd-nav,.mmenu\").forEach(function(v){var c=v.children[1];if(!c)return;var a=document.createElement(\"a\");a.href=\"/colocadas/\";a.textContent=\"Colocadas\";if(v.className.indexOf(\"hd-nav\")>=0){a.className=\"lk\"+(ac?\" on\":\"\");v.style.gap=innerWidth<1320?\"18px\":\"24px\";v.style.fontSize=innerWidth<1320?\"13px\":\"14px\";var w=document.querySelector(\".hd-cta a\");if(w)w.style.whiteSpace=\"nowrap\";}v.insertBefore(a,c.nextSibling);});}).catch(function(){});})();";
+  var COLO_NAV = "(function(){fetch(\"/colocadas.json?v=\"+Math.floor(Date.now()/300000)).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){var n=((j&&j.items)||[]).filter(function(p){return p&&p.slug&&p.img;}).length;if(n<4)return;var ac=/^\\/colocadas\\//.test(location.pathname);document.querySelectorAll(\".hd-nav,.mmenu\").forEach(function(v){var c=v.children[1];if(!c)return;var a=document.createElement(\"a\");a.href=\"/colocadas/\";a.textContent=\"Vendidas y alquiladas\";if(v.className.indexOf(\"hd-nav\")>=0){a.className=\"lk\"+(ac?\" on\":\"\");v.style.whiteSpace=\"nowrap\";v.style.gap=innerWidth<1180?\"13px\":innerWidth<1320?\"18px\":\"24px\";v.style.fontSize=innerWidth<1180?\"12px\":innerWidth<1320?\"13px\":\"14px\";var w=document.querySelector(\".hd-cta a\");if(w)w.style.whiteSpace=\"nowrap\";}v.insertBefore(a,c.nextSibling);});}).catch(function(){});})();";
   MENU_JS += COLO_NAV;
   function footer(R,o){
     o=o||{}; var H=o.home?'':R;
@@ -5431,7 +5431,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.12 · 23 dic 2026';
+  window.APP_VERSION='Versión 2.12.1 · 23 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
