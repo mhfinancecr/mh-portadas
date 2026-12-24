@@ -44,7 +44,7 @@ ARMA = r"""async([cod,it,P,seg])=>{ for(const w of [500,600,700,800]) await docu
  [['habitaciones',I.bed],['banos',I.bath],['parqueos',I.car]].forEach(a=>{ if(D0[a[0]]) sp.push([a[1],String(D0[a[0]]),'']); }); if(D0.construccion) sp.push([I.cons,mil(D0.construccion),'']); if(D0.lote) sp.push([I.lote,mil(D0.lote),'']);
  const D={op:D0.op,etq:(D0.tipo?D0.tipo+' en ':'En ')+(D0.op==='venta'?'venta':'alquiler'),zona:MHWEB.coZ(D0),nombre:D0.titulo,precio:D0.precioTexto,mes:D0.periodo==='mes'&&/\\d/.test(D0.precioTexto||''),sp};
  const F=[]; for(const u of P){ const im=new Image(); im.src='/f/'+D0.slug+'/'+u; await im.decode(); const q=Math.min(1,2600/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*q); c.height=Math.round(im.height*q); c.getContext('2d').drawImage(im,0,0,c.width,c.height); F.push(c); }
- const pan=vdPanel(D), fin=vdFin(D,F), c=document.createElement('canvas'); c.width=1080; c.height=1920; const x=c.getContext('2d'); return {og:()=>MHWEB.ogCanvas(F[0],D0,state.logoWhite,true).toDataURL('image/jpeg',.84).split(',')[1],total:vdTotal(F.length),cuadro:(t,q)=>{ vdCuadro(x,F,D,pan,fin,t); return c.toDataURL('image/jpeg',q||.93).split(',')[1]; }}; })()`))(MHWEB,{logoWhite:LG.white},()=>'',it,P); return V.total; }"""
+ const pan=vdPanel(D), fin=vdFin(D,F), c=document.createElement('canvas'); c.width=1080; c.height=1920; const x=c.getContext('2d'); return {total:vdTotal(F.length),cuadro:(t,q)=>{ vdCuadro(x,F,D,pan,fin,t); return c.toDataURL('image/jpeg',q||.93).split(',')[1]; }}; })()`))(MHWEB,{logoWhite:LG.white},()=>'',it,P); return V.total; }"""
 # La misma mezcla de vdSonido, fuera de línea
 SONIDO = r"""async([k,vel,tf,T,clic,fin])=>{ const ac=new OfflineAudioContext(2,Math.ceil(T*44100),44100), de=async u=>ac.decodeAudioData(await (await fetch('/a/'+u)).arrayBuffer()), [m,n,b,c,w]=await Promise.all(['pista-'+k+'.mp3','final-'+k+'.mp3','timbre.mp3','clic.wav','mensaje.mp3'].map(de));
  const gm=ac.createGain(), go=ac.createGain(); gm.connect(ac.destination); go.connect(ac.destination); const toca=(x,v,s,t)=>{ const q=ac.createBufferSource(), g=ac.createGain(); q.buffer=x; g.gain.value=v; q.connect(g); g.connect(s); q.start(t); };
@@ -62,16 +62,16 @@ def hace(pg, it, ph, dest):
         for d in pg.evaluate("([a,b])=>{const o=[];for(let i=a;i<b;i++)o.push(V.cuadro(i*1000/30));return o}", [a, min(N, a + 10)]): ff.stdin.write(base64.b64decode(d))
     ff.stdin.close()
     if ff.wait(): raise RuntimeError('ffmpeg')
-    open(os.path.join(dest, 'portada.jpg'), 'wb').write(base64.b64decode(pg.evaluate('V.cuadro(2600,.8)'))); open(os.path.join(dest, 'og.jpg'), 'wb').write(base64.b64decode(pg.evaluate('V.og()'))); os.remove(raw)
+    open(os.path.join(dest, 'portada.jpg'), 'wb').write(base64.b64decode(pg.evaluate('V.cuadro(2600,.8)'))); os.remove(raw)
     return round(T / 1000, 1)
 
-def pone(pg, it, v):
+def pone(pg, it, v, solo_ver=False):
     f = ficha(it['slug']); h = open(f, encoding='utf8').read()
     if 'name="mh-estado"' in h: return False
-    url = SITIO + it['slug'] + '/'; o = pg.evaluate('([h,v])=>MHWEB.ponVideo(h,v)', [h, dict(t=v['t'], d=v['d'], titulo=it.get('titulo') or '', url=url, og=url + 'video/og.jpg?v=' + v['t'])])
+    url = SITIO + it['slug'] + '/'; o = pg.evaluate('([h,v])=>MHWEB.ponVideo(h,v)', [h, dict(t=v['t'], d=v['d'], titulo=it.get('titulo') or '', url=url)])
     if '<!--mhv-->' not in o: raise RuntimeError('la ficha no tiene dónde poner el video')
+    if solo_ver: return o == h
     open(f, 'w', encoding='utf8').write(o); return True
-def puesto(slug, v): return ('video/video.mp4?v=' + v['t'] + '"') in open(ficha(slug), encoding='utf8').read()
 def guarda(V):
     V['items'] = dict(sorted(V['items'].items())); json.dump({'v': 1, 'items': V['items']}, open(os.path.join(REPO, 'videos.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 def al_dia():
@@ -122,9 +122,9 @@ def main():
                 if not ph: print('sin fotos:', s); continue
                 k = clave(it, ph)
                 if v and v['k'] == k:
-                    if puesto(s, v): continue
+                    if pone(pg, it, v, True): continue
                     def otra():
-                        a = next((x for x in activos() if x['slug'] == s), None); w = lee('videos.json')['items'].get(s); return False if not a or not w or puesto(s, w) else pone(pg, a, w)
+                        a = next((x for x in activos() if x['slug'] == s), None); w = lee('videos.json')['items'].get(s); return False if not a or not w or pone(pg, a, w, True) else pone(pg, a, w)
                     if sube('Volver a poner el video: ' + it['titulo'], otra): cambios = True; print('puesto otra vez:', s, flush=True)
                     continue
                 t0 = time.time(); tmp = tempfile.mkdtemp(); d = hace(pg, it, ph, tmp); t = format36(int(time.time() * 1000))
@@ -134,7 +134,7 @@ def main():
                     w = {'k': k, 't': t, 'd': d, 'p': precio(a)}
                     if pone(pg, a, w) is False: return False
                     q = os.path.join(REPO, s, 'video'); os.makedirs(q, exist_ok=True)
-                    for f in ('video.mp4', 'portada.jpg', 'og.jpg'): shutil.copy(os.path.join(tmp, f), q)
+                    for f in ('video.mp4', 'portada.jpg'): shutil.copy(os.path.join(tmp, f), q)
                     V = lee('videos.json', {'v': 1, 'items': {}}); V['items'][s] = w; guarda(V)
                 ok = sube('Video: ' + it['titulo'] + ' (' + s[-4:] + ')', nuevo); print('hecho:' if ok else 'cambió mientras tanto:', s, d, 's', os.path.getsize(os.path.join(tmp, 'video.mp4')) // 1024, 'KB en', round(time.time() - t0), 's', flush=True); shutil.rmtree(tmp)
                 if ok: hechos += 1; cambios = True; publica()
