@@ -123,3 +123,7 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - `coloPide`: lee de mh-respaldos `colocar/<clave>.dat` (cifrado con `MHB.enc`; lo escribe MH Gestión): `{v:1,k,op,tipo,zona,fecha,foto}` o `{v:1,k,quitar:true}`. Publica `colocada-<clave>/` + `colocadas.json` y borra el encargo. No cambiar el formato sin actualizar MH Gestión (`coEnvia`).
 - `coloCuenta`: mantiene `sumados` en `colocadas.json` (una clave por propiedad y ciclo cerrado). `base:{n,at}` se escribe en Ajustes → «Negocios cerrados en la página». `coloEsc` conserva los campos que no conoce.
 - Las tarjetas (`RT.card`) y la imagen para compartir (`ogCanvas`) muestran habitaciones, baños, parqueos, construcción y lote en un solo renglón, solo con ícono y número (desde 2.9.1; lote desde 10.000 m² en hectáreas; «Lote» escrito solo si es el único dato). `RT` está copiado en el inicio, el catálogo y `/colocadas/`.
+
+## ¿De quién es la propiedad? (desde 2.10)
+- Campos `pg-coloc` (vacío | propia | comp | colega) y `pg-corredor`. **Dato privado**: no ponerlo nunca en fichas, portadas, PDF, textos, `propiedades.json` ni `sync.dat`.
+- Va cifrado a mh-respaldos: `corredores/portadas-<aparato>.dat` = `MHB.enc({v:1,o:{id:{co,cr,u}}})` (`crrSube`; `u` = `rec.coU`, solo si Mario lo cambió aquí). MH Gestión lo aplica al pipeline. `crrLee` lee `corredores/gestion-<aparato>.dat` = `{v:1,n:[nombres],p:{id:{co,cr}}}`: sugerencias y relleno de lo que esté sin indicar. No cambiar el formato en un solo lado.
