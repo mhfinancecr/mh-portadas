@@ -39,7 +39,7 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 
 ## Rótulos con QR
 - Recuadro «Rótulo con QR» dentro de «Dónde está publicada» (`renderRotulo`, `rtAssign`, `rtRemove`): lee y escribe `rotulos.json` de mh-fichas con la API (`rtRead`/`rtWrite`). Formato: `{"1": "https://www.mhfinancecr.com/slug/", "2": ""}` (las viejas con `mhfinancecr.github.io/mh-fichas/slug/` siguen sirviendo: redirigen y `rtSlugOf` entiende las dos). Un número vacío = rótulo libre. Solo acepta fichas «Con mis datos» publicadas y propiedades disponibles.
-- Cada rótulo impreso tiene un QR fijo hacia `https://mhfinancecr.github.io/qr/?r=NÚMERO`; lo que cambia es la asignación en rotulos.json.
+- Cada rótulo impreso tiene un QR fijo hacia `https://mhfinancecr.github.io/qr/?r=NÚMERO`; lo que cambia es la asignación en rotulos.json. Desde el 24 dic 2026 el QR abre la ficha de una vez (sin tarjeta intermedia), con cualquier número.
 
 ## Respaldo automático en la nube (desde 1.10)
 - `MHB` (librería compartida con MH Gestión) + `pbBackup`/`pbRestore`/`pbAuto`. Repositorio PRIVADO `mhfinancecr/mh-respaldos`, llave aparte en localStorage `mh_bk_gh` (no la de mh-fichas).
