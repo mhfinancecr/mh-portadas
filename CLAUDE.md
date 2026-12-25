@@ -227,4 +227,4 @@ _Enviado desde www.mhfinancecr.com_
 
 ## Etiquetas «Recién publicada» y «Rebajado» (desde 2.21)
 - `idxAvisos` (dentro de `idxFiles`) escribe en cada ítem de `propiedades.json`: `desde` = AAAA-MM-DD de la primera publicación (no en reactivadas ni en las publicadas antes de la 2.21) y `baja` = día en que se publicó con un precio menor (misma operación y moneda; se quita si el precio sube).
-- `aviso(p)` en `RT` decide qué mostrar: «Rebajado» 30 días, «Recién publicada» 15. Si Mario ya puso a mano una etiqueta de rebaja, no se repite. No dice «Nueva» para que no se entienda recién construida. Mismo código en el inicio, el catálogo y `/colocadas/`; en la ficha va en `#avi`.
+- `aviso(p)` en `RT` decide qué mostrar: «Rebajado» 30 días, «Recién publicada» 7 (decisión de Mario). Si Mario ya puso a mano una etiqueta de rebaja, no se repite. No dice «Nueva» para que no se entienda recién construida. Mismo código en el inicio, el catálogo y `/colocadas/`; en la ficha va en `#avi`.
