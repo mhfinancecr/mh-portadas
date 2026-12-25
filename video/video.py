@@ -164,6 +164,42 @@ def publica(fuerza=False):
     if LOCAL or not os.environ.get('GITHUB_REPOSITORY') or (not fuerza and time.time() - _pub < 480): return
     _pub = time.time(); r = subprocess.run(['gh', 'api', '-X', 'POST', 'repos/%s/pages/builds' % os.environ['GITHUB_REPOSITORY']], capture_output=True, text=True); print('  página:', 'en camino' if r.returncode == 0 else r.stderr.strip()[:200], flush=True)
 
+# ---- Videos para historias, fuera de la página (GitHub Pages tiene un límite de 1 GB). Viven en la rama «redes» del mismo repositorio, sin historial:
+# archivo <slug>.<sello>.mp4; videos.json lo anota en `rb`. La app lo baja de raw.githubusercontent.com. Solo se sube el video nuevo: los demás se conservan por su huella.
+RAMA = 'redes'
+def api(m, ruta, datos=None, falta=False):
+    c = ['gh', 'api', '-X', m, 'repos/%s/%s' % (os.environ['GITHUB_REPOSITORY'], ruta)] + (['--input', '-'] if datos is not None else [])
+    for n in range(4):
+        r = subprocess.run(c, input=json.dumps(datos) if datos is not None else None, capture_output=True, text=True)
+        if r.returncode == 0: return json.loads(r.stdout or '{}')
+        if falta and 'HTTP 404' in r.stderr: return None
+        time.sleep(5 + 10 * n)
+    raise RuntimeError('GitHub: ' + r.stderr.strip()[:200])
+SIN_RAMA = not os.environ.get('GITHUB_REPOSITORY')  # pruebas en una computadora
+def rama():
+    if not api('GET', 'git/matching-refs/heads/' + RAMA): return {}
+    t = api('GET', 'git/trees/%s?recursive=1' % RAMA)
+    return {x['path']: x['sha'] for x in t['tree'] if x['type'] == 'blob'}
+def rama_pone(T, msg):
+    if not T: return  # nunca dejar la rama vacía
+    t = api('POST', 'git/trees', {'tree': [{'path': p, 'mode': '100644', 'type': 'blob', 'sha': h} for p, h in sorted(T.items())]})
+    c = api('POST', 'git/commits', {'message': msg, 'tree': t['sha'], 'parents': []})
+    if api('GET', 'git/matching-refs/heads/' + RAMA): api('PATCH', 'git/refs/heads/' + RAMA, {'sha': c['sha'], 'force': True})
+    else: api('POST', 'git/refs', {'ref': 'refs/heads/' + RAMA, 'sha': c['sha']})
+def rama_sube(slug, t, archivo):
+    n = '%s.%s.mp4' % (slug, t)
+    if SIN_RAMA: return n
+    h = api('POST', 'git/blobs', {'content': base64.b64encode(open(archivo, 'rb').read()).decode(), 'encoding': 'base64'})['sha']
+    T = rama(); T[n] = h; rama_pone(T, 'Videos para historias'); return n  # el anterior se borra después, en rama_limpia
+def rama_limpia():
+    """Borra de la rama lo que videos.json ya no usa (propiedades cerradas y versiones viejas)."""
+    if SIN_RAMA: return
+    U = {s: v.get('rb') for s, v in lee('videos.json', {'items': {}})['items'].items()}; T = rama(); hace1h = time.time() - 3600
+    def queda(p):
+        a = U.get(p.rsplit('.', 2)[0]); return a == p or (a and int(a.rsplit('.', 2)[1], 36) / 1000 > hace1h)  # el anterior aguanta una hora: la app puede tener la lista vieja
+    Q = {p: h for p, h in T.items() if queda(p)}
+    if Q and len(Q) != len(T): rama_pone(Q, 'Videos para historias'); print('historias viejas quitadas:', len(T) - len(Q), flush=True)
+
 def main():
     with sync_playwright() as p:
         b = p.chromium.launch(); pg = b.new_page()
@@ -204,27 +240,42 @@ def main():
                     w = {'k': k, 't': t, 'd': d, 'p': precio(a)}
                     if rc: w['r'] = rc['t']
                     if pone(pg, a, w) is False: return False
+                    w.update({x: y for x, y in (lee('videos.json', {'items': {}})['items'].get(s) or {}).items() if x in ('rk', 'rt', 'rb')})  # el de historias sigue disponible mientras se rehace
                     q = os.path.join(REPO, s, 'video'); os.makedirs(q, exist_ok=True)
                     for f in ('video.mp4', 'portada.jpg'): shutil.copy(os.path.join(tmp, f), q)
                     V = lee('videos.json', {'v': 1, 'items': {}}); V['items'][s] = w; guarda(V)
                 ok = sube('Video: ' + it['titulo'] + ' (' + s[-4:] + ')', nuevo); print(('hecho (recorrido):' if rc else 'hecho:') if ok else 'cambió mientras tanto:', s, d, 's', os.path.getsize(os.path.join(tmp, 'video.mp4')) // 1024, 'KB en', round(time.time() - t0), 's', flush=True); shutil.rmtree(tmp)
                 if ok: hechos += 1; cambios = True; publica()
             except Exception as e: fallas += 1; print('FALLA', s, repr(e)[:400], flush=True)
-        # Segunda vuelta: el de historias y estados (redes.mp4 + rk y rt en videos.json). No toca la ficha
+        # Los que todavía están dentro de la página pasan a la rama «redes», sin volver a hacerlos
+        for s, v in sorted(lee('videos.json', {'items': {}})['items'].items()):
+            q = os.path.join(REPO, s, 'video', 'redes.mp4')
+            if v.get('rb') or not v.get('rt') or not os.path.isfile(q): continue
+            try:
+                n = rama_sube(s, v['rt'], q)
+                def pasa():
+                    V = lee('videos.json', {'v': 1, 'items': {}}); w = V['items'].get(s)
+                    if not w or w.get('rt') != v['rt']: return False
+                    w['rb'] = n; guarda(V); os.remove(q)
+                if sube('Video para historias fuera de la página: ' + s[-4:], pasa): cambios = True; print('pasado a la rama:', s, flush=True)
+            except Exception as e: fallas += 1; print('FALLA rama', s, repr(e)[:400], flush=True)
+        # Segunda vuelta: el de historias y estados (rama «redes» + rk, rt y rb en videos.json). No toca la ficha
         for it in sorted(activos(), key=lambda x: str(x.get('actualizado') or ''), reverse=True):
             s = it['slug']
             if SOLO and s != SOLO: continue
             try:
                 ph = fotos(s); rc = recorrido(s); v = lee('videos.json', {'items': {}})['items'].get(s); k = clave(it, ph, rc, True)
                 if not v or (not ph and not rc) or v.get('rk') == k: continue
-                t0 = time.time(); tmp = tempfile.mkdtemp(); hace(pg, it, ph, tmp, rc, True); t = format36(int(time.time() * 1000))
+                t0 = time.time(); tmp = tempfile.mkdtemp(); hace(pg, it, ph, tmp, rc, True); t = format36(int(time.time() * 1000)); n = rama_sube(s, t, os.path.join(tmp, 'redes.mp4'))
                 def redes():
                     a = next((x for x in activos() if x['slug'] == s), None); V = lee('videos.json', {'v': 1, 'items': {}})
                     if not a or s not in V['items'] or clave(a, fotos(s), recorrido(s), True) != k: return False
-                    shutil.copy(os.path.join(tmp, 'redes.mp4'), os.path.join(REPO, s, 'video')); V['items'][s].update(rk=k, rt=t); guarda(V)
+                    V['items'][s].update(rk=k, rt=t, rb=n); guarda(V); q = os.path.join(REPO, s, 'video', 'redes.mp4'); os.path.isfile(q) and os.remove(q)
                 ok = sube('Video para redes: ' + it['titulo'] + ' (' + s[-4:] + ')', redes); print('redes:' if ok else 'cambió mientras tanto:', s, os.path.getsize(os.path.join(tmp, 'redes.mp4')) // 1024, 'KB en', round(time.time() - t0), 's', flush=True); shutil.rmtree(tmp)
                 if ok: hechos += 1; cambios = True; publica()
             except Exception as e: fallas += 1; print('FALLA redes', s, repr(e)[:400], flush=True)
+        try: rama_limpia()
+        except Exception as e: print('aviso: no se limpió la rama', repr(e)[:200], flush=True)  # se vuelve a intentar la próxima vez
         if cambios: publica(True)
         print('listo:', hechos, 'videos,', fallas, 'fallas'); sys.exit(1 if fallas else 0)
 def format36(n):
