@@ -13,7 +13,7 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 
 ## Orden de la app (desde 1.9)
 - Barra de abajo: Inicio · Propiedades · Rótulos · Ajustes (`tabs` y `goTab` en «Pestañas inferiores»; `GROUP` marca Propiedades como activa en las pantallas de una propiedad).
-- Inicio (`renderHome`): Nueva propiedad, accesos, Linktree y catálogo (`c-links`), pendientes. Propiedades: buscador y filtros (`propFilter`, `_pf`). Una propiedad = pestaña `hub` (`renderHub`): estado y pasos; Portada, Publicación y Ficha son pantallas internas con «‹ Volver a la propiedad» y «Guardar». Rótulos (`renderRotulosTab`, `rtAssignTo`, `rtFree`). El respaldo vive en Ajustes (`c-respaldo`). `fb()` también muestra un aviso flotante.
+- Inicio (`renderHome`): Nueva propiedad, accesos, Linktree y catálogo (`c-links`), pendientes. Propiedades: buscador y filtros (`propFilter`, `_pf`). Una propiedad = pestaña `hub` (`renderHub`): estado y cuatro opciones (desde 2.25, ver «Una sola pantalla para ingresar»). Rótulos (`renderRotulosTab`, `rtAssignTo`, `rtFree`). El respaldo vive en Ajustes (`c-respaldo`). `fb()` también muestra un aviso flotante.
 
 ## Estado del negocio y conexión con MH Gestión (no romper)
 - Cada propiedad tiene `rec.neg = {estado: disponible|cerrada|perdida, ciclo, desde, u}`; selector en la lista de «Mis propiedades» (`setNeg`). Reactivar sube el ciclo.
@@ -243,3 +243,9 @@ _Enviado desde www.mhfinancecr.com_
 - Campo `pg-detalle` debajo del nombre. `nomF(d)` = nombre + detalle: va en la ficha, el catálogo, el PDF, los mensajes, las listas de la app y `sync.dat` (`n`). **En imágenes va solo el nombre** (`d.name`): portadas, video, imagen para compartir y portada de «Solicitar visita».
 - En `propiedades.json`: `titulo` = completo; `nombre` = corto, solo si hay detalle. `video.py` usa `nombre` si existe (la huella no cambia, así que poner el detalle no rehace los videos).
 - `ltDetalle` corrige en el texto propio la línea «Ubicado en piso N». Nunca el número de apartamento: es público.
+
+## Una sola pantalla para ingresar (desde 2.25; pedido de Mario)
+- Lista de la propiedad (`renderHub`): **Información de la propiedad** (`portada`), **Ficha web y PDF** (`ficha`, con el plano adentro), **Videos** (o el arte si está cerrada; si es perdida no sale) y **Canales de publicación** (`canales`, con el rótulo y los textos por red). No volver a separarla en más pantallas.
+- `infoArma()` arma «Información» al abrir moviendo los campos de siempre (mismos `id`, lo guardado no cambia): `c-texto`, `c-fotos`, `c-datos`, `c-mas` («Más opciones», con «Escribir el texto con la app» = `#tx-auto`) y la portada. `goTab('post')` lleva ahí mismo. Ficha y Canales solo abren con la propiedad ya guardada.
+- `txLee(texto)` lee los datos del texto que Mario pega; `txAbre` muestra «Esto leí en tu texto» y solo llena lo que quede marcado (lo vacío viene marcado; lo ya escrito, no). Si algo no se reconoce con seguridad, no se llena: nunca inventar.
+- La primera foto es también la de la portada mientras `pg-fauto`='1' (`covAuto`). «Usar otra foto» la separa; «Usar la foto principal» la devuelve. Las portadas guardadas antes quedan como estaban.
