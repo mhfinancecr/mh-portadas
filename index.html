@@ -3791,7 +3791,14 @@ function sha256_pure(ascii){
   }
   /* ===== Propiedad en blanco (2.26.4): se recupera del respaldo en la nube y, si no está ahí, de su ficha publicada ===== */
   function recVacia(p){ const d=(p&&p.data)||{}, v=function(k){ return !String(d[k]||'').trim(); }; return v('name')&&v('price')&&v('post-output'); }
-  function recupera(p){ return recTrae(p); }
+  function recupera(p){ return recTrae(p).then(txNuevo); }
+  // Texto o datos completados directo en la ficha publicada (mh-texto con «m» = cuándo): se ponen también aquí al abrir la propiedad, para que al publicar no vuelva lo anterior. Una vez por cambio (p.txM)
+  function txNuevo(p){ const c=p&&p.pub&&p.pub.contacto; if(!c||c.oculta||!c.slug||!navigator.onLine||recVacia(p)) return Promise.resolve(p);
+    const lee=fetch('https://raw.githubusercontent.com/'+GH.repoPath().replace(/^\/repos\//,'')+'/main/'+c.slug+'/index.html?v='+Date.now().toString(36)).then(function(r){ return r.ok?r.text():''; }).then(function(h){ const m=/<script type="application\/json" id="mh-texto">([\s\S]*?)<\/script>/.exec(h); return m?JSON.parse(m[1]):null; });
+    return Promise.race([lee,new Promise(function(r){ setTimeout(r,4000,null); })]).then(function(mt){ if(!mt||!mt.m||!mt.t||mt.m<=(p.txM||0)) return p;
+      const N=Object.assign({'post-output':mt.t},mt.d||{}), d=p.data||{}, dif=Object.keys(N).some(function(k){ return String(d[k]||'').trim()!==String(N[k]).trim(); }), si=dif&&((p.updated||0)<=mt.m||confirm('La ficha publicada de «'+nomF(d)+'» tiene información más completa que la guardada aquí. ¿Usar la de la página?'));
+      const q=Object.assign({},p,{txM:mt.m}); if(si){ q.data=Object.assign({},d,N); q.updated=Date.now(); }
+      return DB.put(p.id,q).then(function(){ if(si){ refreshList(); fb('✓ Se pusieron aquí los datos nuevos de la ficha publicada'); return Object.assign({},q,{_n:N}); } return q; }); }).catch(function(){ return p; }); }
   function recTrae(p,slug){
     if(!p) return Promise.resolve(p);
     const d=p.data||{}, v=function(k){ return !String(d[k]||'').trim(); }, toda=recVacia(p);
@@ -6140,7 +6147,7 @@ return coloGris(b); }
   restore();
   if(!loadCfg()){ try{ const o=JSON.parse(localStorage.getItem('mh_portadas_data')||'{}'); if(o['broker-phone']) document.getElementById('broker-phone').value=o['broker-phone']; }catch(e){} saveCfg(); }
   syncOp();
-  refreshList().then(function(){ if(currentId) DB.get('props',currentId).then(recupera).then(function(p){ if(p&&p.id===currentId&&!recVacia(p)&&recVacia({data:snapshot()})){ applySnapshot(p.data); persist(); render(); } showSavedFicha(p); currentPub=(p&&p.pub)||null; showWeb(); loadFcPhotos(p); }).catch(function(){}); });
+  refreshList().then(function(){ if(currentId) DB.get('props',currentId).then(recupera).then(function(p){ if(p&&p.id===currentId&&!recVacia(p)&&recVacia({data:snapshot()})){ applySnapshot(p.data); persist(); render(); } else if(p&&p.id===currentId&&p._n){ Object.keys(p._n).forEach(function(k){ const e=document.getElementById(k); if(e) e.value=p._n[k]; }); persist(); render(); try{ cxDib(); }catch(e){} } showSavedFicha(p); currentPub=(p&&p.pub)||null; showWeb(); loadFcPhotos(p); }).catch(function(){}); });
   DB.get('misc','draft').then(function(r){
     if(r&&r.photo&&!state.photo){ memBlob(r.photo).then(function(pb){ state.photoBlob=pb; blobToImg(pb, function(im){ if(im){ state.photo=im; checkPhoto(); render(); } }); }); }
   }).catch(function(){});
@@ -6152,7 +6159,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.27.4 · 25 dic 2026';
+  window.APP_VERSION='Versión 2.27.5 · 25 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
