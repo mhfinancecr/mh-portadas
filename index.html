@@ -1909,7 +1909,7 @@ const MHTrends = (function () {
     u.etiq=function(){ const h=Math.round(58*k), mx=W-2*L-150*k; let X=L, Y=u.top+18; x.textAlign='left'; x.textBaseline='middle';
       const cl=d.sub==='VENDIDO'||d.sub==='ALQUILADO', venta=/VEND/.test(cl?d.sub:d.status), T=[[cl?(venta?'Vendida':'Alquilada'):(d.tipo?d.tipo+' en ':'En ')+(venta?'venta':'alquiler'),R,'#fff',700,28]]; if(d.sub&&!cl) T.push([String(d.sub).toUpperCase(),'#fff',R,800,24]);
       T.forEach(function(t){ u.font(t[3],Math.round(t[4]*k),.3); const w=x.measureText(t[0]).width+h*.95; if(X>L&&X+w>L+mx){ X=L; Y+=h+12; } rr(X,Y,w,h,h/2); x.fillStyle=t[1]; x.fill(); x.fillStyle=t[2]; x.fillText(t[0],X+h*.475,Y+h/2+1); X+=w+12; }); };
-    u.logo=function(){ const im=d.logoWhite; if(!im||!(im.naturalWidth||im.width)) return; const h=112*k, w=h*(im.naturalWidth||im.width)/(im.naturalHeight||im.height); x.save(); x.shadowColor='rgba(14,15,35,.55)'; x.shadowBlur=22; x.drawImage(im,W-L-w,u.top,w,h); x.restore(); };
+    u.logo=function(){ const im=d.logoWhite; if(!im||!(im.naturalWidth||im.width)) return; const h=134*k, w=h*(im.naturalWidth||im.width)/(im.naturalHeight||im.height); x.save(); x.shadowColor='rgba(14,15,35,.55)'; x.shadowBlur=22; x.drawImage(im,W-L-w,u.top,w,h); x.restore(); };
     // precio, con «/ mes» o el detalle de precio al lado y el precio anterior tachado encima
     const word=!/\d/.test(d.price||''); u.pre=(word?'':(d.currency||''))+(d.price||''); u.suf=(d.priceSuffix||'').trim();
     u.precio=function(y,s,c,c2,old){ const ss=Math.round(38*k); let sw=0; if(u.suf){ u.font(600,ss); sw=x.measureText(u.suf).width+16; } x.textAlign='left'; x.textBaseline='alphabetic';
@@ -5887,7 +5887,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.25.2 · 24 dic 2026';
+  window.APP_VERSION='Versión 2.25.3 · 24 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
