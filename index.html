@@ -3713,10 +3713,11 @@ function sha256_pure(ascii){
     const d=p.data||{}, v=function(k){ return !String(d[k]||'').trim(); }, toda=recVacia(p);
     if(!slug&&!toda&&!(v('post-output')&&(v('name')||v('price')||!(p.fcPhotos||[]).length))) return Promise.resolve(p);
     fb(slug?'Trayendo los datos…':'A esta propiedad le faltan datos: buscándolos…');
-    return recNube(p.id).catch(function(){ return null; }).then(function(b){ return b||recWeb(p,slug); }).catch(function(){ return null; }).then(function(b){
+    return (slug?recWeb(p,slug).catch(function(){ return null; }).then(function(b){ return b||recNube(p.id); }):recNube(p.id).catch(function(){ return null; }).then(function(b){ return b||recWeb(p); })).catch(function(){ return null; }).then(function(b){
       if(!b){ if(slug||toda) fb('No se encontraron los datos. Tocá «Traer los datos de una ficha publicada»'); return p; }
       const data=Object.assign({},d); Object.keys(b.data).forEach(function(k){ if(k!=='currentId'&&(toda||!String(data[k]===undefined?'':data[k]).trim())) data[k]=b.data[k]; });
-      const pub=p.pub||b.pub||null, vis=pub&&['contacto','neutra'].some(function(k){ return pub[k]&&!pub[k].oculta; });
+      let pub=p.pub||b.pub||null; const bc=b.pub&&b.pub.contacto; if(slug&&bc&&!(pub.contacto&&!pub.contacto.oculta&&pubPaths(pub.contacto).length)) pub=Object.assign({},pub,{contacto:bc});
+      const vis=pub&&['contacto','neutra'].some(function(k){ return pub[k]&&!pub[k].oculta; });
       const fotos=((p.fcPhotos||[]).length||vis||!b.fc)?Promise.resolve([]):Promise.all(b.fc.map(recFoto)).then(function(l){ return l.filter(Boolean); });
       return Promise.all([fotos,(p.photo||!b.photo)?null:recFoto(b.photo)]).then(function(r){
         const q=Object.assign({},p,{data:data, updated:Date.now(), thumb:b.thumb||p.thumb||'', pub:pub, canales:p.canales||b.canales||null}); if(r[0].length) q.fcPhotos=r[0]; if(r[1]) q.photo=r[1]; if(!q.neg&&b.neg) q.neg=b.neg;
@@ -3727,7 +3728,7 @@ function sha256_pure(ascii){
   function recFoto(n){ return n?MHB.raw('portadas/fotos/'+n+'.dat').then(function(b){ return MHB.dec(b,syncKey()); }).then(function(x){ return new Blob([x],{type:'image/jpeg'}); }).catch(function(){ return null; }):Promise.resolve(null); }
   function recNube(id){ const pass=syncKey(); if(!pass||!MHB.cfg().token) return Promise.resolve(null);
     return MHB.tree().then(function(cur){ const L=Object.keys(cur).filter(function(x){ return /^portadas\/(?!fotos\/)[^/]+\/\d{4}-\d{2}-\d{2}\.dat$/.test(x); }).sort(function(a,b){ return b.slice(-14).localeCompare(a.slice(-14)); }).slice(0,15);
-      return (function sig(i){ if(i>=L.length) return null; return MHB.raw(L[i]).then(function(b){ return MHB.dec(b,pass); }).then(function(u){ return (JSON.parse(new TextDecoder().decode(u)).props||[]).filter(function(x){ return (x.id===id||(id.length===4&&x.id.slice(-4)===id))&&x.data&&String(x.data.name||'').trim()&&String((x.data.price||'')+(x.data['post-output']||'')).trim(); })[0]; }).catch(function(){ return null; }).then(function(x){ return x||sig(i+1); }); })(0); }); }
+      return (function sig(i){ if(i>=L.length) return null; return MHB.raw(L[i]).then(function(b){ return MHB.dec(b,pass); }).then(function(u){ return (JSON.parse(new TextDecoder().decode(u)).props||[]).filter(function(x){ return (x.id===id||(id.length===4&&x.id.slice(-4)===id))&&x.data&&String(x.data.name||'').trim()&&String(x.data['post-output']||'').trim(); })[0]; }).catch(function(){ return null; }).then(function(x){ return x||sig(i+1); }); })(0); }); }
   function recIdx(){ return fetch('https://raw.githubusercontent.com/'+GH.repoPath().replace(/^\/repos\//,'')+'/main/propiedades.json?v='+Date.now().toString(36)).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(j){ return j.items||[]; }); }
   // «Traer los datos de una ficha publicada»: Mario escoge cuál. Si la propiedad ya está en la lista se llena esa; no se duplica
   function trAbre(){ fb('Buscando tus fichas publicadas…'); recIdx().then(function(L){ qsCierra(); const o=document.createElement('div'); o.id='qs-ov'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
@@ -5311,7 +5312,7 @@ function sha256_pure(ascii){
     const pone=function(b){ return new Promise(function(r){ if(!b){ r(); return; } loadImg(b,function(im){ state.photo=im; checkPhoto(); state.photoZoom=1; state.photoOX=state.photoOY=0; syncCropUI(); fa.value='1'; persist(); render(); r(); }); }); }; window.covAuto=function(antes){ const f=fcPhotos[0]&&fcPhotos[0].orig; if(f&&(!state.photo||(fa.value==='1'&&antes!==undefined&&antes!==f))) return pone(f); return Promise.resolve(); };
     let prim; $('fc-list').addEventListener('click',function(ev){ if(ev.target.closest('[data-rm],[data-mv]')){ prim=fcPhotos[0]&&fcPhotos[0].orig; setTimeout(function(){ covAuto(prim); },0); } },true);
     $('photo').addEventListener('change',function(e){ if(e.target.files[0]) fa.value=''; }); $('cov-1').addEventListener('click',function(){ if(!fcPhotos[0]) fb('Primero agregá las fotos'); else pone(fcPhotos[0].orig).then(function(){ fb('✓ La portada usa la foto principal'); }); });
-    $('tx-lee').addEventListener('click',txAbre); { const t=document.createElement('button'); t.type='button'; t.id='tr-bot'; t.className='ra-v'; t.style.cssText='display:none;width:100%;margin-top:12px;border:2px solid var(--brand)'; t.textContent='Traer los datos de una ficha publicada'; $('tx-lee').parentNode.insertAdjacentElement('afterend',t); t.addEventListener('click',trAbre); trBot(); } }
+    $('tx-lee').addEventListener('click',txAbre); { const t=document.createElement('button'); t.type='button'; t.id='tr-bot'; t.style.cssText='display:none;width:100%;margin-top:12px;padding:14px 12px;font-family:inherit;line-height:1.3;font-weight:600;font-size:16px;color:var(--brand);background:transparent;border:2px solid var(--brand);border-radius:13px'; t.textContent='Traer los datos de una ficha publicada'; $('tx-lee').parentNode.insertAdjacentElement('afterend',t); t.addEventListener('click',trAbre); trBot(); } }
   // Lee los datos del texto completo que pega Mario. Devuelve solo lo que reconoce con seguridad: {status,'pg-tipo',name,'pg-detalle',location,currency,price,beds,baths,parking,area,lot,'fc-mascotas','fc-contrato'}
   function txNum(s){ s=String(s).replace(/[.,]+$/,''); const g=s.match(/^(\d{1,3}(?:[.,]\d{3})+)(?:[.,](\d{1,2}))?$/); if(g) return +(g[1].replace(/[.,]/g,'')+(g[2]?'.'+g[2]:'')); const d=s.match(/^(\d+)(?:[.,](\d{1,2}))?$/); return d?+(d[1]+(d[2]?'.'+d[2]:'')):NaN; }
   function txLee(txt){ const R={}, L=String(txt||'').replace(/\r/g,'').split('\n').map(function(x){ return x.replace(/[*_~]/g,'').replace(/^[^\p{L}\p{N}$₡¢¿]+/u,'').replace(/[‼️!\s]+$/u,'').trim(); }).filter(Boolean), T=L.join('\n'), N=T.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(), nz=function(s){ return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); };
@@ -5967,7 +5968,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.26.5 · 25 dic 2026';
+  window.APP_VERSION='Versión 2.26.6 · 25 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
