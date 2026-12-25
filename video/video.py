@@ -35,7 +35,7 @@ def recorrido(slug):
 def clave(it, ph, rc=None, red=False):
     if rc: ph = ['recorrido', rc['t'], rc['voz'], rc['m']]
     c = ['op', 'tipo', 'titulo', 'zona', 'precioTexto', 'periodo', 'habitaciones', 'banos', 'parqueos', 'construccion', 'lote']
-    return hashlib.sha1(json.dumps([['redes', DISENO_REDES] if red else DISENO, [it.get(k) for k in c], ph], ensure_ascii=False).encode()).hexdigest()[:12]
+    return hashlib.sha1(json.dumps([['redes', DISENO_REDES] if red else DISENO, [(it.get('nombre') or it.get(k)) if k == 'titulo' else it.get(k) for k in c], ph], ensure_ascii=False).encode()).hexdigest()[:12]
 def precio(it): return (it.get('precioTexto') or '') + '|' + it['op']
 
 HTML = open(os.path.join(APP, 'index.html'), encoding='utf8').read()
@@ -51,7 +51,7 @@ PAG = '<!doctype html><meta charset="utf-8"><style>@font-face{font-family:"Plus 
 ARMA = r"""async([cod,it,P,seg,tour,red])=>{ for(const w of [500,600,700,800]) await document.fonts.load(w+' 40px "Plus Jakarta Sans"','Aa₡$'); const LG=window.LGG||(window.LGG=await new Promise(r=>MHTrends.makeLogos(r)));
  window.V=await (new Function('MHWEB','state','num','D0','P','tour','red',cod+`;VD.seg=${seg};return (async()=>{ const I=MHWEB.I, mil=v=>v>=10000?String(Math.round(v/1000)/10).replace('.',',')+' ha':String(Math.round(v)).replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.')+' m²', sp=[];
  [['habitaciones',I.bed],['banos',I.bath],['parqueos',I.car]].forEach(a=>{ if(D0[a[0]]) sp.push([a[1],String(D0[a[0]]),'']); }); if(D0.construccion) sp.push([I.cons,mil(D0.construccion),'']); if(D0.lote) sp.push([I.lote,mil(D0.lote),'']);
- const D={red,op:D0.op,etq:(D0.tipo?D0.tipo+' en ':'En ')+(D0.op==='venta'?'venta':'alquiler'),zona:MHWEB.coZ(D0),nombre:D0.titulo,precio:D0.precioTexto,mes:D0.periodo==='mes'&&/\\d/.test(D0.precioTexto||''),sp};
+ const D={red,op:D0.op,etq:(D0.tipo?D0.tipo+' en ':'En ')+(D0.op==='venta'?'venta':'alquiler'),zona:MHWEB.coZ(D0),nombre:D0.nombre||D0.titulo,precio:D0.precioTexto,mes:D0.periodo==='mes'&&/\\d/.test(D0.precioTexto||''),sp};
  const F=[]; for(const u of P){ const im=new Image(); im.src='/f/'+D0.slug+'/'+u; await im.decode(); const q=Math.min(1,4200/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*q); c.height=Math.round(im.height*q); c.getContext('2d').drawImage(im,0,0,c.width,c.height); F.push(c); }
  let pon=null; if(tour){ const v=document.createElement('canvas'); v.width=v.videoWidth=1080; v.height=v.videoHeight=1920; let ult=-1; pon=async i=>{ i=Math.max(1,Math.min(tour.n,i)); if(i===ult) return; ult=i; const b=await createImageBitmap(await (await fetch('/r/'+String(i).padStart(5,'0')+'.jpg')).blob()); v.getContext('2d').drawImage(b,0,0,1080,1920); b.close(); }; await pon(1); F.splice(0,F.length,v); D.v=v; D.tf=tour.tf; }
  const pan=vdPanel(D), fin=vdFin(D,F), c=document.createElement('canvas'); c.width=1080; c.height=1920; const x=c.getContext('2d'); return {total:tour?tour.tf+VD.fin:vdTotal(F.length),cuadro:async (t,q)=>{ if(pon) await pon(Math.floor(t*.03)+1); vdCuadro(x,F,D,pan,fin,t); return c.toDataURL('image/jpeg',q||.93).split(',')[1]; }}; })()`))(MHWEB,{logoWhite:LG.white},()=>'',it,P,tour,red); return V.total; }"""

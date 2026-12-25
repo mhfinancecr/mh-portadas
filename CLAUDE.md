@@ -238,3 +238,8 @@ _Enviado desde www.mhfinancecr.com_
 - Botón «Distribución (plano)» en `#md-hub` (`plAbre`, solo con ficha «Con mis datos» publicada). `plSube` sube `slug/plano-<sello>.{webp|jpg|svg}`, actualiza `planos.json` de mh-fichas (`{v:1,items:{slug:{f,n}}}`, se lee con la API, no de la página) y pone el botón en la ficha y en su `-c` sin volver a publicarlas. `pubWeb` lee `planos.json` y lo vuelve a poner (`MHWEB.ponPlano`, entre `<!--mhp-->` y `<!--/mhp-->`). Al cerrar se conserva para cuando se reactive; se borra solo con «Quitar el plano».
 - Planos listos por condominio: `planos/lista.json` de mh-fichas (`plLista` lo reconoce por el nombre; `plGrupo`). Para agregar otro condominio basta con sumar un grupo ahí. Los dibujos son propios (medidas sin clóset); no publicar planos originales con logos, nombres o números de catastro.
 - Evento GA: `ver_distribucion`.
+
+## Torre, piso o detalle (desde 2.24; pedido de Mario)
+- Campo `pg-detalle` debajo del nombre. `nomF(d)` = nombre + detalle: va en la ficha, el catálogo, el PDF, los mensajes, las listas de la app y `sync.dat` (`n`). **En imágenes va solo el nombre** (`d.name`): portadas, video, imagen para compartir y portada de «Solicitar visita».
+- En `propiedades.json`: `titulo` = completo; `nombre` = corto, solo si hay detalle. `video.py` usa `nombre` si existe (la huella no cambia, así que poner el detalle no rehace los videos).
+- `ltDetalle` corrige en el texto propio la línea «Ubicado en piso N». Nunca el número de apartamento: es público.
