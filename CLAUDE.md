@@ -97,6 +97,7 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - Desde 2.4.9 mide directo con Google Analytics 4, ID de medición `G-7HG6DTGF34` (gtag.js + `gtag("config")`), sin Tag Manager: el `GTM-M2FTJSJR` de antes no existía en la cuenta de Mario y no medía nada. Propiedad «MH Finance Costa Rica», flujo «Página Web». `GA_ID`/`GA_TAG` en `MHWEB`; `fichaPage` la pone solo en la versión «Con mis datos» (nunca en `-c`).
 - Eventos propios: `clic_whatsapp` (texto, pagina), `clic_correo`, `clic_llamada`. El mismo bloque va al inicio de `<head>` en `mh-fichas/index.html` y `propiedades/index.html`: si cambia, cambiar los tres.
 - Las fichas viejas la reciben cuando se vuelven a publicar.
+- `/no-contar/` (desde 25 dic 2026): al abrirla, ese navegador queda marcado (localStorage `mh_no_contar`) y Analytics no cuenta sus visitas; es para los aparatos de Mario. El trozo que lo revisa va justo antes de `gtag("js"…)` en todas las páginas con Analytics: conservarlo.
 
 ## Solicitar visita (desde 2.4.4, solo alquileres)
 **Desde 2.13 cambió todo (también ventas): ver «Solicitud de visita con portada». Lo de abajo queda como historia.**
