@@ -1914,7 +1914,7 @@ const MHTrends = (function () {
     const word=!/\d/.test(d.price||''); u.pre=(word?'':(d.currency||''))+(d.price||''); u.suf=(d.priceSuffix||'').trim();
     u.precio=function(y,s,c,c2,old){ const ss=Math.round(38*k); let sw=0; if(u.suf){ u.font(600,ss); sw=x.measureText(u.suf).width+16; } x.textAlign='left'; x.textBaseline='alphabetic';
       const junto=sw<(W-2*L)*.45; s=u.fit(u.pre,800,s,W-2*L-(junto?sw:0),-s*.02); x.fillStyle=c; x.fillText(u.pre,L,y); const w=x.measureText(u.pre).width;
-      if(u.suf&&junto){ u.font(600,ss); x.fillStyle=c2; x.fillText(u.suf,L+w+16,y); }
+      if(u.suf&&junto){ x.save(); u.font(600,ss); x.fillStyle=c2; if(x.shadowBlur){ x.shadowColor='rgba(14,15,35,.9)'; x.shadowOffsetY=1; [.55,.3,.12].forEach(function(b){ x.shadowBlur=ss*b; x.fillText(u.suf,L+w+16,y); }); } else x.fillText(u.suf,L+w+16,y); x.restore(); } // sobre la foto: sombra pegada a la letra, para fondos claros
       if(hasOld(d)){ try{ x.letterSpacing='0px'; }catch(e){} struck(oldTxt(d),L+2,y-s*1.02,Math.round(46*k),u.FF,c2,old,'left'); } };
     const PROV=/^(san jos[eé]|heredia|alajuela|cartago|puntarenas|lim[oó]n|guanacaste)$/i, z=String(d.location||'').split(',').map(function(a){ return a.trim(); }).filter(Boolean); if(z.length>2&&PROV.test(z[z.length-1])) z.pop(); u.zona=z.join(', ');
     const mil=function(v){ return v>=10000?String(Math.round(v/1000)/10).replace('.',',')+' ha':String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' m²'; }, sp=[], V=function(v){ v=String(v==null?'':v).trim(); return v==='0'?'':v; };
@@ -1939,18 +1939,16 @@ const MHTrends = (function () {
       x.textBaseline='alphabetic'; if(u.zona){ u.fit(u.zona,500,Math.round(32*k),W-2*L-42*k); x.fillStyle='#E3E4EE'; x.fillText(u.zona,L+42*k,y); u.pin(L-3,y-29*k,36*k,'#FF4D61'); y-=Math.round(58*k); }
       rr(L,y,Math.round(92*k),6,3); x.fillStyle='#fff'; x.fill(); y-=Math.round(26*k);
       if((d.name||'').trim()){ u.fit(d.name,700,Math.round(50*k),W-2*L); x.fillStyle='#fff'; x.fillText(d.name,L,y); y-=Math.round(74*k); }
-      u.precio(y,Math.round(124*k),'#fff','#E3E4EE','#FF4D61');
+      u.precio(y,Math.round(124*k),'#fff','#fff','#FF4D61');
       return { top:y-Math.round((hasOld(d)?170:110)*k), lin:yLin, dat:yDat };
     };
     x.save(); x.globalAlpha=0; const m=cuerpo(); x.restore();
-    const c=function(v){ return Math.max(0,Math.min(1,v/H)); }, N=function(a){ return 'rgba(14,15,35,'+a+')'; };
-    // Arriba, una sombra corta solo para la etiqueta y el logo.
-    const gt=x.createLinearGradient(0,0,0,u.top+Math.round((st?230:170)*k)); gt.addColorStop(0,N(.42)); gt.addColorStop(.55,N(.18)); gt.addColorStop(1,N(0)); x.fillStyle=gt; x.fillRect(0,0,W,u.top+Math.round((st?230:170)*k));
-    // Abajo: empieza justo encima del precio, suave detrás del precio y el nombre, más firme en los datos y el WhatsApp.
-    const g=x.createLinearGradient(0,0,0,H); g.addColorStop(c(m.top),N(0)); g.addColorStop(c(m.top+(m.lin-m.top)*.5),N(.28)); g.addColorStop(c(m.lin),N(.55)); g.addColorStop(c(m.dat),N(.74)); g.addColorStop(1,N(st?.86:.84));
-    x.fillStyle=g; x.fillRect(0,0,W,H);
+    // Capa entre la foto y el texto: el azul de la página web con la misma curva del diseño «Tipográfica», medida según dónde empieza el precio.
+    const N=function(a){ return 'rgba(14,15,35,'+a+')'; }, ht=H*(st?.2:.24), y0=Math.round(m.top-90*k);
+    const gt=x.createLinearGradient(0,0,0,ht); gt.addColorStop(0,N(.52)); gt.addColorStop(.55,N(.22)); gt.addColorStop(1,N(0)); x.fillStyle=gt; x.fillRect(0,0,W,ht);
+    const g=x.createLinearGradient(0,y0,0,H); [[0,0],[.40,.42],[.74,.74],[1,.90]].forEach(function(p){ g.addColorStop(p[0],N(p[1])); }); x.fillStyle=g; x.fillRect(0,y0,W,H-y0);
     u.etiq(); u.logo();
-    x.save(); x.shadowColor='rgba(14,15,35,.55)'; x.shadowBlur=Math.round(18*k); x.shadowOffsetY=2; cuerpo(); x.restore();
+    x.save(); x.shadowColor=N(.7); x.shadowBlur=Math.round(20*k); x.shadowOffsetY=2; cuerpo(); x.restore();
     ctx.restore();
   }
   function dPanel(W,H,d,F){
@@ -5889,7 +5887,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.25.1 · 24 dic 2026';
+  window.APP_VERSION='Versión 2.25.2 · 24 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
