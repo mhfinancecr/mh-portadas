@@ -5591,7 +5591,7 @@ return coloGris(b); }
   function vdLuz(x,X,Y,R,c,a){ const g=x.createRadialGradient(X,Y,0,X,Y,R); g.addColorStop(0,'rgba('+c+','+a+')'); g.addColorStop(.5,'rgba('+c+','+a*.42+')'); g.addColorStop(1,'rgba('+c+',0)'); x.fillStyle=g; x.fillRect(0,0,1080,1920); }
   function vdTour(x,D,P){ const W=1080, H=1920; if(D.todo){ x.save(); x.imageSmoothingQuality='high'; x.drawImage(P.m,-30,-50,W+60,H+100); x.fillStyle='rgba(29,31,63,.55)'; x.fillRect(0,0,W,H); x.restore(); const h=W*D.v.videoHeight/D.v.videoWidth; x.drawImage(D.v,0,Math.max(290,(1300-h)/2+60),W,h); } else mdFoto(x,D.v,0,0,W,H,1); }
   // D.red = para historias y estados: solo baja la etiqueta y el logo, para que no los tapen el nombre y los íconos de la app (medido por Mario en Instagram el 24 dic 2026). Lo de abajo va igual al de la página
-  function vdCuadro(x,F,D,pan,P,t){ const n=F.length, tf=D.v?D.tf:VD.ini+n*VD.seg, W=1080, H=1920, RY=D.red?80:0, ini=function(i){ return VD.ini+i*VD.seg; };
+  function vdCuadro(x,F,D,pan,P,t){ const n=F.length, tf=D.v?D.tf:VD.ini+n*VD.seg, W=1080, H=1920, RY=D.red?110:0, ini=function(i){ return VD.ini+i*VD.seg; };
     x.globalAlpha=1; x.fillStyle=MD.N; x.fillRect(0,0,W,H);
     // Fotos: velocidad constante y muy lenta, que no se detiene durante el fundido; una se acerca y la siguiente se aleja
     const foto=function(i,al){ const a=ini(i)-VD.fx, b=ini(i+1)+VD.fx, u=Math.max(0,Math.min(1,(t-a)/(b-a))), z=i%2?1.115-.075*u:1.04+.075*u, d=i%2?1:-1; x.globalAlpha=al; mdFoto(x,F[i],0,0,W,H,z,d*(.13-.26*u),0); x.globalAlpha=1; };
@@ -5739,7 +5739,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.20 · 24 dic 2026';
+  window.APP_VERSION='Versión 2.20.1 · 24 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
