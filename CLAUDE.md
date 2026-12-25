@@ -105,6 +105,11 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - `SV_JS` arma el mensaje y abre wa.me; la página no guarda nada. Eventos GA: `abrir_solicitud_visita`, `solicitud_visita`.
 - Formato del mensaje (lo leerá MH Gestión, botón «Pegar solicitud de la web», pendiente): líneas «• Propiedad: «título» en zona», «• url», «• Nombre:», «• Personas:», «• Mascotas:», «• Ingresos:», «• Se dedica a:», «• Preferencia: día, horario», cierre «(Solicitud desde www.mhfinancecr.com)». No cambiarlo sin actualizar Gestión.
 
+## Un solo botón: «Guardar y actualizar todo» (desde 2.23; pedido de Mario)
+- `.lt-go` está arriba (fijo al bajar) en Portada, Publicación y Ficha, y en la propiedad. No agregar otros botones de guardar, publicar o generar. `ltRun`: texto → guardar → ficha «Con mis datos» (catálogo, sitemap; el video se rehace solo) → ficha para corredores → MH Gestión → los dos PDF (`pdfHaz`, de último por la memoria del iPhone; si falla, solo avisa).
+- `ltPrecio`: si cambió el precio, lo cambia también en el texto propio. Si falta algo o no se quiere publicar: «Guardar sin publicar todavía». Cerrada o perdida: solo guarda. El cambio de estado sigue actualizando todo por su cuenta (`setNeg`).
+- `#web-pub` y `#props-save` siguen en el código pero escondidos. Lo de abajo describe la base de ese recorrido.
+
 ## Guardar y publicar todo (desde 2.5)
 - Un solo botón (`.lt-go` en la propiedad, Publicación y Ficha): `ltStart` (revisa lo que falta) → `ltRun`: texto (`MHPost.generate` solo si está vacío) → `saveProp` → `pubWeb` con «Con mis datos» → `syncNow` → `ltTextos`. Avance en `#lt-ov`; si un paso falla se detiene y ofrece «Probar de nuevo».
 - `pubWeb(guardado)` es el mismo código del botón «Publicar ficha web», ahora como función: devuelve `{ok,url}` o `{ok:false,msg}`. Con `guardado` (resultado de `saveProp`) no guarda dos veces (en Safari, volver a guardar deja ilegibles las fotos leídas antes).
