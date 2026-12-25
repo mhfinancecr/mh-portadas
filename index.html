@@ -5722,7 +5722,7 @@ return coloGris(b); }
       else { let i=Math.max(0,Math.min(n-1,Math.floor((t-VD.ini+VD.fx/2)/VD.seg))), k=i?vS((t-ini(i)+VD.fx/2)/VD.fx):1; if(k<1) foto(i-1,1); foto(i,k); }
       let g=x.createLinearGradient(0,0,0,380+RY); g.addColorStop(0,'rgba(14,15,35,.55)'); g.addColorStop(1,'rgba(14,15,35,0)'); x.fillStyle=g; x.fillRect(0,0,W,380+RY);
       g=x.createLinearGradient(0,1190,0,H); g.addColorStop(0,'rgba(22,24,52,0)'); g.addColorStop(.32,'rgba(22,24,52,.58)'); g.addColorStop(.62,'rgba(22,24,52,.86)'); g.addColorStop(1,'rgba(22,24,52,.95)'); x.fillStyle=g; x.fillRect(0,1190,W,730);
-      const e=vS(t/900); x.save(); x.globalAlpha=e; mdEtq(x,D.etq,76,142+RY,70); x.restore(); { const im=state.logoWhite; if(im&&im.naturalWidth){ x.save(); x.globalAlpha=e; x.shadowColor='rgba(14,15,35,.5)'; x.shadowBlur=20; const w=128*im.naturalWidth/im.naturalHeight; x.drawImage(im,1004-w,116+RY,w,128); x.restore(); } }
+      const e=vS(t/900); x.save(); x.globalAlpha=e; mdEtq(x,D.etq,76,142+RY,70); x.restore(); { const im=state.logoWhite; if(im&&im.naturalWidth){ x.save(); x.globalAlpha=e; x.shadowColor='rgba(14,15,35,.5)'; x.shadowBlur=20; const w=154*im.naturalWidth/im.naturalHeight; x.drawImage(im,1004-w,116+RY,w,154); x.restore(); } }
       pan.f.forEach(function(r,q){ const a=vE((t-350-q*190)/1200); if(a<=0) return; x.globalAlpha=a; x.drawImage(pan.c,0,r[0],W,r[1]-r[0],0,VH+r[0]+(1-a)*46,W,r[1]-r[0]); x.globalAlpha=1; }); }
     x.restore();
     // Cierre: el logo llega grande con su destello (como en el video de MH Gestión) y se aleja, sin detenerse ni cortar, hasta su lugar final
@@ -5887,7 +5887,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.25.3 · 24 dic 2026';
+  window.APP_VERSION='Versión 2.25.4 · 25 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>

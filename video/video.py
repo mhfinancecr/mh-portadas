@@ -11,8 +11,8 @@ DISENO: subirlo para que se vuelvan a hacer TODOS los videos (por ejemplo, si ca
 import base64, hashlib, json, os, posixpath, re, shutil, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
 
-DISENO = 2        # el de la página (video.mp4). Mario lo aprobó: no cambiarlo sin que lo pida
-DISENO_REDES = 4  # el de historias y estados (redes.mp4)
+DISENO = 3        # el de la página (video.mp4). Mario lo aprobó: no cambiarlo sin que lo pida
+DISENO_REDES = 5  # el de historias y estados (redes.mp4)
 # Instagram y WhatsApp vuelven a comprimir todo: el de redes sale con más calidad para que aguante, pero por debajo de 16 MB en 37 s. Color bt709, el que esperan esas apps
 CAL_REDES = ['-vf', 'scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p', '-preset', 'slow', '-crf', '19', '-maxrate', '3300k', '-bufsize', '6600k', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709']
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); APP = os.path.dirname(AQUI)
