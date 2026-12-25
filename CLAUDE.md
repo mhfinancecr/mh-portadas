@@ -246,12 +246,12 @@ _Enviado desde www.mhfinancecr.com_
 - Evento GA: `ver_distribucion`.
 
 ## Torre, piso o detalle (desde 2.24; pedido de Mario)
-- Campo `pg-detalle` debajo del nombre. `nomF(d)` = nombre + detalle: va en la ficha, el catálogo, el PDF, los mensajes, las listas de la app y `sync.dat` (`n`). **En imágenes va solo el nombre** (`d.name`): portadas, video, imagen para compartir y portada de «Solicitar visita».
+- Campo `pg-detalle` debajo del nombre. `nomF(d)` = nombre + detalle: va **adentro** de la ficha, el PDF, los mensajes, las listas de la app y `sync.dat` (`n`). **Afuera va solo el nombre** (decisión de Mario, 2.26.2): portadas, video, imagen y `og:title` para compartir, portada de «Solicitar visita» y las tarjetas de la página (`p.nombre||p.titulo` en `RT.card`, copiado en todas las páginas).
 - En `propiedades.json`: `titulo` = completo; `nombre` = corto, solo si hay detalle. `video.py` usa `nombre` si existe (la huella no cambia, así que poner el detalle no rehace los videos).
 - `ltDetalle` corrige en el texto propio la línea «Ubicado en piso N». Nunca el número de apartamento: es público.
 
 ## Una sola pantalla para ingresar (desde 2.25; pedido de Mario)
-- Lista de la propiedad (`renderHub`): **Información de la propiedad** (`portada`), **Ficha web y PDF** (`ficha`, con el plano adentro), **Videos** (o el arte si está cerrada; si es perdida no sale) y **Canales de publicación** (`canales`, con el rótulo y los textos por red). No volver a separarla en más pantallas.
+- Lista de la propiedad (`renderHub`): **Información de la propiedad** (`portada`), **Ficha web y PDF** (`ficha`, con el plano adentro), **Videos** (o el arte si está cerrada; si es perdida no sale) y **Canales de publicación** (`canales`, con el rótulo y los textos por red). «Copiar textos para redes» (`.tx-go`) está a la vista en la propiedad y arriba en Canales. No volver a separarla en más pantallas.
 - `infoArma()` arma «Información» al abrir moviendo los campos de siempre (mismos `id`, lo guardado no cambia): `c-texto`, `c-fotos`, `c-datos`, `c-mas` («Más opciones», con «Escribir el texto con la app» = `#tx-auto`) y la portada. `goTab('post')` lleva ahí mismo. Ficha y Canales solo abren con la propiedad ya guardada.
 - `txLee(texto)` lee los datos del texto que Mario pega; `txAbre` muestra «Esto leí en tu texto» y solo llena lo que quede marcado (lo vacío viene marcado; lo ya escrito, no). Si algo no se reconoce con seguridad, no se llena: nunca inventar.
 - La primera foto es también la de la portada mientras `pg-fauto`='1' (`covAuto`). «Usar otra foto» la separa; «Usar la foto principal» la devuelve. Las portadas guardadas antes quedan como estaban.
