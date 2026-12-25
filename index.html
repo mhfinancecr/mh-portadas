@@ -3711,8 +3711,9 @@ function sha256_pure(ascii){
   function recTrae(p,slug){
     if(!p) return Promise.resolve(p);
     const d=p.data||{}, v=function(k){ return !String(d[k]||'').trim(); }, toda=recVacia(p);
-    if(!slug&&!toda&&!(v('post-output')&&(v('name')||v('price')||!(p.fcPhotos||[]).length))) return Promise.resolve(p);
+    if(!slug&&!toda&&!(v('post-output')&&(v('name')||v('price')||!(p.fcPhotos||[]).length||(p.pub&&p.pub.contacto&&!p.pub.contacto.oculta)))) return Promise.resolve(p);
     fb(slug?'Trayendo los datos…':'A esta propiedad le faltan datos: buscándolos…');
+    if(!slug&&!toda&&p.pub&&p.pub.contacto&&!p.pub.contacto.oculta) slug=p.pub.contacto.slug; // solo falta el texto: el de la ficha es el más reciente
     return (slug?recWeb(p,slug).catch(function(){ return null; }).then(function(b){ return b||recNube(p.id); }):recNube(p.id).catch(function(){ return null; }).then(function(b){ return b||recWeb(p); })).catch(function(){ return null; }).then(function(b){
       if(!b){ if(slug||toda) fb('No se encontraron los datos. Tocá «Traer los datos de una ficha publicada»'); return p; }
       const data=Object.assign({},d); Object.keys(b.data).forEach(function(k){ if(k!=='currentId'&&(toda||!String(data[k]===undefined?'':data[k]).trim())) data[k]=b.data[k]; });
@@ -3740,7 +3741,7 @@ function sha256_pure(ascii){
         const act=l.filter(function(p){ return p.id===currentId&&!txt(p)&&!(p.fcPhotos||[]).length&&!p.pub; })[0]; if(act) return act;
         return recNube(s4).catch(function(){ return null; }).then(function(b){ return {id:(b&&b.id)||('p'+Date.now()),data:{},fcPhotos:[]}; }); })
       .then(function(p){ return txt(p)?p:recTrae(p,sl); }).then(function(p){ if(!txt(p)) throw new Error('sin'); return abreProp(p.id); }).then(function(){ goTab('portada'); fb('✓ Listo: revisá los datos'); }).catch(function(){ fb('No se pudieron traer los datos. Revisá el internet e intentá otra vez'); }); }
-  function trBot(){ const b=document.getElementById('tr-bot'); if(b) b.style.display=(num('post-output').trim()||fcPhotos.length)?'none':'block'; }
+  function trBot(){ const b=document.getElementById('tr-bot'); if(b) b.style.display=num('post-output').trim()?'none':'block'; }
   function recWeb(p,slug){ const base='https://raw.githubusercontent.com/'+GH.repoPath().replace(/^\/repos\//,'')+'/main/', tx=function(f){ return fetch(base+f+'?v='+Date.now().toString(36)).then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); }); };
     const c=p.pub&&p.pub.contacto; if(!slug&&c&&c.oculta) return Promise.resolve(null);
     return (slug?Promise.resolve(slug):c&&c.slug?Promise.resolve(c.slug):tx('propiedades.json').then(function(t){ const x=(JSON.parse(t).items||[]).filter(function(i){ return String(i.slug).slice(-5)==='-'+p.id.slice(-4); }); return x.length===1?x[0].slug:''; })).then(function(sl){ if(!sl) return null;
@@ -5968,7 +5969,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.26.6 · 25 dic 2026';
+  window.APP_VERSION='Versión 2.26.7 · 25 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>

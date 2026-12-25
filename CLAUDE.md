@@ -265,3 +265,4 @@ _Enviado desde www.mhfinancecr.com_
 - Una propiedad en blanco nunca reemplaza a una con datos: ni al guardar (`saveProp` da error), ni al restaurar, ni al traer de otro aparato. `_frm` evita que un guardado que termina tarde deje la pantalla nueva unida a la propiedad anterior.
 - Desde 2.26.5, botón `#tr-bot` «Traer los datos de una ficha publicada» en Información (solo sin texto y sin fotos): `trAbre` → `trPone(slug)`. Si la propiedad ya está en la lista abre esa; no duplica.
 - Desde 2.26.6: al escoger una ficha, primero la ficha publicada y después la nube; un respaldo sin texto no cuenta (así falló con la 5748: el respaldo también estaba sin texto).
+- Desde 2.26.7: si solo falta el texto (aunque tenga fotos) también se recupera al abrir, y el botón sale siempre que no haya texto.
