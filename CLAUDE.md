@@ -255,3 +255,7 @@ _Enviado desde www.mhfinancecr.com_
 - `infoArma()` arma «Información» al abrir moviendo los campos de siempre (mismos `id`, lo guardado no cambia): `c-texto`, `c-fotos`, `c-datos`, `c-mas` («Más opciones», con «Escribir el texto con la app» = `#tx-auto`) y la portada. `goTab('post')` lleva ahí mismo. Ficha y Canales solo abren con la propiedad ya guardada.
 - `txLee(texto)` lee los datos del texto que Mario pega; `txAbre` muestra «Esto leí en tu texto» y solo llena lo que quede marcado (lo vacío viene marcado; lo ya escrito, no). Si algo no se reconoce con seguridad, no se llena: nunca inventar.
 - La primera foto es también la de la portada mientras `pg-fauto`='1' (`covAuto`). «Usar otra foto» la separa; «Usar la foto principal» la devuelve. Las portadas guardadas antes quedan como estaban.
+
+## Fotos que no están en el aparato (desde 2.26.3, no romper)
+- Regla: una foto que no se pudo leer **nunca** borra la guardada. `saveProp` espera a que terminen de cargar (`_fcLee`) y conserva las del registro si en pantalla hay menos y Mario no quitó ni agregó (`_fcEdit`). `pbRestore` y el respaldo en archivo tampoco reemplazan fotos buenas por una lista vacía o incompleta (`fcN` = cuántas había al respaldar).
+- `fcTrae`: al abrir una propiedad publicada sin fotos (o con ilegibles), las baja de mh-fichas (raw, y si no de la página), las guarda en el aparato y marca `pub[modo].sig`, para que no se vuelvan a subir ni se rehagan los videos.

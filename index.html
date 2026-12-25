@@ -3484,10 +3484,12 @@ function sha256_pure(ascii){
   function saveProp(extra){
     try{ clearTimeout(_fcSaveT); }catch(e){}
     const isNew=!currentId;
+    if(!isNew&&_fcLee) return _fcCarga.then(function(){ return saveProp(extra); }); // todavía se están leyendo las fotos: se espera
     const id=currentId||('p'+Date.now());
     const data=snapshot(); delete data.currentId;
     return (isNew?Promise.resolve(null):DB.get('props',id)).then(function(old){
       const rec=Object.assign({}, old||{}, { id:id, updated:Date.now(), data:data, photo:state.photoBlob||null, thumb:makeThumb(), fcPhotos:fcPhotos.map(function(p){ return p.orig; }).filter(Boolean) }, extra||{});
+      if(old){ if(!rec.photo&&old.photo) rec.photo=old.photo; if(!_fcEdit&&(old.fcPhotos||[]).length>rec.fcPhotos.length) rec.fcPhotos=old.fcPhotos; } // una foto que no se pudo leer nunca borra la guardada
       { const a=crrDe(old), b=crrDe(rec); if(a.co!==b.co||a.cr!==b.cr) rec.coU=Date.now(); } // cambió de quién es: se le avisa a MH Gestión
       return DB.put(id, rec).then(function(){ currentId=id; persist(); refreshList(); try{ syncSoon(); }catch(e){} return {isNew:isNew, rec:rec}; });
     });
@@ -3509,7 +3511,7 @@ function sha256_pure(ascii){
     state.photo=null; state.photoBlob=null; state.photoW=0; state.photoH=0; checkPhoto(); state.photoZoom=1; state.photoOX=0; state.photoOY=0; syncCropUI();
     DB.put('draft',{id:'draft',photo:null}).catch(function(){});
     document.getElementById('post-output').value='';
-    fcPhotos.length=0; fcRenderList(); showSavedFicha(null); currentPub=null; showWeb();
+    _fcLoadTok++; _fcLee=false; _fcEdit=false; fcPhotos.length=0; fcRenderList(); showSavedFicha(null); currentPub=null; showWeb();
     render(); refreshList();
   }
   /* ===== Respaldo de Mis propiedades ===== */
@@ -3629,7 +3631,7 @@ function sha256_pure(ascii){
           fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, pub:p.pub||null, canales:p.canales||null,
           fcPhotos:(p.fcPhotos||[]).map(dataURLtoBlob2).filter(Boolean) };
         if(!rec.neg) delete rec.neg;
-        if(old){ ['fichas','fichaPdf','fichaPages','fichaCover'].forEach(function(k){ if(old[k]) rec[k]=old[k]; }); }
+        if(old){ if(!rec.photo&&old.photo) rec.photo=old.photo; if(!rec.fcPhotos.length&&old.fcPhotos) rec.fcPhotos=old.fcPhotos; ['fichas','fichaPdf','fichaPages','fichaCover'].forEach(function(k){ if(old[k]) rec[k]=old[k]; }); }
         return DB.put(p.id, rec).then(function(){ n++; });
       });
     }, function(pr,cnt){ fb('Restaurando… '+Math.round(pr*100)+'% · '+cnt+' propiedades'); })
@@ -3670,13 +3672,14 @@ function sha256_pure(ascii){
   }
   document.getElementById('fc-list').addEventListener('click', function(e){
     const rm=e.target.closest('[data-rm]'), mv=e.target.closest('[data-mv]');
+    if((rm||mv)&&_fcLee){ fb('Esperá: todavía se están cargando las fotos'); return; }
     if(rm){ fcPhotos.splice(+rm.getAttribute('data-rm'),1); fcRenderList(); saveFcPhotos(); }
     if(mv){ const i=+mv.getAttribute('data-mv'); const t=fcPhotos[i]; fcPhotos[i]=fcPhotos[i-1]; fcPhotos[i-1]=t; fcRenderList(); saveFcPhotos(); }
   });
   document.getElementById('fc-photos').addEventListener('change', function(e){
     const files=[].slice.call(e.target.files||[]); e.target.value='';
     const st=document.getElementById('fc-status'), s2=document.getElementById('fc-est'); if(files.length) s2.textContent=st.textContent='Cargando fotos…';
-    let chain=Promise.resolve();
+    let chain=_fcCarga;
     files.forEach(function(f){
       chain=chain.then(function(){ return new Promise(function(res){
         const r=new FileReader(); r.onload=function(ev){ const im=new Image(); im.onload=function(){
@@ -3693,23 +3696,45 @@ function sha256_pure(ascii){
   function fcThumb(im){ const c=document.createElement('canvas'); c.width=120; c.height=120; const x=c.getContext('2d'); const w=im.width,h=im.height,k=Math.max(120/w,120/h); x.drawImage(im,(120-w*k)/2,(120-h*k)/2,w*k,h*k); return c.toDataURL('image/jpeg',.7); }
   let _fcSaveT=null;
   function saveFcPhotos(){
-    clearTimeout(_fcSaveT);
+    clearTimeout(_fcSaveT); _fcEdit=true;
     if(!currentId) return;
     const id=currentId, list=fcPhotos.map(function(p){ return p.orig; }).filter(Boolean);
     _fcSaveT=setTimeout(function(){
       DB.get('props',id).then(function(rec){ if(!rec) return; rec.fcPhotos=list; return DB.put(id,rec); }).catch(function(){});
     },400);
   }
-  let _fcLoadTok=0;
+  let _fcLoadTok=0, _fcLee=false, _fcEdit=false;
   // Safari: una foto leída de la base del aparato puede quedar ilegible cuando la propiedad se vuelve a guardar.
   // Se copia a memoria (copia propia, independiente de la base) apenas se lee.
   function memBlob(b){ if(!b||!b.arrayBuffer) return Promise.resolve(b); return b.arrayBuffer().then(function(buf){ return new Blob([buf],{type:b.type||'image/jpeg'}); }).catch(function(){ return b; }); }
   function loadFcPhotos(rec){
-    const tok=++_fcLoadTok; fcPhotos.length=0; fcRenderList();
-    const list=(rec&&rec.fcPhotos)||[]; if(!list.length) return Promise.resolve();
+    const tok=++_fcLoadTok; fcPhotos.length=0; fcRenderList(); _fcEdit=false; _fcLee=true;
+    const list=(rec&&rec.fcPhotos)||[], ok=function(){ return tok===_fcLoadTok; };
     let chain=Promise.resolve();
-    list.forEach(function(b0){ chain=chain.then(function(){ return memBlob(b0); }).then(function(b){ return new Promise(function(res){ if(!b){ res(); return; } blobToImg(b,function(im){ if(im&&tok===_fcLoadTok) fcPhotos.push({img:null, orig:b, w:im.width, h:im.height, thumb:fcThumb(im)}); if(im){ try{ im.src=''; }catch(e){} } res(); }); }); }); });
-    return chain.then(function(){ if(tok===_fcLoadTok) fcRenderList(); });
+    list.forEach(function(b0){ chain=chain.then(function(){ return memBlob(b0); }).then(function(b){ return fcPone(b,ok); }); });
+    return chain.then(function(){ if(!ok()) return; fcRenderList(); return fcTrae(rec,list.length,ok); }).catch(function(){}).then(function(){ if(ok()) _fcLee=false; });
+  }
+  function fcPone(b,ok,L){ return new Promise(function(res){ if(!b||!ok()){ res(false); return; } blobToImg(b,function(im){ const si=!!(im&&ok()); if(si) (L||fcPhotos).push({img:null, orig:b, w:im.width, h:im.height, thumb:fcThumb(im)}); if(im){ try{ im.src=''; }catch(e){} } res(si); }); }); }
+  // Si en este aparato no están (o no se pueden leer) las fotos de una propiedad publicada, se traen solas de la página (2.26.3)
+  function fcTrae(rec,habia,ok){
+    const pb=(rec&&rec.pub)||{}, v=['contacto','neutra'].map(function(k){ return pb[k]; }).filter(function(x){ return x&&!x.oculta&&pubPaths(x).length; })[0];
+    if(!v||(fcPhotos.length&&fcPhotos.length>=habia)) return Promise.resolve();
+    const P=pubPaths(v), L=[], st=document.getElementById('fc-status'), s2=document.getElementById('fc-est'), di=function(t){ st.style.color=''; s2.textContent=st.textContent=t; };
+    if(P.length<=fcPhotos.length) return Promise.resolve();
+    const baja=function(u){ const ac=window.AbortController?new AbortController():null, t=setTimeout(function(){ if(ac) ac.abort(); },25000); return fetch(u,ac?{signal:ac.signal}:{}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.blob(); }).then(function(b){ clearTimeout(t); return new Blob([b],{type:/\.webp$/i.test(u)?'image/webp':'image/jpeg'}); },function(e){ clearTimeout(t); throw e; }); };
+    let ch=Promise.resolve();
+    P.forEach(function(p,i){ ch=ch.then(function(){ if(!ok()) throw 0; di('Cargando las fotos desde su página… '+(i+1)+' de '+P.length);
+      return baja('https://raw.githubusercontent.com/'+GH.repoPath().replace(/^\/repos\//,'')+'/main/'+p).catch(function(){ return baja(GH.siteBase()+p); }).then(function(b){ return fcPone(b,ok,L); }).then(function(si){ if(!si) throw new Error('foto'); }); }); });
+    return ch.then(function(){
+      fcPhotos.length=0; L.forEach(function(x){ fcPhotos.push(x); }); fcRenderList(); di('');
+      const sg=photoSig(), igual=P.join('|'), fs=L.map(function(x){ return x.orig; });
+      const marca=function(q){ ['contacto','neutra'].forEach(function(k){ const x=q&&q[k]; if(x&&pubPaths(x).join('|')===igual) x.sig=sg; }); }; // son las mismas que ya están publicadas: no se vuelven a subir
+      marca(currentPub);
+      return DB.get('props',rec.id).then(function(cur){ if(!cur) return; cur.fcPhotos=fs; marca(cur.pub); return DB.put(rec.id,cur); }).catch(function(){}).then(function(){
+        // la portada, si tampoco está
+        return memBlob(rec.photo||null).then(function(b){ return new Promise(function(r){ if(b) blobToImg(b,function(im){ r(!!im); }); else r(false); }); });
+      }).then(function(hay){ if(!ok()) return; if(!hay&&window.covAuto){ state.photo=null; return covAuto(); } }).then(function(){ if(ok()){ fb('✓ Se trajeron las '+L.length+' fotos desde su página'); try{ updateCtx(); }catch(e){} } });
+    }).catch(function(){ if(ok()) di('No se pudieron traer las fotos de su página. Revisá el internet y volvé a abrir la propiedad: no hace falta cargarlas otra vez.'); });
   }
 
   function loadScript(src, test, sri){
@@ -4966,7 +4991,7 @@ function sha256_pure(ascii){
       const props=list.map(function(p){
         const nm=function(b,i){ const n=b&&cache[p.id+'|'+i+'|'+b.size+'|'+(b.type||'')]; if(n) refs[n]=1; return n||null; };
         return { id:p.id, updated:p.updated, data:p.data, thumb:p.thumb, neg:p.neg||null, pub:p.pub||null, canales:p.canales||null, fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null,
-          photo:nm(p.photo,0), fc:(p.fcPhotos||[]).map(function(b,i){ return nm(b,i+1); }).filter(Boolean) };
+          photo:nm(p.photo,0), fcN:(p.fcPhotos||[]).length, fc:(p.fcPhotos||[]).map(function(b,i){ return nm(b,i+1); }).filter(Boolean) };
       });
       _sig=ptSig(list);
       return MHB.enc(new TextEncoder().encode(JSON.stringify({v:1,app:'MH Portadas',at:new Date().toISOString(),device:dev,props:props})),pass);
@@ -5070,6 +5095,7 @@ function sha256_pure(ascii){
             const rec={ id:p.id, updated:p.updated||Date.now(), data:p.data||{}, thumb:p.thumb||'', photo:r[0], neg:p.neg||undefined, pub:p.pub||null, canales:p.canales||null,
               fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, fcPhotos:(r[1]||[]).filter(Boolean) };
             if(!rec.neg) delete rec.neg;
+            if(old){ if(!rec.photo&&old.photo) rec.photo=old.photo; const fo=old.fcPhotos||[], fn=rec.fcPhotos; if(fo.length>fn.length&&(!fn.length||fn.length<Math.max((p.fc||[]).length,p.fcN||0))) rec.fcPhotos=fo; }
             if(old){ ['fichas','fichaPdf','fichaPages','fichaCover'].forEach(function(k){ if(old[k]) rec[k]=old[k]; }); }
             return DB.put(p.id, rec).then(function(){ n++; });
           });
@@ -5359,7 +5385,7 @@ function sha256_pure(ascii){
   // Revisa que no falte nada. Lo que impide publicar se corrige primero; lo demás se avisa y se puede publicar igual
   function ltRevisa(rec){ const no=[], ojo=[], post=(document.getElementById('post-output').value||'').trim(), pr=num('price').trim(), dg=pr.replace(/\D/g,'');
     if(!num('name').trim()) no.push('Poné el nombre de la propiedad (Información de la propiedad).');
-    if(!state.photo&&!fcPhotos.length) no.push('Cargá al menos una foto.');
+    if(!state.photo&&!fcPhotos.length) no.push(rec&&rec.pub&&rec.pub.contacto&&pubPaths(rec.pub.contacto).length?'No se pudieron traer las fotos de su página. Revisá el internet y volvé a abrir la propiedad: no hace falta cargarlas otra vez.':'Cargá al menos una foto.');
     if(!GH.cfg().token) no.push('Falta la llave de GitHub: Ajustes → Ajustes de publicación web.');
     if(rec&&negOf(rec).estado!=='disponible') no.push('La propiedad está marcada como '+negLabel(negOf(rec).estado,opOf(rec.data)).toLowerCase()+'. Pasala a Disponible para publicarla.');
     if(!pr) ojo.push('No tiene precio.'); if(!num('location').trim()) ojo.push('No tiene ubicación.');
@@ -5894,7 +5920,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.26.2 · 25 dic 2026';
+  window.APP_VERSION='Versión 2.26.3 · 25 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
