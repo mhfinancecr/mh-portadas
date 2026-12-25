@@ -3165,7 +3165,7 @@ function sha256_pure(ascii){
   document.getElementById('dl-both').addEventListener('click', function(){ download(['feed','portrait','iki','story']); });
 
   /* ===== Mis propiedades (guardadas en este dispositivo) ===== */
-  let currentId=null;
+  let currentId=null, _frm=0; // _frm cambia cada vez que se abre otra propiedad o se empieza una nueva
   const DB=(function(){
     let dbp=null;
     function open(){
@@ -3485,13 +3485,14 @@ function sha256_pure(ascii){
     try{ clearTimeout(_fcSaveT); }catch(e){}
     const isNew=!currentId;
     if(!isNew&&_fcLee) return _fcCarga.then(function(){ return saveProp(extra); }); // todavía se están leyendo las fotos: se espera
-    const id=currentId||('p'+Date.now());
+    const id=currentId||('p'+Date.now()), frm=_frm;
     const data=snapshot(); delete data.currentId;
     return (isNew?Promise.resolve(null):DB.get('props',id)).then(function(old){
+      if(old&&recVacia({data:data})&&!recVacia(old)) throw new Error('La pantalla está en blanco: no se guardó encima de la propiedad'); // nunca se borra una propiedad guardándola vacía
       const rec=Object.assign({}, old||{}, { id:id, updated:Date.now(), data:data, photo:state.photoBlob||null, thumb:makeThumb(), fcPhotos:fcPhotos.map(function(p){ return p.orig; }).filter(Boolean) }, extra||{});
       if(old){ if(!rec.photo&&old.photo) rec.photo=old.photo; if(!_fcEdit&&(old.fcPhotos||[]).length>rec.fcPhotos.length) rec.fcPhotos=old.fcPhotos; } // una foto que no se pudo leer nunca borra la guardada
       { const a=crrDe(old), b=crrDe(rec); if(a.co!==b.co||a.cr!==b.cr) rec.coU=Date.now(); } // cambió de quién es: se le avisa a MH Gestión
-      return DB.put(id, rec).then(function(){ currentId=id; persist(); refreshList(); try{ syncSoon(); }catch(e){} return {isNew:isNew, rec:rec}; });
+      return DB.put(id, rec).then(function(){ if(frm===_frm){ currentId=id; persist(); } refreshList(); try{ syncSoon(); }catch(e){} return {isNew:isNew, rec:rec}; });
     });
   }
   document.getElementById('props-save').addEventListener('click', function(){
@@ -3503,7 +3504,7 @@ function sha256_pure(ascii){
     limpiaForm(); fb('Lista para una propiedad nueva'); try{ goTab('portada'); updateCtx(); }catch(e){}
   });
   function limpiaForm(){
-    currentId=null;
+    currentId=null; _frm++;
     ['name','pg-detalle','pg-fauto','location','price','old-price','pg-tipo','pg-piso','pg-condo','pg-interior','pg-amenidades','pg-nota','pg-deposito'].forEach(function(id){ const e=document.getElementById(id); if(e) e.value=''; });
     ['beds','baths','parking','area','lot'].forEach(function(id){ document.getElementById(id).value=''; });
     document.getElementById('price-suffix').value='/ mes'; // en ventas syncOp lo quita
@@ -3631,6 +3632,7 @@ function sha256_pure(ascii){
           fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, pub:p.pub||null, canales:p.canales||null,
           fcPhotos:(p.fcPhotos||[]).map(dataURLtoBlob2).filter(Boolean) };
         if(!rec.neg) delete rec.neg;
+        if(old&&recVacia(rec)&&!recVacia(old)) return;
         if(old){ if(!rec.photo&&old.photo) rec.photo=old.photo; if(!rec.fcPhotos.length&&old.fcPhotos) rec.fcPhotos=old.fcPhotos; ['fichas','fichaPdf','fichaPages','fichaCover'].forEach(function(k){ if(old[k]) rec[k]=old[k]; }); }
         return DB.put(p.id, rec).then(function(){ n++; });
       });
@@ -3648,9 +3650,9 @@ function sha256_pure(ascii){
     }
     if(o){
       const id=o.getAttribute('data-open');
-      DB.get('props',id).then(function(p){
+      DB.get('props',id).then(recupera).then(function(p){
         if(!p) return;
-        currentId=id; document.getElementById('post-output').value=''; applySnapshot(p.data); showSavedFicha(p); currentPub=p.pub||null; showWeb(); loadFcPhotos(p);
+        currentId=id; _frm++; document.getElementById('post-output').value=''; applySnapshot(p.data); showSavedFicha(p); currentPub=p.pub||null; showWeb(); loadFcPhotos(p);
         function done(){ render(); refreshList(); try{ goTab('hub'); updateCtx(); }catch(e){} fb('✓ «'+(nomF(p.data)||'Propiedad')+'» abierta'); }
         memBlob(p.photo||null).then(function(pb){
           state.photoBlob=pb||null;
@@ -3703,6 +3705,37 @@ function sha256_pure(ascii){
       DB.get('props',id).then(function(rec){ if(!rec) return; rec.fcPhotos=list; return DB.put(id,rec); }).catch(function(){});
     },400);
   }
+  /* ===== Propiedad en blanco (2.26.4): se recupera del respaldo en la nube y, si no está ahí, de su ficha publicada ===== */
+  function recVacia(p){ const d=(p&&p.data)||{}, v=function(k){ return !String(d[k]||'').trim(); }; return v('name')&&v('price')&&v('post-output'); }
+  function recupera(p){
+    if(!p) return Promise.resolve(p);
+    const d=p.data||{}, v=function(k){ return !String(d[k]||'').trim(); }, toda=recVacia(p);
+    if(!toda&&!(v('post-output')&&(v('name')||v('price')))) return Promise.resolve(p);
+    fb('Esta propiedad está en blanco: buscando sus datos…');
+    return recNube(p.id).catch(function(){ return null; }).then(function(b){ return b||recWeb(p); }).catch(function(){ return null; }).then(function(b){
+      if(!b){ fb('Esta propiedad está en blanco y no se encontraron sus datos en el respaldo ni en la página'); return p; }
+      const data=Object.assign({},d); Object.keys(b.data).forEach(function(k){ if(k!=='currentId'&&(toda||!String(data[k]===undefined?'':data[k]).trim())) data[k]=b.data[k]; });
+      const pub=p.pub||b.pub||null, vis=pub&&['contacto','neutra'].some(function(k){ return pub[k]&&!pub[k].oculta; });
+      const fotos=((p.fcPhotos||[]).length||vis||!b.fc)?Promise.resolve([]):Promise.all(b.fc.map(recFoto)).then(function(l){ return l.filter(Boolean); });
+      return Promise.all([fotos,(p.photo||!b.photo)?null:recFoto(b.photo)]).then(function(r){
+        const q=Object.assign({},p,{data:data, updated:Date.now(), thumb:b.thumb||p.thumb||'', pub:pub, canales:p.canales||b.canales||null}); if(r[0].length) q.fcPhotos=r[0]; if(r[1]) q.photo=r[1]; if(!q.neg&&b.neg) q.neg=b.neg;
+        return DB.put(p.id,q).then(function(){ refreshList(); fb('✓ Se recuperaron los datos de «'+(nomF(data)||'la propiedad')+'»'); return q; });
+      });
+    });
+  }
+  function recFoto(n){ return n?MHB.raw('portadas/fotos/'+n+'.dat').then(function(b){ return MHB.dec(b,syncKey()); }).then(function(x){ return new Blob([x],{type:'image/jpeg'}); }).catch(function(){ return null; }):Promise.resolve(null); }
+  function recNube(id){ const pass=syncKey(); if(!pass||!MHB.cfg().token) return Promise.resolve(null);
+    return MHB.tree().then(function(cur){ const L=Object.keys(cur).filter(function(x){ return /^portadas\/(?!fotos\/)[^/]+\/\d{4}-\d{2}-\d{2}\.dat$/.test(x); }).sort(function(a,b){ return b.slice(-14).localeCompare(a.slice(-14)); }).slice(0,15);
+      return (function sig(i){ if(i>=L.length) return null; return MHB.raw(L[i]).then(function(b){ return MHB.dec(b,pass); }).then(function(u){ return (JSON.parse(new TextDecoder().decode(u)).props||[]).filter(function(x){ return x.id===id&&x.data&&String(x.data.name||'').trim()&&String((x.data.price||'')+(x.data['post-output']||'')).trim(); })[0]; }).catch(function(){ return null; }).then(function(x){ return x||sig(i+1); }); })(0); }); }
+  function recWeb(p){ const base='https://raw.githubusercontent.com/'+GH.repoPath().replace(/^\/repos\//,'')+'/main/', tx=function(f){ return fetch(base+f+'?v='+Date.now().toString(36)).then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); }); };
+    const c=p.pub&&p.pub.contacto; if(c&&c.oculta) return Promise.resolve(null);
+    return (c&&c.slug?Promise.resolve(c.slug):tx('propiedades.json').then(function(t){ const x=(JSON.parse(t).items||[]).filter(function(i){ return String(i.slug).slice(-5)==='-'+p.id.slice(-4); }); return x.length===1?x[0].slug:''; })).then(function(sl){ if(!sl) return null;
+      return tx(sl+'/index.html').then(function(h){ const D=new DOMParser().parseFromString(h,'text/html'), j=JSON.parse(D.getElementById('mh-data').textContent), S=function(x){ return x===null||x===undefined?'':String(x); };
+        const L=[], sec=D.querySelector('section.dsc'); if(sec) [].forEach.call(sec.children,function(e){ if(e.tagName==='H2') return; if(e.tagName==='UL'){ [].forEach.call(e.querySelectorAll('li'),function(li){ L.push('🔹 '+li.textContent.trim()); }); L.push(''); return; } if(e.tagName==='H3') L.push(''); L.push(e.textContent.trim()); if(e.tagName==='H3') L.push(''); });
+        const nom=j.nombre||j.titulo||'', ven=j.op==='venta', cur=j.moneda==='USD'?'$':'₡', n=+j.fotos||0, m=/^(.*-)1(\.\w+)$/.exec(j.foto||''), ph=[]; if(m) for(let i=1;i<=n;i++) ph.push(m[1]+i+m[2]);
+        const th=j.miniatura||null, pp=ph.map(function(x){ return sl+'/'+x; });
+        const data={status:ven?'SE VENDE':'SE ALQUILA','status-sub':S(j.etiqueta),name:nom,'pg-detalle':j.nombre?S(j.titulo).slice(nom.length).replace(/^[,\s]+/,''):'',location:S(j.zona),currency:cur,price:S(j.precioTexto).replace(/^[$₡]\s*/,''),'price-suffix':ven?'':'/ mes',beds:S(j.habitaciones),baths:S(j.banos),parking:S(j.parqueos),area:S(j.construccion),lot:S(j.lote),'pg-tipo':S(j.tipo),'pg-condo':S(j.condominio),'post-output':L.join('\n').replace(/\n{3,}/g,'\n\n').trim(),'pg-fauto':'1','fc-link':GH.siteBase()+sl+'/'};
+        return {data:data, thumb:'', pub:{contacto:{slug:sl,url:GH.siteBase()+sl+'/',files:[sl+'/index.html'].concat(pp,th?[sl+'/'+th]:[]),photos:ph,photoPaths:pp,thumb:th,thumbPath:th?sl+'/'+th:null,date:Date.parse(j.actualizado)||Date.now(),sig:''}}}; }); }); }
   let _fcLoadTok=0, _fcLee=false, _fcEdit=false;
   // Safari: una foto leída de la base del aparato puede quedar ilegible cuando la propiedad se vuelve a guardar.
   // Se copia a memoria (copia propia, independiente de la base) apenas se lee.
@@ -5095,6 +5128,7 @@ function sha256_pure(ascii){
             const rec={ id:p.id, updated:p.updated||Date.now(), data:p.data||{}, thumb:p.thumb||'', photo:r[0], neg:p.neg||undefined, pub:p.pub||null, canales:p.canales||null,
               fichaDate:p.fichaDate||null, fichaMode:p.fichaMode||null, fichaName:p.fichaName||null, fcPhotos:(r[1]||[]).filter(Boolean) };
             if(!rec.neg) delete rec.neg;
+            if(old&&recVacia(rec)&&!recVacia(old)) return;
             if(old){ if(!rec.photo&&old.photo) rec.photo=old.photo; const fo=old.fcPhotos||[], fn=rec.fcPhotos; if(fo.length>fn.length&&(!fn.length||fn.length<Math.max((p.fc||[]).length,p.fcN||0))) rec.fcPhotos=fo; }
             if(old){ ['fichas','fichaPdf','fichaPages','fichaCover'].forEach(function(k){ if(old[k]) rec[k]=old[k]; }); }
             return DB.put(p.id, rec).then(function(){ n++; });
@@ -5573,7 +5607,7 @@ return coloGris(b); }
       e.innerHTML=t; }).catch(function(){}); };
   // Reactivar: precio y condiciones nuevas, y publicar de una vez
   const REACT=[['currency','Moneda'],['price','Precio'],['pg-deposito','Depósito'],['fc-contrato','Contrato mínimo'],['fc-mascotas','Mascotas'],['pg-nota','Nota']];
-  function abreProp(id){ return DB.get('props',id).then(function(p){ if(!p) throw new Error('no'); currentId=id; document.getElementById('post-output').value=''; applySnapshot(p.data); showSavedFicha(p); currentPub=p.pub||null; showWeb(); const fc=loadFcPhotos(p);
+  function abreProp(id){ return DB.get('props',id).then(recupera).then(function(p){ if(!p) throw new Error('no'); currentId=id; _frm++; document.getElementById('post-output').value=''; applySnapshot(p.data); showSavedFicha(p); currentPub=p.pub||null; showWeb(); const fc=loadFcPhotos(p);
       return memBlob(p.photo||null).then(function(pb){ state.photoBlob=pb||null; DB.put('draft',{id:'draft',photo:state.photoBlob}).catch(function(){}); return new Promise(function(r){ if(pb) blobToImg(pb,function(im){ state.photo=im; r(); }); else { state.photo=null; r(); } }); }).then(function(){ checkPhoto(); return fc; }).then(function(){ render(); refreshList(); updateCtx(); }); }); }
   function reactAbre(id){ qsCierra(); (currentId===id?Promise.resolve():abreProp(id)).then(function(){ return DB.get('props',id); }).then(function(p){ if(!p) return; const alq=opOf(p.data)!=='venta', L=REACT.filter(function(x){ return alq||!/deposito|contrato|mascotas/.test(x[0]); });
       const campo=function(x){ const o=document.getElementById(x[0]); if(!o) return ''; const lab='<label class="lab" for="ra-'+x[0]+'">'+x[1]+'</label>'; return '<div class="ra-f'+(x[0]==='currency'?' ra-m':'')+'">'+lab+(o.tagName==='SELECT'?'<select class="inp" id="ra-'+x[0]+'">'+o.innerHTML+'</select>':'<input class="inp" id="ra-'+x[0]+'"'+(x[0]==='price'?' inputmode="numeric"':'')+' placeholder="'+esc(o.placeholder||'')+'">')+'</div>'; };
@@ -5908,7 +5942,7 @@ return coloGris(b); }
   restore();
   if(!loadCfg()){ try{ const o=JSON.parse(localStorage.getItem('mh_portadas_data')||'{}'); if(o['broker-phone']) document.getElementById('broker-phone').value=o['broker-phone']; }catch(e){} saveCfg(); }
   syncOp();
-  refreshList().then(function(){ if(currentId) DB.get('props',currentId).then(function(p){ showSavedFicha(p); currentPub=(p&&p.pub)||null; showWeb(); loadFcPhotos(p); }).catch(function(){}); });
+  refreshList().then(function(){ if(currentId) DB.get('props',currentId).then(recupera).then(function(p){ if(p&&p.id===currentId&&!recVacia(p)&&recVacia({data:snapshot()})){ applySnapshot(p.data); persist(); render(); } showSavedFicha(p); currentPub=(p&&p.pub)||null; showWeb(); loadFcPhotos(p); }).catch(function(){}); });
   DB.get('misc','draft').then(function(r){
     if(r&&r.photo&&!state.photo){ memBlob(r.photo).then(function(pb){ state.photoBlob=pb; blobToImg(pb, function(im){ if(im){ state.photo=im; checkPhoto(); render(); } }); }); }
   }).catch(function(){});
@@ -5920,7 +5954,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.26.3 · 25 dic 2026';
+  window.APP_VERSION='Versión 2.26.4 · 25 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>

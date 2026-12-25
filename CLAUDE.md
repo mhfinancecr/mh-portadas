@@ -259,3 +259,7 @@ _Enviado desde www.mhfinancecr.com_
 ## Fotos que no están en el aparato (desde 2.26.3, no romper)
 - Regla: una foto que no se pudo leer **nunca** borra la guardada. `saveProp` espera a que terminen de cargar (`_fcLee`) y conserva las del registro si en pantalla hay menos y Mario no quitó ni agregó (`_fcEdit`). `pbRestore` y el respaldo en archivo tampoco reemplazan fotos buenas por una lista vacía o incompleta (`fcN` = cuántas había al respaldar).
 - `fcTrae`: al abrir una propiedad publicada sin fotos (o con ilegibles), las baja de mh-fichas (raw, y si no de la página), las guarda en el aparato y marca `pub[modo].sig`, para que no se vuelvan a subir ni se rehagan los videos.
+
+## Propiedad en blanco (desde 2.26.4, no romper)
+- `recupera(p)` (al abrir una propiedad y al arrancar): si está en blanco (`recVacia`: sin nombre, precio ni texto), la llena con el respaldo en la nube más reciente que tenga datos (`recNube`, de cualquier aparato) y, si no hay, con su ficha publicada (`recWeb`, por los últimos 4 números del id). Solo llena lo vacío.
+- Una propiedad en blanco nunca reemplaza a una con datos: ni al guardar (`saveProp` da error), ni al restaurar, ni al traer de otro aparato. `_frm` evita que un guardado que termina tarde deje la pantalla nueva unida a la propiedad anterior.
