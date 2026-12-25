@@ -228,3 +228,8 @@ _Enviado desde www.mhfinancecr.com_
 ## Etiquetas «Recién publicada» y «Rebajado» (desde 2.21)
 - `idxAvisos` (dentro de `idxFiles`) escribe en cada ítem de `propiedades.json`: `desde` = AAAA-MM-DD de la primera publicación (no en reactivadas ni en las publicadas antes de la 2.21) y `baja` = día en que se publicó con un precio menor (misma operación y moneda; se quita si el precio sube).
 - `aviso(p)` en `RT` decide qué mostrar: «Rebajado» 30 días, «Recién publicada» 7 (decisión de Mario). Si Mario ya puso a mano una etiqueta de rebaja, no se repite. No dice «Nueva» para que no se entienda recién construida. Mismo código en el inicio, el catálogo y `/colocadas/`; en la ficha va en `#avi`.
+
+## Distribución o plano (desde 2.22)
+- Botón «Distribución (plano)» en `#md-hub` (`plAbre`, solo con ficha «Con mis datos» publicada). `plSube` sube `slug/plano-<sello>.{webp|jpg|svg}`, actualiza `planos.json` de mh-fichas (`{v:1,items:{slug:{f,n}}}`, se lee con la API, no de la página) y pone el botón en la ficha y en su `-c` sin volver a publicarlas. `pubWeb` lee `planos.json` y lo vuelve a poner (`MHWEB.ponPlano`, entre `<!--mhp-->` y `<!--/mhp-->`). Al cerrar se conserva para cuando se reactive; se borra solo con «Quitar el plano».
+- Planos listos por condominio: `planos/lista.json` de mh-fichas (`plLista` lo reconoce por el nombre; `plGrupo`). Para agregar otro condominio basta con sumar un grupo ahí. Los dibujos son propios (medidas sin clóset); no publicar planos originales con logos, nombres o números de catastro.
+- Evento GA: `ver_distribucion`.
