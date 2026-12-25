@@ -224,3 +224,7 @@ _Enviado desde www.mhfinancecr.com_
 - Muchas fotos llegan pequeñas (720 a 1200 px de alto, por WhatsApp) y se veían pixeladas en la ficha y en el video. `video/nitidez.py` + `nitidez.onnx` (Real-ESRGAN «general x4 v3», BSD-3, sin servicios pagados) las lleva a 2048 px de lado largo, **sin recortar** y con los mismos colores (se mezcla con la original para no inventar detalles).
 - `mejora_fotos` en `video.py` corre antes del video, con el mismo flujo `videos.yml`: cambia cada foto publicada (ficha y `-c`) **con el mismo nombre**, una sola vez; `nitidas.json` de mh-fichas guarda la huella de las ya hechas. Máximo ~950 KB por foto. Desde la 2.20.2 la app sube las fotos nuevas a 2048 px: las que ya vienen grandes quedan tal cual (detalle real) y solo se mejoran las que llegan más pequeñas.
 - Video de la página: `-crf 22`, hasta 4500k. El de redes sigue por debajo de 16 MB.
+
+## Etiquetas «Recién publicada» y «Rebajado» (desde 2.21)
+- `idxAvisos` (dentro de `idxFiles`) escribe en cada ítem de `propiedades.json`: `desde` = AAAA-MM-DD de la primera publicación (no en reactivadas ni en las publicadas antes de la 2.21) y `baja` = día en que se publicó con un precio menor (misma operación y moneda; se quita si el precio sube).
+- `aviso(p)` en `RT` decide qué mostrar: «Rebajado» 30 días, «Recién publicada» 15. Si Mario ya puso a mano una etiqueta de rebaja, no se repite. No dice «Nueva» para que no se entienda recién construida. Mismo código en el inicio, el catálogo y `/colocadas/`; en la ficha va en `#avi`.

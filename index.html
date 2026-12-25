@@ -2407,7 +2407,10 @@ var MHWEB = (function(){
     function parts(z){ var a=String(z||'').split(',').map(function(s){ return s.trim(); }).filter(Boolean); if(a.length>1&&PROV.test(a[a.length-1])) a.pop(); return a; }
     function zonaOf(p){ var a=parts(p.zona); var z=a.length?a[a.length-1]:''; return z.replace(/\s+(centro|norte|sur|este|oeste)$/i,'').trim(); }
     function locOf(p){ var a=String(p.zona||'').split(',').map(function(s){ return s.trim(); }).filter(Boolean); if(a.length>2&&PROV.test(a[a.length-1])) a.pop(); return a.join(', '); }
+    // Aviso que se pone y se quita solo: «Rebajado» 30 días, «Recién publicada» 15 (p.baja y p.desde los escribe MH Portadas en propiedades.json)
+    function aviso(p){ var d=function(x){ var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(x||''); return m?(Date.now()-new Date(+m[1],m[2]-1,+m[3]))/864e5:1e9; }, b=d(p.baja), n=d(p.desde), t=/rebaj|baj[oó] /i.test(p.etiqueta||''); return b>-1&&b<30?(t?'':'Rebajado'):n>-1&&n<15&&!t?'Recién publicada':''; }
     function card(p,sm){
+      var av=aviso(p);
       var hasHab=p.habitaciones!=null, f=[];
       if(!sm){
         // Un solo renglón: ícono y número (la palabra completa va en aria-label). Desde 10.000 m², el lote en hectáreas. Si el lote es el único dato, se escribe «Lote»
@@ -2420,7 +2423,7 @@ var MHWEB = (function(){
       }
       return '<a class="card'+(sm?' sm':'')+'" href="'+esc(p.url)+'">'
         +'<img class="cimg" src="'+esc(p.img)+'" alt="'+esc(p.titulo)+'" loading="lazy" decoding="async"><div class="cgr"></div>'
-        +'<div class="ctg"><span class="t-op">'+(p.tipo?esc(p.tipo)+' en ':'En ')+(p.op==='venta'?'venta':'alquiler')+'</span>'+(p.etiqueta&&!sm?'<span class="t-et">'+esc(p.etiqueta)+'</span>':'')+'</div>'
+        +'<div class="ctg"><span class="t-op">'+(p.tipo?esc(p.tipo)+' en ':'En ')+(p.op==='venta'?'venta':'alquiler')+'</span>'+(av?'<span class="t-et">'+av+'</span>':'')+(p.etiqueta&&!sm?'<span class="t-et">'+esc(p.etiqueta)+'</span>':'')+'</div>'
         +'<div class="cb"><p class="cp">'+esc(p.precioTexto||'Consultar')+'<span>'+(p.periodo==='mes'&&p.precioTexto?' / mes':'')+'</span></p><h3>'+esc(p.titulo)+'</h3>'+(sm?'':'<i class="rl"></i>')
         +(sm?'<p class="cl">'+esc(locOf(p))+'</p>':'<p class="cl">'+ic(I.pin,15,2).replace('</svg>','<circle cx="12" cy="9.5" r="2.5"/></svg>').replace('stroke="#FFFFFF"','stroke="#FF4D61"')+esc(locOf(p))+'</p>')
         +(f.length?'<div class="cf">'+f.map(function(x){ return '<span role="img" aria-label="'+x.t+'" title="'+x.t+'">'+x.h+'</span>'; }).join('')+'</div>':'')
@@ -2445,7 +2448,7 @@ var MHWEB = (function(){
           return j; }).catch(function(){ return null; }); })).then(function(a){ return a.filter(Boolean); });
       });
     }
-    return { TC:TC, usd:usd, card:card, load:load, zonaOf:zonaOf, locOf:locOf, esc:esc };
+    return { TC:TC, usd:usd, card:card,aviso:aviso, load:load, zonaOf:zonaOf, locOf:locOf, esc:esc };
   }
 
   /* ---------- Ficha de propiedad ---------- */
@@ -2552,10 +2555,10 @@ var MHWEB = (function(){
     var waNum=String(o.waNum||WA_NUM).replace(/\D/g,''), email=o.email||EMAIL;
     var mail='mailto:'+email+'?subject='+encodeURIComponent((o.titulo||'Propiedad')+(zona1?' · '+zona1:''));
     var opTxt=(o.tipo?o.tipo+' en ':'En ')+(o.op==='venta'?'venta':'alquiler'), pLabel=o.op==='venta'?'Precio de venta':'Precio de alquiler';
-    var tags='<span class="t-op">'+opTxt+'</span>'+(o.uso?'<span style="background:#FFFFFF;color:#1D1F3F;border:1px solid #E2DDD5;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px">'+(o.uso==='comercial'?'Comercial':'Residencial')+'</span>':'')+(o.etiqueta?'<span class="t-et" style="border:1px solid #F2D3D8">'+e(o.etiqueta)+'</span>':'');
+    var tags='<span class="t-op">'+opTxt+'</span>'+(o.uso?'<span style="background:#FFFFFF;color:#1D1F3F;border:1px solid #E2DDD5;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px">'+(o.uso==='comercial'?'Comercial':'Residencial')+'</span>':'')+(o.etiqueta?'<span class="t-et" style="border:1px solid #F2D3D8">'+e(o.etiqueta)+'</span>':'')+(o.neutral||!o.slug?'':'<span class="t-et" id="avi" style="border:1px solid #F2D3D8" hidden></span>');
     function fact(icon,val,lab){ return '<div class="fact">'+svgI(icon,22,'#B3132E')+'<b>'+e(val)+'</b><span>'+lab+'</span></div>'; }
     var num=function(v){ var x=parseInt(String(v==null?'':v).replace(/[^\d]/g,''),10); return isNaN(x)?null:x; };
-    var f=[], b=num(o.beds), ba=num(o.baths), pk=num(o.parking), ar=num(o.area), lo=num(o.lot);
+    var f=[], b=num(o.beds), ba=(function(v){ var x=parseFloat(String(v==null?'':v).replace(',','.').replace(/[^\d.]/g,'')); return isNaN(x)?null:x; })(o.baths), pk=num(o.parking), ar=num(o.area), lo=num(o.lot);
     if(b!=null) f.push(fact(I.bed,b,b===1?'Habitación':'Habitaciones'));
     if(ba!=null) f.push(fact(I.bath,ba,ba===1?'Baño':'Baños'));
     if(pk!=null&&pk>0) f.push(fact(I.car,pk,pk===1?'Parqueo':'Parqueos'));
@@ -2603,7 +2606,7 @@ var MHWEB = (function(){
       +'(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(function(){sb.querySelector("span").textContent="Enlace copiado";setTimeout(function(){sb.querySelector("span").textContent="Compartir esta ficha";},2500);}).catch(function(){prompt("Copie el enlace:",u);});});'
       +'})();'
       +(cli?'(function(){var M=('+RT.toString()+')('+JSON.stringify(R)+'),me='+JSON.stringify(o.slug||'')+',op='+JSON.stringify(o.op||'')+';'
-        +'M.load().then(function(l){l=l.filter(function(p){return p.slug!==me;});var a=l.filter(function(p){return p.op===op;}),b=l.filter(function(p){return p.op!==op;});'
+        +'M.load().then(function(l){var yo=l.filter(function(p){return p.slug===me;})[0],av=yo&&M.aviso(yo),ae=document.getElementById("avi");if(av&&ae){ae.textContent=av;ae.hidden=false;}l=l.filter(function(p){return p.slug!==me;});var a=l.filter(function(p){return p.op===op;}),b=l.filter(function(p){return p.op!==op;});'
         +'var s=function(x,y){return String(y.actualizado||"").localeCompare(String(x.actualizado||""));};a.sort(s);b.sort(s);var t=a.concat(b).slice(0,3);if(!t.length)return;'
         +'document.getElementById("otras-g").innerHTML=t.map(function(p){return M.card(p,true);}).join("");document.getElementById("otras").style.display="flex";}).catch(function(){});})();':'')
       +MENU_JS;
@@ -4288,11 +4291,20 @@ function sha256_pure(ascii){
       photos:o.photos||[], url:o.url, ogURL:o.ogURL, ogDesc:[priceTxt+(perTxt?' '+perTxt:'')].concat(f).join(' · '), fecha:fechaHoy(), waNum:ph, email:o.email });
   }
   // Índice de la página web (propiedades.json) y sitemap.xml: se actualizan en el mismo cambio que publica o retira una ficha «Con mis datos»
-  function idxFiles(slug, item, colo){
+  // Avisos «Recién publicada» y «Rebajado»: `desde` = primera publicación; `baja` = día en que se publicó con un precio menor (misma operación y moneda)
+  function idxAvisos(item, viejo, nueva){
+    const d=new Date(), hoy=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+    if(viejo){ if(viejo.desde) item.desde=viejo.desde;
+      if(viejo.op===item.op&&viejo.moneda===item.moneda&&item.precio>0&&viejo.precio>0){ if(item.precio<viejo.precio) item.baja=hoy; else if(item.precio===viejo.precio&&viejo.baja) item.baja=viejo.baja; } }
+    else if(nueva) item.desde=hoy;
+    return item;
+  }
+  function idxFiles(slug, item, colo, nueva){
     return GH.api(GH.repoPath()+'/contents/propiedades.json?ref=main').then(function(j){
       const b=atob((j&&j.content||'').replace(/\s/g,'')), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
       const t=new TextDecoder().decode(u).trim(); return t?JSON.parse(t):{v:1,items:[]};
     }).catch(function(e){ if(e&&e.status===404) return {v:1,items:[]}; throw e; }).then(function(ix){
+      if(item) idxAvisos(item, (ix.items||[]).filter(function(x){ return x&&x.slug===slug; })[0], nueva);
       let items=(ix.items||[]).filter(function(x){ return x&&x.slug!==slug; });
       if(item) items.unshift(item);
       const out={v:1, actualizado:new Date().toISOString(), items:items};
@@ -4401,7 +4413,7 @@ function sha256_pure(ascii){
       const keep={}; files.forEach(function(f){ keep[f.path]=1; }); photoPaths.forEach(function(n){ keep[n]=1; }); if(thumbPath) keep[thumbPath]=1;
       const oRefs=otherRefs(rec.pub,mode); ((prev&&prev.files)||[]).forEach(function(pth){ if(!keep[pth]&&!oRefs[pth]) del.push(pth); });
       st.textContent='Subiendo '+files.length+' archivos a GitHub…'; stage='subir';
-      return (neutral?Promise.resolve([]):idxFiles(slug, r.idxItem)).then(function(ix){ ix.forEach(function(x){ files.push(x); }); }).then(function(){ return GH.commit(files, del, (prev?'Actualizar':'Publicar')+' ficha: '+(d.name||slug)); }).then(function(){
+      return (neutral?Promise.resolve([]):idxFiles(slug, r.idxItem, null, !prev&&negOf(rec).ciclo<=1)).then(function(ix){ ix.forEach(function(x){ files.push(x); }); }).then(function(){ return GH.commit(files, del, (prev?'Actualizar':'Publicar')+' ficha: '+(d.name||slug)); }).then(function(){
         const allFiles=Object.keys(keep).filter(function(k){ return k!=='.nojekyll'; });
         const pub=Object.assign({}, rec.pub||{}); pub[mode]={ slug:slug, url:base, files:allFiles, photos:photos, photoPaths:photoPaths, thumb:thumb, thumbPath:thumbPath, date:Date.now(), sig:(imgs||samePhotos||borrow)?sig:((prev&&prev.sig)||'') };
         stage='registrar';
@@ -5739,7 +5751,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.20.3 · 24 dic 2026';
+  window.APP_VERSION='Versión 2.21 · 24 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
