@@ -266,3 +266,6 @@ _Enviado desde www.mhfinancecr.com_
 - Desde 2.26.5, botón `#tr-bot` «Traer los datos de una ficha publicada» en Información (solo sin texto y sin fotos): `trAbre` → `trPone(slug)`. Si la propiedad ya está en la lista abre esa; no duplica.
 - Desde 2.26.6: al escoger una ficha, primero la ficha publicada y después la nube; un respaldo sin texto no cuenta (así falló con la 5748: el respaldo también estaba sin texto).
 - Desde 2.26.7: si solo falta el texto (aunque tenga fotos) también se recupera al abrir, y el botón sale siempre que no haya texto.
+
+## Datos de otra propiedad (corregido en 2.26.8, no romper)
+- `applySnapshot` deja en blanco (o en su valor de fábrica) todo campo que la propiedad no tenga guardado. Antes se quedaba el de la propiedad anterior: un lote salió publicado con «Torre B, piso 4». Al agregar un campo nuevo a `POST_FIELDS` no hace falta nada más. `loteArregla` limpia los lotes que quedaron con torre o piso.

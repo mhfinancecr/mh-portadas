@@ -2972,7 +2972,9 @@ function sha256_pure(ascii){
     }
     if(o['status-sub']===undefined) o['status-sub']='';
     if(o['old-price']===undefined) o['old-price']='';
-    FIELDS.concat(POST_FIELDS).forEach(function(id){ if(GLOBAL_FIELDS.indexOf(id)>=0) return; if(o[id]!==undefined){ const el=document.getElementById(id); if(el) el.value=o[id]; } });
+    // Lo que esta propiedad no tenía guardado queda como en blanco: si no, se quedaba lo de la propiedad anterior (así salió un lote con «Torre B, piso 4»)
+    FIELDS.concat(POST_FIELDS).forEach(function(id){ if(GLOBAL_FIELDS.indexOf(id)>=0) return; const el=document.getElementById(id); if(!el) return; if(o[id]!==undefined){ el.value=o[id]; return; }
+      if(id==='pg-op') return; if(el.tagName==='SELECT'){ const d=[].slice.call(el.options).filter(function(x){ return x.defaultSelected; })[0]||el.options[0]; el.value=d?d.value:''; } else el.value=/^(name|location|price|beds|baths|parking|area|lot)$/.test(id)?'':(el.defaultValue||''); });
     if(o.format){ state.format=o.format; setSeg('format',o.format); document.getElementById('canvas-wrap').className='canvas-wrap '+o.format; }
     if(o.design&&!(o.dv>=2)) o=Object.assign({},o,{design:'pagina'}); // guardadas antes de 2.11: pasan al diseño de la página
     if(o.design){ state.design=o.design; setSeg('design',o.design); }
@@ -5949,7 +5951,10 @@ return coloGris(b); }
   function nomArregla(){ const mal=function(d){ return Object.keys(d||{}).filter(function(k){ return typeof d[k]==='string'&&nomBien(d[k])!==d[k]; }); };
     return DB.all().then(function(ps){ let c=Promise.resolve(), n=0; (ps||[]).forEach(function(p){ if(!p||!p.data||!mal(p.data).length) return; n++; c=c.then(function(){ return DB.get('props',p.id); }).then(function(q){ if(!q||!q.data) return; const K=mal(q.data); K.forEach(function(k){ q.data[k]=nomBien(q.data[k]); }); return DB.put(q.id,q).then(function(){ if(currentId===q.id){ K.forEach(function(k){ const e=document.getElementById(k); if(e&&'value' in e) e.value=nomBien(e.value); }); persist(); render(); } }); }); });
       return c.then(function(){ if(n){ refreshList(); syncSoon(); } }); }).catch(function(){}); }
-  function viasAuto(){ if(document.visibilityState!=='visible'||!PTOK||!PTOK.ready) return; nomArregla().then(ordLee).then(retiraPend).then(fichaFalta).then(coloCuenta).then(coloPide).then(tipoPone).then(crrLee).then(crrSube); }
+  // Un lote no tiene torre ni piso: quita el detalle que se había quedado de otra propiedad (error corregido en 2.26.8)
+  function loteArregla(){ return DB.all().then(function(ps){ const L=(ps||[]).filter(function(p){ return p&&p.data&&/\b(torre|piso)\b/i.test(p.data['pg-detalle']||'')&&/^lote/i.test(tipoWeb(p.data)||''); }); let c=Promise.resolve();
+      L.forEach(function(p){ c=c.then(function(){ return DB.get('props',p.id); }).then(function(q){ q.data['pg-detalle']=''; q.updated=Date.now(); return DB.put(q.id,q); }).then(function(){ if(currentId===p.id){ document.getElementById('pg-detalle').value=''; persist(); render(); } }); }); return c.then(function(){ if(L.length){ refreshList(); syncSoon(); } }); }).catch(function(){}); }
+  function viasAuto(){ if(document.visibilityState!=='visible'||!PTOK||!PTOK.ready) return; nomArregla().then(loteArregla).then(ordLee).then(retiraPend).then(fichaFalta).then(coloCuenta).then(coloPide).then(tipoPone).then(crrLee).then(crrSube); }
   setTimeout(viasAuto,3500); document.addEventListener('visibilitychange',function(){ setTimeout(viasAuto,1500); }); setInterval(viasAuto,5*60000);
 
   /* ===== Init ===== */
@@ -5969,7 +5974,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.26.7 · 25 dic 2026';
+  window.APP_VERSION='Versión 2.26.8 · 25 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
