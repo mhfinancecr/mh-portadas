@@ -4221,7 +4221,7 @@ function sha256_pure(ascii){
   function photoSig(){ return 'w2|'+fcPhotos.map(function(p){ return (p.orig?p.orig.size:'')+'/'+(p.w||0)+'x'+(p.h||0); }).join('|'); }
   function slugify(t){ return (t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48).replace(/-+$/,''); }
   function canvasB64(c,q){ return c.toDataURL('image/jpeg',q).split(',')[1]; }
-  // fotos de la ficha web: tamaño web (1600 px), WebP si el aparato lo sabe hacer (si no, JPG comprimido)
+  // fotos de la ficha web: tamaño web (2048 px, alta calidad; las más pequeñas las agranda y mejora después video/nitidez.py), WebP si el aparato lo sabe hacer (si no, JPG comprimido)
   const PIC_EXT=(function(){ try{ const c=document.createElement('canvas'); c.width=c.height=2; return c.toDataURL('image/webp',0.8).indexOf('data:image/webp')===0?'webp':'jpg'; }catch(e){ return 'jpg'; } })();
   function picB64(c,q){ return PIC_EXT==='webp'? c.toDataURL('image/webp',q).split(',')[1] : canvasB64(c,Math.min(q+0.02,0.9)); }
   // achica y comprime una foto; si el navegador falla (memoria, foto rara), reintenta más pequeña y, de último, sube la foto tal cual
@@ -4376,12 +4376,12 @@ function sha256_pure(ascii){
       } else if(borrow){
         photoPaths=pubPaths(other); thumbPath=pubThumb(other);
       } else if(imgs){
-        photoPaths=fcPhotos.map(function(p,i){ const n=slug+'/'+stamp+'-'+(i+1)+'.'+PIC_EXT; files.push({path:n, mk:function(){ return webPic(p.orig,1600,0.8,'la foto '+(i+1)); }}); return n; });
+        photoPaths=fcPhotos.map(function(p,i){ const n=slug+'/'+stamp+'-'+(i+1)+'.'+PIC_EXT; files.push({path:n, mk:function(){ return webPic(p.orig,2048,0.84,'la foto '+(i+1)); }}); return n; });
         thumbPath=slug+'/thumb-'+stamp+'.'+PIC_EXT; const src0=fcPhotos[0].orig; files.push({path:thumbPath, mk:function(){ return webPic(src0,800,0.75,'la foto 1 (miniatura)'); }});
       } else if(prev&&pubPaths(prev).length&&!gone(prev)){
         photoPaths=pubPaths(prev); thumbPath=pubThumb(prev);
       } else if(state.photo){
-        const n=slug+'/'+stamp+'-1.'+PIC_EXT; files.push({path:n, b64:picB64(imgToCanvas(state.photo,1600),0.8)}); photoPaths=[n];
+        const n=slug+'/'+stamp+'-1.'+PIC_EXT; files.push({path:n, b64:picB64(imgToCanvas(state.photo,2048),0.84)}); photoPaths=[n];
         thumbPath=slug+'/thumb-'+stamp+'.'+PIC_EXT; files.push({path:thumbPath, b64:picB64(imgToCanvas(state.photo,800),0.75)});
       } else { throw new Error('Cargá al menos una foto (en la portada o en «Fotos de la ficha»).'); }
       photos=photoPaths.map(rel); thumb=thumbPath?rel(thumbPath):null;
@@ -5739,7 +5739,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.20.1 · 24 dic 2026';
+  window.APP_VERSION='Versión 2.20.2 · 24 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>

@@ -23,7 +23,7 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 - MH Gestión (repositorio mh-reportes) lee ese archivo: **no cambiar formato, cifrado ni nombres** sin actualizar las dos apps.
 
 ## Fotos de la ficha web (desde 2.3.2)
-- Al publicar, cada foto se reduce a 1600 px y se guarda en WebP (si el navegador no sabe hacer WebP, como Safari, en JPG comprimido): `PIC_EXT`, `picB64`, `webPic`. Las originales se quedan solo en el aparato (portadas y PDF).
+- Al publicar, cada foto se reduce a 2048 px con calidad 0.84 (1600 y 0.8 hasta la 2.20.1) y se guarda en WebP (si el navegador no sabe hacer WebP, como Safari, en JPG comprimido): `PIC_EXT`, `picB64`, `webPic`. Las originales se quedan solo en el aparato (portadas y PDF).
 - También sube una miniatura `thumb-<stamp>.<ext>` de 800 px; la ficha la anuncia con `<meta name="mh-thumb">` y el catálogo y el Linktree (`qr`) la usan primero.
 - Desde 2.3.3 las dos versiones comparten fotos: si la otra versión (`otherMode`) ya publicó las mismas fotos (misma `sig` y siguen en GitHub), se usan con `../slug/foto` en vez de subirlas otra vez. `pub[modo]` guarda `photoPaths`/`thumbPath` (rutas completas) y `files` incluye las fotos prestadas. Al borrar (publicar de nuevo o «Retirar») nunca se borra lo que la otra versión activa usa (`otherRefs`); `hideWeb` retira las dos juntas.
 - `photoSig` empieza con `w2|`: las fichas publicadas antes se vuelven a subir comprimidas la próxima vez que se publiquen.
@@ -222,5 +222,5 @@ _Enviado desde www.mhfinancecr.com_
 
 ## Fotos nítidas (desde 2.20.1; pedido de Mario, 24 dic 2026)
 - Muchas fotos llegan pequeñas (720 a 1200 px de alto, por WhatsApp) y se veían pixeladas en la ficha y en el video. `video/nitidez.py` + `nitidez.onnx` (Real-ESRGAN «general x4 v3», BSD-3, sin servicios pagados) las lleva a 2048 px de lado largo, **sin recortar** y con los mismos colores (se mezcla con la original para no inventar detalles).
-- `mejora_fotos` en `video.py` corre antes del video, con el mismo flujo `videos.yml`: cambia cada foto publicada (ficha y `-c`) **con el mismo nombre**, una sola vez; `nitidas.json` de mh-fichas guarda la huella de las ya hechas. Máximo ~950 KB por foto. La app no hace nada distinto: sube las fotos como siempre y a los minutos quedan mejoradas.
+- `mejora_fotos` en `video.py` corre antes del video, con el mismo flujo `videos.yml`: cambia cada foto publicada (ficha y `-c`) **con el mismo nombre**, una sola vez; `nitidas.json` de mh-fichas guarda la huella de las ya hechas. Máximo ~950 KB por foto. Desde la 2.20.2 la app sube las fotos nuevas a 2048 px: las que ya vienen grandes quedan tal cual (detalle real) y solo se mejoran las que llegan más pequeñas.
 - Video de la página: `-crf 22`, hasta 4500k. El de redes sigue por debajo de 16 MB.
