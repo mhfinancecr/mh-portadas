@@ -140,6 +140,7 @@ Publicada en https://mhfinancecr.github.io/mh-portadas/ (GitHub Pages).
 ## Portadas con el estilo de la página (desde 2.11)
 - `MHTrends`: diseños `pagina` (`dPagina`, el principal) y `panel` (`dPanel`), con ayudas comunes en `pagBase`. Usan los íconos `MHWEB.I`, la letra Plus Jakarta Sans y los colores de las tarjetas de la página: etiqueta #B3132E con `tipoWeb` («Casa en venta»), etiqueta extra blanca con letra roja, botón rojo con el WhatsApp y www.mhfinancecr.com. Si cambia la tarjeta de la página, cambiarlos también.
 - Los diseños anteriores siguen como opción. `dv:2` en lo guardado: las propiedades guardadas antes se abren con «Página»; lo que Mario elija después se respeta.
+- Sombra de «Página» (2.25.1, pedido de Mario: el azul le quitaba protagonismo a la foto): `dPagina` mide primero dónde empiezan los textos (`cuerpo()` con `globalAlpha=0`) y oscurece solo desde ahí: suave detrás del precio y el nombre, más firme en los datos y el WhatsApp; arriba, una sombra corta para la etiqueta y el logo. Las letras llevan una sombra suave para leerse sobre fotos claras. No volver a subir el degradado.
 - Nada en amarillo o naranja para alquileres: venta y alquiler van en rojo #B3132E en todos los diseños.
 - `nomArregla`: corrige «Condomino» → «Condominio» en lo guardado; el slug publicado no cambia.
 
