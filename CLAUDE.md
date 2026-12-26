@@ -283,3 +283,9 @@ _Enviado desde www.mhfinancecr.com_
 ## Sobras de otra propiedad y enlace del PDF (desde 2.27.7, no romper)
 - `sobras`/`sobraTodas`: con texto propio, quita de `pg-piso`, `pg-condo`, `pg-interior`, `pg-amenidades`, `pg-nota`, `fc-desc` y `pg-tipo-en` lo que no calza con ese texto (era de otra propiedad); queda copia en `p.sob`. `limpiaForm` deja en blanco **todos** los campos: si se agrega uno, sumarlo ahí.
 - `fcEnlace(neutral)`: enlace de «+ fotos» y «Ver todas las fotos» del PDF. Vacío o de nuestra página = la ficha web de esta propiedad; en el de corredores, su versión `-c` (antes podía abrir la que lleva el contacto de Mario). `fc-link` solo cuenta si es de otro sitio y ya no se llena solo.
+
+## Condiciones de otra propiedad (corregido en 2.29.1, no romper)
+- En un `<input type="hidden">`, `defaultValue` devuelve lo último que se le puso: `applySnapshot` los deja siempre en blanco si la propiedad no los tiene. Antes `pg-cx` y `pg-priv` pasaban de una propiedad a la siguiente.
+- «Amueblado»: en un lote no sale ni se pregunta; en venta sale solo si lo está (nunca «No»); en alquiler sale lo que Mario marque.
+- `mh-texto` con `m` y `cx:1` pasa también `x` a `pg-cx` (conserva el punto del mapa).
+- `sobraN` limpia solo lo guardado que trae las condiciones de Vistas del Irazú (así viajaron el 25 dic 2026). Prueba: llenar los 35 campos en una propiedad y abrir otra vacía: todos deben quedar en blanco.

@@ -2604,7 +2604,7 @@ var MHWEB = (function(){
         if(/amueblado/.test(n)&&!C.am) C.am=/semi/.test(n)?'Semi':'Sí';
         var pre=/^\s*[^\p{L}\p{N}¿¡$₡¢"«(\s]/u.test(o); if(!bala&&(/:$/.test(l)||(l.length<=45&&/\?$/.test(l)&&/^¿?por que/.test(n))||(l.length<=45&&!/[.!?]$/.test(l)&&/^(el (apartamento|condominio|inmueble|entorno)|la (casa|propiedad)$|amenidades|distribucion|area social|caracteristicas|condominio|lo que incluye|acabados|gran potencial|entorno|casa de|interior|exterior)/.test(n)))){ exp=1; tit=may(l.replace(/\s*:$/,'')); g=/amenidades|condominio|area(s)? comun/.test(n)&&!/^condominio .*(,|\d)/.test(n)?'co':/^(el apartamento|la casa|el inmueble|distribucion|interior|caracteristicas|casa de)/.test(n)?'ap':'ot'; if(g==='ot'){ g2={t:tit,l:[]}; R.otros.push(g2); } return; }
         var corta=l.length<=48&&!/[.?]$/.test(l);
-        if(!bala&&pre&&!(g==='ot'&&g2&&/\?$/.test(g2.t))) exp=0; if(bala||(exp&&(!pre||g==='ot'))){ if(/^\d+\s+(habitacion(es)?|dormitorios?|banos?)( completos?)?$/.test(n)&&!f.todo) return; var it={t:may(l.replace(/\.?\s+-\s+(?=[A-ZÁÉÍÓÚ])/g,'. ').replace(/\s+-\s+/g,' y ').replace(/[.]$/,'')),i:ico(l)}; if(g==='ot') g2.l.push(it); else R[g].push(it); return; }
+        if(!bala&&pre&&!(g==='ot'&&g2&&/\?$/.test(g2.t))) exp=0; if(bala||(exp&&(!pre||g==='ot')&&!(!pre&&l.length>110))){ if(/^\d+\s+(habitacion(es)?|dormitorios?|banos?)( completos?)?$/.test(n)&&!f.todo) return; var it={t:may(l.replace(/\.?\s+-\s+(?=[A-ZÁÉÍÓÚ])/g,'. ').replace(/\s+-\s+/g,' y ').replace(/[.]$/,'')),i:ico(l)}; if(g==='ot') g2.l.push(it); else R[g].push(it); return; }
         R.resto.push(l); });
       R.resto=R.resto.concat(R.inc); R.otros=R.otros.filter(function(x){ return x.l.length; }); return R; }
     /* ---- Lo que Mario marcó en Portadas (x) encima de lo que dice el texto. f = datos de la ficha ---- */
@@ -2619,7 +2619,8 @@ var MHWEB = (function(){
         if(/^(casa|apartamento|local|oficina|bodega)/.test(ta)&&it.length){ so=[may(f.tipo.toLowerCase())+(/^s/i.test(c.am||'')&&nz(c.am)==='si'?(fem?' amueblada':' amueblado'):'')+(f.area?' de '+f.area+' m²':'')+(f.titulo?' en '+f.titulo.replace(/^(casa|apartamento) en (venta|alquiler)$/i,f.zona||''):'')+'. Tiene '+(it.length>1?it.slice(0,-1).join(', ')+' y ':'')+it[it.length-1]+'.']; } }
       R.sobre=typeof x.sobre==='string'&&x.sobre.trim()?x.sobre.split('\n').map(function(l){ return l.trim(); }).filter(Boolean):so; R.sobreAuto=so; R.sabAuto=sab;
       R.sab=typeof x.sab==='string'?x.sab.split('\n').map(function(l){ return l.trim(); }).filter(Boolean):sab;
-      if(!alq){ delete c.mas; delete c.dep; delete c.con; } R.alq=alq; return R; }
+      if(!alq){ delete c.mas; delete c.dep; delete c.con; if(nz(c.am||'')==='no') delete c.am; } if(/^(lote|finca|terreno)/.test(nz(f.tipo||''))){ delete c.am; delete c.anio; } // en un lote no va «Amueblado»; en venta solo si lo está
+      if(typeof c.cuota==='string') c.cuota=c.cuota.replace('¢','₡'); R.alq=alq; return R; }
     function vacia(R){ return !(R.sobre.length||R.ap.length||R.co.length||R.otros.length||R.sab.length||Object.keys(R.c).length); }
     /* ---- La sección de la ficha ---- */
     function html(R,f){ var C=R.c, e=f.esc, ic=function(k,c,z){ z=z||22; return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 24 24" fill="none" stroke="'+(c||'#B3132E')+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="'+(IC[k]||IC.check)+'"/></svg>'; };
@@ -3052,7 +3053,7 @@ function sha256_pure(ascii){
     if(o['old-price']===undefined) o['old-price']='';
     // Lo que esta propiedad no tenía guardado queda como en blanco: si no, se quedaba lo de la propiedad anterior (así salió un lote con «Torre B, piso 4»)
     FIELDS.concat(POST_FIELDS).forEach(function(id){ if(GLOBAL_FIELDS.indexOf(id)>=0) return; const el=document.getElementById(id); if(!el) return; if(o[id]!==undefined){ el.value=o[id]; return; }
-      if(id==='pg-op') return; if(el.tagName==='SELECT'){ const d=[].slice.call(el.options).filter(function(x){ return x.defaultSelected; })[0]||el.options[0]; el.value=d?d.value:''; } else el.value=/^(name|location|price|beds|baths|parking|area|lot)$/.test(id)?'':(el.defaultValue||''); });
+      if(id==='pg-op') return; if(el.tagName==='SELECT'){ const d=[].slice.call(el.options).filter(function(x){ return x.defaultSelected; })[0]||el.options[0]; el.value=d?d.value:''; } else el.value=/^(name|location|price|beds|baths|parking|area|lot)$/.test(id)||el.type==='hidden'?'':(el.defaultValue||''); }); // en los campos escondidos (hidden) defaultValue es lo último que se les puso: por ahí pasaban las condiciones y notas de una propiedad a otra (2.29.1)
     if(o.format){ state.format=o.format; setSeg('format',o.format); document.getElementById('canvas-wrap').className='canvas-wrap '+o.format; }
     if(o.design&&!(o.dv>=2)) o=Object.assign({},o,{design:'pagina'}); // guardadas antes de 2.11: pasan al diseño de la página
     if(o.design){ state.design=o.design; setSeg('design',o.design); }
@@ -3798,6 +3799,8 @@ function sha256_pure(ascii){
     if(val('pg-piso')&&t.indexOf(' '+nz(val('pg-piso')).replace(/[^a-z0-9]+/g,' ').trim()+' ')<0) N['pg-piso']=''; if(val('pg-condo')&&!cal(val('pg-condo'),1)) N['pg-condo']='';
     ['pg-interior','pg-amenidades'].forEach(function(k){ const L=val(k).split('\n').filter(function(x){ return x.trim(); }); if(L.length&&L.filter(function(x){ return cal(x,.6); }).length<L.length*.8) N[k]=''; });
     ['pg-nota','fc-desc'].forEach(function(k){ if(val(k)&&!cal(val(k),.6)) N[k]=''; });
+    // condiciones copiadas de otra propiedad el 25 dic 2026 (antes de 2.29.1): traen quitadas líneas de Vistas del Irazú que aquí no existen. El punto del mapa se conserva
+    if(/calle adoquinada y electricidad subterr/i.test(val('pg-cx'))&&t.indexOf(' calle adoquinada ')<0){ let u; try{ u=JSON.parse(val('pg-cx')).ubi; }catch(e){} N['pg-cx']=u?JSON.stringify({ubi:u}):''; }
     if(val('pg-tipo-en')&&Object.keys(N).length) N['pg-tipo-en']='';
     if(/mhfinancecr\.(com|github\.io)/i.test(val('fc-link'))) N['fc-link']=''; // ya no se guarda: el PDF usa la ficha de esta propiedad
     return Object.keys(N).length?N:null; }
@@ -3808,7 +3811,8 @@ function sha256_pure(ascii){
   function txNuevo(p){ const c=p&&p.pub&&p.pub.contacto; if(!c||c.oculta||!c.slug||!navigator.onLine||recVacia(p)) return Promise.resolve(p);
     const lee=fetch('https://raw.githubusercontent.com/'+GH.repoPath().replace(/^\/repos\//,'')+'/main/'+c.slug+'/index.html?v='+Date.now().toString(36)).then(function(r){ return r.ok?r.text():''; }).then(function(h){ const m=/<script type="application\/json" id="mh-texto">([\s\S]*?)<\/script>/.exec(h); return m?JSON.parse(m[1]):null; });
     return Promise.race([lee,new Promise(function(r){ setTimeout(r,4000,null); })]).then(function(mt){ if(!mt||!mt.m||!mt.t||mt.m<=(p.txM||0)) return p;
-      const N=Object.assign({'post-output':mt.t},mt.d||{}), d=p.data||{}, dif=Object.keys(N).some(function(k){ return String(d[k]||'').trim()!==String(N[k]).trim(); }), si=dif&&((p.updated||0)<=mt.m||confirm('La ficha publicada de «'+nomF(d)+'» tiene información más completa que la guardada aquí. ¿Usar la de la página?'));
+      const N=Object.assign({'post-output':mt.t},mt.d||{}), d=p.data||{}; if(mt.cx){ let u; try{ u=JSON.parse(d['pg-cx']||'{}').ubi; }catch(e){} const y=Object.assign({},mt.x); if(u) y.ubi=u; N['pg-cx']=Object.keys(y).length?JSON.stringify(y):''; } // cx:1 = también las condiciones marcadas; el punto del mapa se conserva
+      const dif=Object.keys(N).some(function(k){ return String(d[k]||'').trim()!==String(N[k]).trim(); }), si=dif&&((p.updated||0)<=mt.m||confirm('La ficha publicada de «'+nomF(d)+'» tiene información más completa que la guardada aquí. ¿Usar la de la página?'));
       const q=Object.assign({},p,{txM:mt.m}); if(si){ q.data=Object.assign({},d,N); q.updated=Date.now(); }
       return DB.put(p.id,q).then(function(){ if(si){ refreshList(); fb('✓ Se pusieron aquí los datos nuevos de la ficha publicada'); return Object.assign({},q,{_n:N}); } return q; }); }).catch(function(){ return p; }); }
   function recTrae(p,slug){
@@ -4111,7 +4115,7 @@ function sha256_pure(ascii){
     if(postTxt){
       blocks.length=0;
       { const n=function(z){ return MHWEB.CX.nz(z); }, T=n(postTxt), R=cxEf(postTxt), C=R.c, m=MHWEB.CX.mascTxt(C.mas), x0=cxLe(), u=x0.c||{}, L=[]; // solo lo que Mario marcó y el texto no dice
-        if(op!=='venta'){ if(num('fc-contrato').trim()&&T.indexOf(n(C.con))<0) L.push('Contrato mínimo: '+C.con); if(num('pg-deposito').trim()&&C.dep) L.push('Depósito: '+(C.dep===1?'un mes':C.dep===2?'dos meses':C.dep)); if((u.mas||num('fc-mascotas'))&&m) L.push('Mascotas: '+m[0].charAt(0).toLowerCase()+m[0].slice(1)+(m[1]?' ('+m[1]+')':'')); if(u.am) L.push('Amueblado: '+u.am); } if(u.dis) L.push('Disponible: '+u.dis); if(u.cuota) L.push('Cuota de mantenimiento: '+u.cuota); if(u.fin) L.push('Financiamiento disponible'); if(u.neg) L.push('Precio negociable'); if(u.anio) L.push('Año de construcción: '+u.anio);
+        if(op!=='venta'){ if(num('fc-contrato').trim()&&T.indexOf(n(C.con))<0) L.push('Contrato mínimo: '+C.con); if(num('pg-deposito').trim()&&C.dep) L.push('Depósito: '+(C.dep===1?'un mes':C.dep===2?'dos meses':C.dep)); if((u.mas||num('fc-mascotas'))&&m) L.push('Mascotas: '+m[0].charAt(0).toLowerCase()+m[0].slice(1)+(m[1]?' ('+m[1]+')':'')); } if(u.am&&C.am) L.push('Amueblado: '+C.am); if(u.dis) L.push('Disponible: '+u.dis); if(u.cuota) L.push('Cuota de mantenimiento: '+C.cuota); if(u.fin) L.push('Financiamiento disponible'); if(u.neg) L.push('Precio negociable'); if(u.anio&&C.anio) L.push('Año de construcción: '+C.anio);
         if(L.length) blocks.push({t:'Condiciones',l:L}); const a=(x0.ap||[]).concat(x0.co||[]); if(a.length) blocks.push({t:'Amenidades',l:a}); if(typeof x0.sab==='string'&&x0.sab.trim()) blocks.push({t:'Tome en cuenta',p:x0.sab.replace(/\n+/g,' ')}); }
       P=newPage(); x=P.x; pages.push(P);
       x.textAlign='left'; x.textBaseline='alphabetic';
@@ -5446,9 +5450,10 @@ function sha256_pure(ascii){
       const m=C.mas||{}; let g=q('Mascotas',ch('mas',[['no','No'],['si','Sí'],['consultar','Consultar']],m.v||'')); if(m.v==='si') g+=q('¿Cuántas?',ch('mn',[[1,'1'],[2,'2'],[3,'3'],[9,'Sin límite']],m.n||0))+q('Tamaño',ch('mt',[['p','Pequeña'],['m','Mediana'],['g','Grande']],m.t||[]))+q('¿Cuáles?',ch('me',[['perro','Perro'],['gato','Gato']],m.e||[])); if(m.v==='si'||m.v==='consultar') g+=inp('md',m.d||'','Detalle, ej: a valorar, con depósito adicional'); const mt=CX.mascTxt(C.mas); if(mt) g+='<p class="cx-r">En la página dirá: <b>'+esc(mt[0])+'</b>'+(mt[1]?' · '+esc(mt[1]):'')+'</p>'; h+='<div class="cx-g">'+g+'</div>';
       const con=C.con||''; h+=q('Contrato mínimo',ch('con',[['12 meses','12 meses'],['24 meses','24 meses'],['36 meses','36 meses'],['*','Otro']],/^(12|24|36) meses$/.test(con)?con:con||_cxMas.con?'*':'')+((con&&!/^(12|24|36) meses$/.test(con))||_cxMas.con?inp('con',con,'ej: 6 meses'):''));
       h+=q('Depósito',ch('dep',[['un mes','Un mes'],['dos meses','Dos meses'],['*','Otro']],C.dep===1?'un mes':C.dep===2?'dos meses':C.dep||_cxMas.dep?'*':'')+((C.dep&&C.dep!==1&&C.dep!==2)||_cxMas.dep?inp('dep',C.dep&&C.dep!==1&&C.dep!==2?C.dep:'','ej: ₡300,000'):'')); }
+    const esL=/^(lote|finca|terreno)/i.test(f.tipo||''); if(!alq&&!esL) h+=q('Amueblado',ch('am',[['Sí','Sí'],['Semi','Semi'],['Con línea blanca','Con línea blanca']],C.am),'si no marcás nada, no sale');
     const ya=/^inmediata$/i.test(C.dis||''); h+=q('Disponible',ch('dis',[['Inmediata','Ya'],['*','Desde una fecha']],ya?'Inmediata':C.dis||_cxMas.dis?'*':'')+((C.dis&&!ya)||_cxMas.dis?inp('dis',ya?'':C.dis||'','ej: 15 de enero 2027'):''));
     h+=q('Cuota de mantenimiento',ch('cuota',(alq?[['Incluida','Incluida']]:[]).concat([['*','Poner monto']]),C.cuota==='Incluida'?'Incluida':C.cuota||_cxMas.cuota?'*':'')+((C.cuota&&C.cuota!=='Incluida')||_cxMas.cuota?inp('cuota',C.cuota==='Incluida'?'':C.cuota||'','ej: ₡40,000'):''));
-    if(!alq) h+=q('Financiamiento y precio',ch('fin',[['Disponible','Financiamiento disponible']],C.fin?'Disponible':'')+ch('neg',[['1','Precio negociable']],C.neg?'1':''))+q('Año de construcción',inp('anio',C.anio||'','opcional'));
+    if(!alq) h+=q('Financiamiento y precio',ch('fin',[['Disponible','Financiamiento disponible']],C.fin?'Disponible':'')+ch('neg',[['1','Precio negociable']],C.neg?'1':''))+(esL?'':q('Año de construcción',inp('anio',C.anio||'','opcional')));
     // amenidades: las del texto vienen marcadas (con sus palabras) y abajo hay sugerencias
     const lote=/^(lote|finca|terreno)/i.test(f.tipo||''), am=function(k,t,sug,s){ const L=R[k].concat(no.map(function(n){ return n.indexOf(k+'|')===0?{t:n.slice(3),off:1}:null; }).filter(Boolean)), hay=L.map(function(i){ return CX.nz(i.t); }), S=sug.filter(function(z){ const n=CX.nz(z).split(' ')[0].slice(0,6); return !hay.some(function(y){ return y.indexOf(n)>=0; }); });
       const ab=_cxMas[k]||!L.length, V=ab?S:S.slice(0,4); return '<div class="cx-q"><b>'+t+(s?' <small>'+s+'</small>':'')+'</b><div class="cx-ch">'+L.map(function(i){ return '<button type="button" data-cxa="'+k+'" data-t="'+esc(i.t)+'"'+(i.off?'':' class="on"')+' aria-pressed="'+!i.off+'">'+(i.off?'':'✓ ')+esc(i.t.length>46?i.t.slice(0,44)+'…':i.t)+'</button>'; }).join('')+V.map(function(z){ return '<button type="button" data-cxs="'+k+'" data-t="'+esc(z)+'" aria-pressed="false">+ '+esc(z)+'</button>'; }).join('')+(ab?'':'<button type="button" data-cxm="'+k+'">Más…</button>')+'</div>'+(ab?'<div class="cx-o"><input class="inp" data-cxn="'+k+'" placeholder="Otra: escribila y tocá Agregar"><button type="button" data-cxg="'+k+'">Agregar</button></div>':'')+'</div>'; };
@@ -6177,7 +6182,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.29 · 25 dic 2026';
+  window.APP_VERSION='Versión 2.29.1 · 25 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
