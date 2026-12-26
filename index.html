@@ -2573,10 +2573,11 @@ var MHWEB = (function(){
     var may=function(t){ return t?t.charAt(0).toUpperCase()+t.slice(1):t; };
     function mascota(n){ // «Se acepta una mascota pequeña (a valorar)»
       if(/no se (aceptan?|permiten?|admiten?)[^.]*(mascota|perr|gato)|sin mascotas/.test(n)) return {v:'no'};
+      if(/^mascotas?:? a (valorar|convenir|consultar)/.test(n)) return {v:'consultar',n:0,t:[],e:[],d:''};
       if(!/(acepta|permite|admite|pet friendly|mascotas? (si|permitid|bienvenid))/.test(n)||!/(mascota|perr|gato|pet)/.test(n)) return null;
       var m={v:'si',n:0,t:[],e:[],d:''}, q=n.match(/\b(\d|un|una|uno|dos|tres|cuatro)\s+(?:mascota|perr|gat)/); if(q) m.n=NUM[q[1]]||+q[1];
       if(/pequen/.test(n)) m.t.push('p'); if(/median/.test(n)) m.t.push('m'); if(/grande/.test(n)) m.t.push('g'); if(/perr/.test(n)) m.e.push('perro'); if(/gat[oa]/.test(n)) m.e.push('gato'); if(/a valorar|a convenir|consultar/.test(n)) m.d='A valorar'; return m; }
-    function mascTxt(m){ if(!m||!m.v) return null; if(m.v==='no') return ['No permitidas','']; if(m.v==='consultar') return ['A consultar',m.d||''];
+    function mascTxt(m){ if(!m||!m.v) return null; if(m.v==='no') return ['No permitidas','']; if(m.v==='consultar') return ['A valorar',/^a valorar$/i.test(m.d||'')?'':m.d||''];
       var e=m.e||[], t=m.t||[], n=m.n||0, uno=n===1, pl=!uno, nom=e.length===1?(e[0]==='perro'?(pl?'perros':'perro'):(pl?'gatos':'gato')):(pl?'mascotas':'mascota'), fem=e.length!==1;
       var T={p:['pequeñ','a','o'],m:['median','a','o'],g:['grande','','']}, tam=t.length===3?'':t.map(function(x){ var y=T[x]; return y[0]+(fem?y[1]:y[2])+(pl?'s':''); }).join(' o ');
       var b=n?((uno?'':'Hasta ')+n+' '+nom):(e.length===1||tam?may(nom):'Sí, permitidas'); if(n===9) b=may(nom); if(tam&&b.indexOf('Sí')) b+=' '+tam;
@@ -2604,7 +2605,7 @@ var MHWEB = (function(){
         if(/amueblado/.test(n)&&!C.am) C.am=/semi/.test(n)?'Semi':'Sí';
         var pre=/^\s*[^\p{L}\p{N}¿¡$₡¢"«(\s]/u.test(o); if(!bala&&(/:$/.test(l)||(l.length<=45&&/\?$/.test(l)&&/^¿?por que/.test(n))||(l.length<=45&&!/[.!?]$/.test(l)&&/^(el (apartamento|condominio|inmueble|entorno)|la (casa|propiedad)$|amenidades|distribucion|area social|caracteristicas|condominio|lo que incluye|acabados|gran potencial|entorno|casa de|interior|exterior)/.test(n)))){ exp=1; tit=may(l.replace(/\s*:$/,'')); g=/amenidades|condominio|area(s)? comun/.test(n)&&!/^condominio .*(,|\d)/.test(n)?'co':/^(el apartamento|la casa|el inmueble|distribucion|interior|caracteristicas|casa de)/.test(n)?'ap':'ot'; if(g==='ot'){ g2={t:tit,l:[]}; R.otros.push(g2); } return; }
         var corta=l.length<=48&&!/[.?]$/.test(l);
-        if(!bala&&pre&&!(g==='ot'&&g2&&/\?$/.test(g2.t))) exp=0; if(bala||(exp&&(!pre||g==='ot')&&!(!pre&&l.length>110))){ if(/^\d+\s+(habitacion(es)?|dormitorios?|banos?)( completos?)?$/.test(n)&&!f.todo) return; var it={t:may(l.replace(/\.?\s+-\s+(?=[A-ZÁÉÍÓÚ])/g,'. ').replace(/\s+-\s+/g,' y ').replace(/[.]$/,'')),i:ico(l)}; if(g==='ot') g2.l.push(it); else R[g].push(it); return; }
+        if(!bala&&pre&&!(g==='ot'&&g2&&/\?$/.test(g2.t))) exp=0; if(bala||(exp&&(!pre||g==='ot')&&!(!pre&&l.length>130))){ if(/^\d+\s+(habitacion(es)?|dormitorios?|banos?)( completos?)?$/.test(n)&&!f.todo) return; var it={t:may(l.replace(/\.?\s+-\s+(?=[A-ZÁÉÍÓÚ])/g,'. ').replace(/\s+-\s+/g,' y ').replace(/[.]$/,'')),i:ico(l)}; if(g==='ot') g2.l.push(it); else R[g].push(it); return; }
         R.resto.push(l); });
       R.resto=R.resto.concat(R.inc); R.otros=R.otros.filter(function(x){ return x.l.length; }); return R; }
     /* ---- Lo que Mario marcó en Portadas (x) encima de lo que dice el texto. f = datos de la ficha ---- */
@@ -5455,7 +5456,7 @@ function sha256_pure(ascii){
     const ch=function(k,L,v){ return '<div class="cx-ch">'+L.map(function(o){ const on=Array.isArray(v)?v.indexOf(o[0])>=0:v===o[0]; return '<button type="button" data-cx="'+k+'" data-v="'+esc(String(o[0]))+'"'+(on?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+(on?'✓ ':'')+esc(o[1])+'</button>'; }).join('')+'</div>'; }, q=function(t,h,s){ return '<div class="cx-q"><b>'+t+(s?' <small>'+s+'</small>':'')+'</b>'+h+'</div>'; }, inp=function(k,v,ph,ta){ return ta?'<textarea class="inp" rows="'+ta+'" data-cxi="'+k+'" placeholder="'+esc(ph)+'">'+esc(v)+'</textarea>':'<input class="inp" data-cxi="'+k+'" value="'+esc(v)+'" placeholder="'+esc(ph)+'">'; };
     let h='';
     if(alq){ h+=q('Amueblado',ch('am',[['Sí','Sí'],['Semi','Semi'],['No','No'],['Con línea blanca','Con línea blanca']],C.am));
-      const m=C.mas||{}; let g=q('Mascotas',ch('mas',[['no','No'],['si','Sí'],['consultar','Consultar']],m.v||'')); if(m.v==='si') g+=q('¿Cuántas?',ch('mn',[[1,'1'],[2,'2'],[3,'3'],[9,'Sin límite']],m.n||0))+q('Tamaño',ch('mt',[['p','Pequeña'],['m','Mediana'],['g','Grande']],m.t||[]))+q('¿Cuáles?',ch('me',[['perro','Perro'],['gato','Gato']],m.e||[])); if(m.v==='si'||m.v==='consultar') g+=inp('md',m.d||'','Detalle, ej: a valorar, con depósito adicional'); const mt=CX.mascTxt(C.mas); if(mt) g+='<p class="cx-r">En la página dirá: <b>'+esc(mt[0])+'</b>'+(mt[1]?' · '+esc(mt[1]):'')+'</p>'; h+='<div class="cx-g">'+g+'</div>';
+      const m=C.mas||{}; let g=q('Mascotas',ch('mas',[['no','No'],['si','Sí'],['consultar','A valorar']],m.v||'')); if(m.v==='si') g+=q('¿Cuántas?',ch('mn',[[1,'1'],[2,'2'],[3,'3'],[9,'Sin límite']],m.n||0))+q('Tamaño',ch('mt',[['p','Pequeña'],['m','Mediana'],['g','Grande']],m.t||[]))+q('¿Cuáles?',ch('me',[['perro','Perro'],['gato','Gato']],m.e||[])); if(m.v==='si'||m.v==='consultar') g+=inp('md',m.d||'','Detalle, ej: a valorar, con depósito adicional'); const mt=CX.mascTxt(C.mas); if(mt) g+='<p class="cx-r">En la página dirá: <b>'+esc(mt[0])+'</b>'+(mt[1]?' · '+esc(mt[1]):'')+'</p>'; h+='<div class="cx-g">'+g+'</div>';
       const con=C.con||''; h+=q('Contrato mínimo',ch('con',[['12 meses','12 meses'],['24 meses','24 meses'],['36 meses','36 meses'],['*','Otro']],/^(12|24|36) meses$/.test(con)?con:con||_cxMas.con?'*':'')+((con&&!/^(12|24|36) meses$/.test(con))||_cxMas.con?inp('con',con,'ej: 6 meses'):''));
       h+=q('Depósito',ch('dep',[['un mes','Un mes'],['dos meses','Dos meses'],['*','Otro']],C.dep===1?'un mes':C.dep===2?'dos meses':C.dep||_cxMas.dep?'*':'')+((C.dep&&C.dep!==1&&C.dep!==2)||_cxMas.dep?inp('dep',C.dep&&C.dep!==1&&C.dep!==2?C.dep:'','ej: ₡300,000'):'')); }
     const esL=/^(lote|finca|terreno)/i.test(f.tipo||''); if(!alq&&!esL) h+=q('Amueblado',ch('am',[['Sí','Sí'],['Semi','Semi'],['Con línea blanca','Con línea blanca']],C.am),'si no marcás nada, no sale');
@@ -6190,7 +6191,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.29.2 · 25 dic 2026';
+  window.APP_VERSION='Versión 2.29.3 · 25 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
