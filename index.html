@@ -1137,9 +1137,9 @@ html[data-theme="dark"] #tabbar button.on{color:var(--accent)!important;backgrou
         <div class="hint">Si no agregás fotos, usa la foto de la portada. Tocá «◀» para pasar una foto hacia adelante.</div>
       </div>
       <div class="field">
-        <label class="lab">Enlace de la publicación (opcional)</label>
-        <input id="fc-link" class="inp" type="url" placeholder="ej: el link de IkiHomes o del post en Facebook">
-        <div class="hint">Si pegás un enlace, en la ficha el recuadro «+ fotos» se puede tocar y abre esa publicación con todas las fotos. En la ficha para corredores aparece además un botón «Ver todas las fotos»: usá ahí el enlace de IkiHomes «sin contacto».</div>
+        <label class="lab">Otro enlace para las fotos del PDF (casi nunca hace falta)</label>
+        <input id="fc-link" class="inp" type="url" placeholder="Vacío = la ficha web">
+        <div class="hint">Dejalo vacío: en el PDF, «+ fotos» abre sola la ficha web de esta propiedad (en el de corredores, la versión sin tu contacto). Solo si querés que abra otra página, pegá aquí ese enlace.</div>
       </div>
       <div class="grid2 field" id="fc-cond">
         <div><label class="lab">Contrato mínimo</label><input id="fc-contrato" class="inp" placeholder="ej: 12 meses"></div>
@@ -3588,7 +3588,7 @@ function sha256_pure(ascii){
   });
   function limpiaForm(){
     currentId=null; _frm++;
-    ['name','pg-detalle','pg-fauto','location','price','old-price','pg-tipo','pg-piso','pg-condo','pg-interior','pg-amenidades','pg-nota','pg-deposito','fc-contrato','fc-mascotas','pg-cx','pg-priv'].forEach(function(id){ const e=document.getElementById(id); if(e) e.value=''; });
+    ['name','pg-detalle','pg-fauto','location','price','old-price','pg-tipo','pg-piso','pg-condo','pg-interior','pg-amenidades','pg-nota','pg-deposito','fc-contrato','fc-mascotas','pg-cx','pg-priv','fc-link','fc-desc','pg-tipo-en','pg-uso','pg-coloc','pg-corredor'].forEach(function(id){ const e=document.getElementById(id); if(e) e.value=''; });
     ['beds','baths','parking','area','lot'].forEach(function(id){ document.getElementById(id).value=''; });
     document.getElementById('price-suffix').value='/ mes'; // en ventas syncOp lo quita
     document.getElementById('status-sub').value=''; syncOp();
@@ -3791,7 +3791,20 @@ function sha256_pure(ascii){
   }
   /* ===== Propiedad en blanco (2.26.4): se recupera del respaldo en la nube y, si no está ahí, de su ficha publicada ===== */
   function recVacia(p){ const d=(p&&p.data)||{}, v=function(k){ return !String(d[k]||'').trim(); }; return v('name')&&v('price')&&v('post-output'); }
-  function recupera(p){ return recTrae(p).then(txNuevo); }
+  function recupera(p){ return recTrae(p).then(txNuevo).then(sobras); }
+  // Datos de otra propiedad que quedaron pegados en «Escribir el texto con la app» (guardadas antes de 2.26.8). Con texto propio esos campos no hacen falta: lo que no calza con el texto se quita (queda copia en p.sob)
+  function sobraN(d){ const nz=MHWEB.CX.nz, t=' '+nz([d['post-output'],d.name,d['pg-detalle'],d.location].join(' ')).replace(/[^a-z0-9]+/g,' ')+' ', N={};
+    if(nz(d['post-output']||'').length<80) return null;
+    const cal=function(v,min){ const w=nz(v).split(/[^a-z0-9]+/).filter(function(x){ return x.length>3||/\d/.test(x); }); return !w.length||w.filter(function(x){ return t.indexOf(' '+x+' ')>=0; }).length>=w.length*min; }, val=function(k){ return String(d[k]||'').trim(); };
+    if(val('pg-piso')&&t.indexOf(' '+nz(val('pg-piso')).replace(/[^a-z0-9]+/g,' ').trim()+' ')<0) N['pg-piso']=''; if(val('pg-condo')&&!cal(val('pg-condo'),1)) N['pg-condo']='';
+    ['pg-interior','pg-amenidades'].forEach(function(k){ const L=val(k).split('\n').filter(function(x){ return x.trim(); }); if(L.length&&L.filter(function(x){ return cal(x,.6); }).length<L.length*.8) N[k]=''; });
+    ['pg-nota','fc-desc'].forEach(function(k){ if(val(k)&&!cal(val(k),.6)) N[k]=''; });
+    if(val('pg-tipo-en')&&Object.keys(N).length) N['pg-tipo-en']='';
+    if(/mhfinancecr\.(com|github\.io)/i.test(val('fc-link'))) N['fc-link']=''; // ya no se guarda: el PDF usa la ficha de esta propiedad
+    return Object.keys(N).length?N:null; }
+  function sobras(p){ const N=p&&p.data&&sobraN(p.data); if(!N) return Promise.resolve(p); const V={}; Object.keys(N).forEach(function(k){ V[k]=p.data[k]; }); const q=Object.assign({},p,{data:Object.assign({},p.data,N),sob:Object.assign({},p.sob,V)}), n=Object.assign({},p._n,N); delete q._n;
+    return DB.put(p.id,q).then(function(){ return Object.assign({},q,{_n:n}); }).catch(function(){ return p; }); }
+  function sobraTodas(){ return DB.all().then(function(ps){ let c=Promise.resolve(); (ps||[]).forEach(function(p){ if(p.id!==currentId) c=c.then(function(){ return sobras(p); }); }); return c; }).catch(function(){}); }
   // Texto o datos completados directo en la ficha publicada (mh-texto con «m» = cuándo): se ponen también aquí al abrir la propiedad, para que al publicar no vuelva lo anterior. Una vez por cambio (p.txM)
   function txNuevo(p){ const c=p&&p.pub&&p.pub.contacto; if(!c||c.oculta||!c.slug||!navigator.onLine||recVacia(p)) return Promise.resolve(p);
     const lee=fetch('https://raw.githubusercontent.com/'+GH.repoPath().replace(/^\/repos\//,'')+'/main/'+c.slug+'/index.html?v='+Date.now().toString(36)).then(function(r){ return r.ok?r.text():''; }).then(function(h){ const m=/<script type="application\/json" id="mh-texto">([\s\S]*?)<\/script>/.exec(h); return m?JSON.parse(m[1]):null; });
@@ -3968,6 +3981,8 @@ function sha256_pure(ascii){
   function itemsOf(id){ return (document.getElementById(id).value||'').split('\n').map(function(l){ return l.replace(/^[\s🔹\-•*·]+/,'').trim(); }).filter(Boolean); }
   function capf(t){ return t?t.charAt(0).toUpperCase()+t.slice(1):t; }
 
+  // Sin enlace propio, el PDF abre la ficha web de esta propiedad: la de corredores, la suya sin contacto. Un enlace guardado de nuestra página no cuenta (podía ser de otra propiedad)
+  function fcEnlace(neutral){ const v=num('fc-link').trim(); if(v&&!/mhfinancecr\.(com|github\.io)/i.test(v)) return v; const u=currentPub&&currentPub[neutral?'neutra':'contacto']; return u&&!u.oculta&&u.url||''; }
   function buildFicha(){
     const d=getData(), neutral=(state.fcmode==='neutra');
     const op=num('pg-op'), sub=num('status-sub');
@@ -3995,7 +4010,7 @@ function sha256_pure(ascii){
     x.fillStyle=C_GOLD; x.fillRect(0,HB,PW,4);
 
     // ---- Medidas previas: la página 1 se reparte para quedar llena y ordenada ----
-    const linkE=num('fc-link').trim();
+    const linkE=fcEnlace(neutral);
     const footH=(neutral?(linkE?120:96):190)+90;      // pie + margen inferior
     const colW=PW-2*M-420-34;
     x.font='600 50px '+SERIF; const tl=wrap(x,nomF(d)||'Propiedad',colW).slice(0,2);
@@ -4087,7 +4102,7 @@ function sha256_pure(ascii){
       blocks.push({t:'Condiciones de alquiler', l:cond});
     }
     const nota=num('pg-nota').trim(); if(nota) blocks.push({t:'Nota', p:nota});
-    const link=num('fc-link').trim();
+    const link=fcEnlace(neutral);
     const boxH = neutral ? (link?120:96) : 190, footerH=boxH+90;
     function limit(){ return pages.length===1 ? PH-footerH : PH-80; }
     function ensure(h){ if(y+h>limit()){ P=newPage(); x=P.x; pages.push(P); y=M; } }
@@ -4626,7 +4641,6 @@ function sha256_pure(ascii){
         stage='registrar';
         return DB.get('props',id).then(function(cur){ if(!cur) return; cur.pub=pub; return DB.put(id,cur); }).catch(function(){}).then(function(){
           currentPub=pub; showWeb();
-          if(!neutral && !num('fc-link').trim()){ document.getElementById('fc-link').value=base; persist(); }
           refreshList();
           st.style.color='var(--ok)'; st.textContent='✓ '+(prev?'Actualizada':'Publicada')+'. Puede tardar 1 o 2 minutos en verse en internet.'+((postForFicha(neutral)||num('fc-desc').trim())?'':' Ojo: salió sin descripción porque «Texto de la publicación» está vacío.')+(r.sinMapa?' El mapa no cargó: volvé a tocar el botón más tarde para agregarlo.':'');
           return {ok:true,url:base};
@@ -5399,7 +5413,7 @@ function sha256_pure(ascii){
     const da=$('c-datos'), dv=function(i){ return $(i).closest('div'); }, st=dv('status'), sub=dv('status-sub'), g=st.parentNode, ho=g.parentNode.querySelector('.hint'), tp=campo('pg-tipo'); da.querySelector('.ttl .n').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6 8 6"/><path d="M6 10v9h12v-9"/></svg>'; const tpd=document.createElement('div'); while(tp.firstChild) tpd.appendChild(tp.firstChild); tp.remove(); tpd.querySelector('.hint').remove(); g.appendChild(tpd); $('pg-tipo').placeholder='ej: Casa'; ho.textContent='El tipo da la etiqueta roja: «Casa en venta». Si son varias unidades en una sola propiedad: «propiedad con 2 casas».';
     const ma=card('c-mas','<details><summary>Más opciones<small>Etiqueta de rebajado, uso y enlace</small></summary><div class="mas-c"></div></details>').querySelector('.mas-c'), wr=function(x){ const w=document.createElement('div'); w.className='field'; w.appendChild(x); return w; };
     const ws=wr(sub); ws.insertAdjacentHTML('beforeend','<div class="hint">Opcional. Sale en la portada junto a la etiqueta roja. Al alquilar o vender cambia sola.</div>'); [ws,campo('old-price'),campo('price-suffix'),$('fc-cond'),campo('pg-uso'),campo('fc-link')].forEach(function(x){ if(x) ma.appendChild(x); });
-    const au=document.createElement('details'); au.id='tx-auto'; au.innerHTML='<summary>Escribir el texto con la app</summary><div class="mas-c"><div class="hint" style="margin:0 0 12px">Solo si no tenés el texto listo. Llená esto y tocá «Generar»: reemplaza el texto de arriba.</div></div>'; const ac=au.querySelector('.mas-c'); [$('pg-piso').closest('.field'),campo('pg-condo'),campo('pg-interior'),campo('pg-amenidades'),campo('pg-nota'),campo('pg-tipo-en'),campo('fc-desc'),$('btn-generar-post').closest('.genrow')].forEach(function(x){ if(x) ac.appendChild(x); }); ma.appendChild(au); ma.appendChild($('pg-op'));
+    const au=document.createElement('details'); au.id='tx-auto'; au.innerHTML='<summary>Escribir el texto con la app</summary><div class="mas-c"><div class="hint" style="margin:0 0 12px">Solo si no tenés el texto listo; si ya lo pegaste arriba, no toqués nada aquí. Llená esto y tocá «Generar»: reemplaza el texto de arriba.</div></div>'; const ac=au.querySelector('.mas-c'); [$('pg-piso').closest('.field'),campo('pg-condo'),campo('pg-interior'),campo('pg-amenidades'),campo('pg-nota'),campo('pg-tipo-en'),campo('fc-desc'),$('btn-generar-post').closest('.genrow')].forEach(function(x){ if(x) ac.appendChild(x); }); ma.appendChild(au); ma.appendChild($('pg-op'));
     card('c-porh','<h2 class="tabh" style="margin:6px 0 2px">Portada para redes</h2>').className='';
     $('c-foto').querySelector('.ttl').lastChild.textContent=' Foto de la portada'; $('c-foto').querySelector('.upload .t').textContent='Usar otra foto'; $('c-foto').querySelector('.upload').insertAdjacentHTML('beforebegin','<button type="button" class="btn-ghost" id="cov-1" style="margin:0 0 10px">Usar la foto principal</button>');
     [['c-formato','1'],['c-diseno','2'],['c-foto','3'],['c-descarga','4']].forEach(function(x){ $(x[0]).querySelector('.ttl .n').textContent=x[1]; });
@@ -6139,7 +6153,7 @@ return coloGris(b); }
   // Un lote no tiene torre ni piso: quita el detalle que se había quedado de otra propiedad (error corregido en 2.26.8)
   function loteArregla(){ return DB.all().then(function(ps){ const L=(ps||[]).filter(function(p){ return p&&p.data&&/\b(torre|piso)\b/i.test(p.data['pg-detalle']||'')&&/^lote/i.test(tipoWeb(p.data)||''); }); let c=Promise.resolve();
       L.forEach(function(p){ c=c.then(function(){ return DB.get('props',p.id); }).then(function(q){ q.data['pg-detalle']=''; q.updated=Date.now(); return DB.put(q.id,q); }).then(function(){ if(currentId===p.id){ document.getElementById('pg-detalle').value=''; persist(); render(); } }); }); return c.then(function(){ if(L.length){ refreshList(); syncSoon(); } }); }).catch(function(){}); }
-  function viasAuto(){ if(document.visibilityState!=='visible'||!PTOK||!PTOK.ready) return; nomArregla().then(loteArregla).then(ordLee).then(retiraPend).then(fichaFalta).then(coloCuenta).then(coloPide).then(tipoPone).then(crrLee).then(crrSube); }
+  function viasAuto(){ if(document.visibilityState!=='visible'||!PTOK||!PTOK.ready) return; nomArregla().then(loteArregla).then(sobraTodas).then(ordLee).then(retiraPend).then(fichaFalta).then(coloCuenta).then(coloPide).then(tipoPone).then(crrLee).then(crrSube); }
   setTimeout(viasAuto,3500); document.addEventListener('visibilitychange',function(){ setTimeout(viasAuto,1500); }); setInterval(viasAuto,5*60000);
 
   /* ===== Init ===== */
@@ -6159,7 +6173,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.27.6 · 25 dic 2026';
+  window.APP_VERSION='Versión 2.27.7 · 25 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
