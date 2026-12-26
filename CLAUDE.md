@@ -295,6 +295,6 @@ _Enviado desde www.mhfinancecr.com_
 - Mascotas «consultar» se muestra como «A valorar» (palabra de Mario, 2.29.3).
 - Sin foto de portada guardada se usa la primera foto (al abrir y al guardar, 2.29.4). «Información» en amarillo dice qué falta («Falta: precio»).
 
-## Filtros de mascotas y amueblado (desde 2.30)
-- `MHWEB.CX.filtros(R)` agrega a cada ítem de `propiedades.json` `mascotas` (si | valorar | no) y `amueblado` (si | semi | linea | no), sacados de las condiciones de la ficha (texto + lo marcado). Lo que no se sabe no va. Los lee el catálogo; no cambiar nombres en un solo lado.
+## Descartado por Mario
+- Filtros de mascotas y amueblado en el catálogo: salieron en la 2.30 y se quitaron en la 2.31 (26 dic 2026). No volver a proponerlos.
 - «Cómo trabajo su propiedad» en la página: descartado por Mario (26 dic 2026). No volver a proponerlo.

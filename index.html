@@ -2637,9 +2637,7 @@ var MHWEB = (function(){
       return h; }
     function titAp(t){ t=nz(t); return /^apartamento/.test(t)?'El apartamento':/^casa/.test(t)?'La casa':'Características'; }
     var CSS='.dsc .nh{margin-top:18px}.nco{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));background:#FFFFFF;border:1px solid #ECE8E2;border-radius:18px;overflow:hidden}.nco>div{display:flex;gap:12px;align-items:center;padding:16px 18px;box-shadow:0 0 0 .5px #ECE8E2}.nco small{display:block;font-size:13px;color:#5E6178}.nco b{display:block;font-size:15.5px;color:#1D1F3F;margin-top:2px}.nen{display:grid;grid-template-columns:1fr 1fr;background:#1D1F3F;color:#FFFFFF;border-radius:18px;overflow:hidden}.nen>div{display:flex;gap:14px;align-items:flex-start;padding:18px 20px}.nen>div+div{border-left:1px solid rgba(255,255,255,.16)}.nen i{flex:none;width:28px;height:28px;border-radius:50%;background:#B3132E;font:700 14px/28px "Plus Jakarta Sans",system-ui,sans-serif;text-align:center}.nen small{display:block;font-size:13.5px;line-height:1.4;opacity:.88}.nen b{display:block;font-size:23px;letter-spacing:-.02em;white-space:nowrap;margin:2px 0}.nsa svg{stroke:#B3132E}.nsa{display:flex;gap:12px;background:#FDF3F4;border:2px solid #B3132E;border-radius:18px;padding:16px 18px;font-size:15px;line-height:1.5;color:#33364D}.nsa b,.nsa div>span{display:block}.nsa b{color:#B3132E}.nam{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:12px}.nam>div{display:flex;gap:14px;align-items:center;background:#FFFFFF;border:1px solid #ECE8E2;border-radius:16px;padding:14px;font-size:15.5px;font-weight:500;line-height:1.4;color:#1D1F3F;min-width:0;overflow-wrap:anywhere}.nam svg{box-sizing:border-box;width:42px;height:42px;padding:9px;border-radius:12px;background:#FAECEE;stroke:#B3132E}.nam .an{grid-column:1/-1}.nzo{border-radius:18px;overflow:hidden;background:#E9ECF1}.nzo img{width:100%;height:auto;min-height:230px;object-fit:cover;display:block}.dsc .nzp{display:flex;gap:8px;font-size:14px;line-height:1.5;color:#5E6178}.nzp a{color:inherit}@media(max-width:700px){.nco{grid-template-columns:1fr 1fr}.nco>div{padding:14px 12px;gap:10px}.nco>div:last-child:nth-child(odd){grid-column:1/-1}.nam{gap:10px}.nam>div{font-size:14.5px;gap:10px;flex-direction:column;align-items:flex-start}.nam .an{flex-direction:row;align-items:center}.nen{grid-template-columns:1fr}.nen>div+div{border-left:0;border-top:1px solid rgba(255,255,255,.16)}}';
-    // Para los filtros del catálogo: mascotas (si | valorar | no) y amueblado (si | semi | linea | no). Lo que no se sabe no va
-    function filtros(R){ var c=(R&&R.c)||{}, o={}, v=c.mas&&c.mas.v, a=nz(c.am||''); if(v) o.mascotas=v==='consultar'?'valorar':v; if(a) o.amueblado=/^semi/.test(a)?'semi':/linea blanca/.test(a)?'linea':/^si/.test(a)?'si':/^no/.test(a)?'no':undefined; return o; }
-    return {filtros:filtros,IC:IC,ico:ico,lee:lee,mascTxt:mascTxt,may:may,nz:nz,ef:ef,vacia:vacia,html:html,titAp:titAp,CSS:CSS};
+    return {IC:IC,ico:ico,lee:lee,mascTxt:mascTxt,may:may,nz:nz,ef:ef,vacia:vacia,html:html,titAp:titAp,CSS:CSS};
   })();
 
   function fichaPage(o){
@@ -4645,7 +4643,7 @@ function sha256_pure(ascii){
       const pls=neutral?(((rec.pub||{}).contacto||{}).slug||slug.replace(/-c$/,'')):slug, pl=(r.planos||{})[pls]; if(pl) html=MHWEB.ponPlano(html,{src:plSrc(pls,pl,neutral),n:pl.n,titulo:nomF(d)});
       files.push({path:slug+'/index.html', b64:utf8B64(html)});
       if(!prev) files.push({path:'.nojekyll', b64:''});
-      r.idxItem=neutral?null:MHWEB.indexItem(fichaData({ d:d, neutral:false, op:num('pg-op'), sub:num('status-sub'), condo:num('pg-condo'), photos:photos, thumb:thumb }), slug); if(r.idxItem) Object.assign(r.idxItem, MHWEB.CX.filtros(cxEf(cxT,d)));
+      r.idxItem=neutral?null:MHWEB.indexItem(fichaData({ d:d, neutral:false, op:num('pg-op'), sub:num('status-sub'), condo:num('pg-condo'), photos:photos, thumb:thumb }), slug);
       // borrar archivos viejos que ya no se usan
       const keep={}; files.forEach(function(f){ keep[f.path]=1; }); photoPaths.forEach(function(n){ keep[n]=1; }); if(thumbPath) keep[thumbPath]=1;
       const oRefs=otherRefs(rec.pub,mode); ((prev&&prev.files)||[]).forEach(function(pth){ if(!keep[pth]&&!oRefs[pth]) del.push(pth); });
@@ -6195,7 +6193,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.30 · 26 dic 2026';
+  window.APP_VERSION='Versión 2.31 · 26 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
