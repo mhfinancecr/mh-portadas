@@ -293,3 +293,4 @@ _Enviado desde www.mhfinancecr.com_
 ## Miniatura de la lista (2.29.2)
 - `saveProp` nunca deja `thumb` vacío si hay fotos o ya había una. `thFalta` (en `refreshList`) hace la que falte: foto de portada → primera foto → miniatura de la ficha publicada; no cambia `updated`.
 - Mascotas «consultar» se muestra como «A valorar» (palabra de Mario, 2.29.3).
+- Sin foto de portada guardada se usa la primera foto (al abrir y al guardar, 2.29.4). «Información» en amarillo dice qué falta («Falta: precio»).

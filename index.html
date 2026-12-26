@@ -3583,6 +3583,7 @@ function sha256_pure(ascii){
       if(_privPend&&frm===_frm&&old&&old.data) data['pg-priv']=old.data['pg-priv']||'';
       const rec=Object.assign({}, old||{}, { id:id, updated:Date.now(), data:data, photo:state.photoBlob||null, thumb:makeThumb()||(fcPhotos[0]&&fcPhotos[0].thumb)||(old&&old.thumb)||'', fcPhotos:fcPhotos.map(function(p){ return p.orig; }).filter(Boolean) }, extra||{});
       if(old){ if(!rec.photo&&old.photo) rec.photo=old.photo; if(!_fcEdit&&(old.fcPhotos||[]).length>rec.fcPhotos.length) rec.fcPhotos=old.fcPhotos; } // una foto que no se pudo leer nunca borra la guardada
+      if(!rec.photo&&rec.fcPhotos[0]) rec.photo=rec.fcPhotos[0];
       { const a=crrDe(old), b=crrDe(rec); if(a.co!==b.co||a.cr!==b.cr) rec.coU=Date.now(); } // cambió de quién es: se le avisa a MH Gestión
       return DB.put(id, rec).then(function(){ if(frm===_frm){ currentId=id; persist(); } refreshList(); try{ syncSoon(); }catch(e){} return {isNew:isNew, rec:rec}; });
     });
@@ -3877,7 +3878,7 @@ function sha256_pure(ascii){
     const list=(rec&&rec.fcPhotos)||[], ok=function(){ return tok===_fcLoadTok; };
     let chain=Promise.resolve();
     list.forEach(function(b0){ chain=chain.then(function(){ return memBlob(b0); }).then(function(b){ return fcPone(b,ok); }); });
-    return chain.then(function(){ if(!ok()) return; fcRenderList(); return fcTrae(rec,list.length,ok); }).catch(function(){}).then(function(){ if(ok()) _fcLee=false; });
+    return chain.then(function(){ if(!ok()) return; fcRenderList(); return fcTrae(rec,list.length,ok); }).then(function(){ if(ok()&&rec&&!rec.photo&&!state.photoBlob&&fcPhotos.length&&window.covAuto){ state.photo=null; return covAuto(); } }).catch(function(){}).then(function(){ if(ok()) _fcLee=false; }); // sin foto de portada guardada: se usa la primera (2.29.4)
   }
   function fcPone(b,ok,L){ return new Promise(function(res){ if(!b||!ok()){ res(false); return; } blobToImg(b,function(im){ const si=!!(im&&ok()); if(si) (L||fcPhotos).push({img:null, orig:b, w:im.width, h:im.height, thumb:fcThumb(im)}); if(im){ try{ im.src=''; }catch(e){} } res(si); }); }); }
   // Si en este aparato no están (o no se pueden leer) las fotos de una propiedad publicada, se traen solas de la página (2.26.3)
@@ -4980,13 +4981,14 @@ function sha256_pure(ascii){
     DB.get('props',currentId).then(function(p){
       if(!p){ box.innerHTML=''; return; }
       const d=p.data||{}, ng=negOf(p), op=opOf(d), pub=p.pub&&p.pub.contacto, web=!!(pub&&!pub.oculta), f=faltan(p), rn=rotuloDe(p);
+      const inf=[[d.name,'nombre'],[d.price,'precio'],[p.photo||(p.fcPhotos||[]).length,'fotos'],[(d['post-output']||'').trim(),'texto de la publicación']].filter(function(x){ return !x[0]; }).map(function(x){ return x[1]; });
       const price=d.price?((/\d/.test(d.price)?(d.currency||''):'')+d.price):'';
       box.innerHTML=
         '<div class="hb-head">'+(p.thumb?'<img src="'+p.thumb+'" alt="">':'<span class="hb-ph"></span>')
         +'<div><span class="hb-op">'+(op==='venta'?'EN VENTA':'EN ALQUILER')+'</span><h3>'+esc(nomF(d)||'Sin nombre')+'</h3><small>'+esc([d.location,price].filter(Boolean).join(' · '))+'</small></div></div>'
         +'<div class="hb-seg" role="group" aria-label="Estado del negocio">'+['disponible','cerrada','perdida'].map(function(e){ return '<button type="button" data-hneg="'+e+'" class="'+(ng.estado===e?'on '+e:'')+'">'+negLabel(e,op)+'</button>'; }).join('')+'</div>'
         +'<div class="hb-steps">'
-        +stepRow(!!(d.name&&d.price&&p.photo&&(d['post-output']||'').trim()),1,'Información de la propiedad','Texto, fotos, datos y portada','portada')
+        +stepRow(!inf.length,1,'Información de la propiedad',inf.length?'Falta: '+inf.join(', '):'Texto, fotos, datos y portada','portada')
         +stepRow(web,2,'Ficha web y PDF',(web?'Publicada':'Sin publicar')+' · ver, compartir y poner el plano','ficha')
         +(ng.estado==='disponible'?stepRow(null,3,'Videos','Descargar para historias o subir tu recorrido','video'):ng.estado==='cerrada'?stepRow(null,3,'Arte de «'+(op==='venta'?'Vendida':'Alquilada')+'» para redes','Cuadrada, vertical e historia, con el texto listo','arte'):'')
         +stepRow(ng.estado==='disponible'?!f.length:null,ng.estado==='perdida'?3:4,'Canales de publicación',(ng.estado!=='disponible'?'Negocio cerrado':(f.length?'Falta en: '+f.map(function(c){ return c.s; }).join(', '):'Publicada en todos'))+(rn?' · '+rtLab(rn):ng.estado==='disponible'?' · sin rótulo':''),'canales')
@@ -6191,7 +6193,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.29.3 · 25 dic 2026';
+  window.APP_VERSION='Versión 2.29.4 · 25 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
