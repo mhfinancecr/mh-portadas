@@ -289,3 +289,6 @@ _Enviado desde www.mhfinancecr.com_
 - «Amueblado»: en un lote no sale ni se pregunta; en venta sale solo si lo está (nunca «No»); en alquiler sale lo que Mario marque.
 - `mh-texto` con `m` y `cx:1` pasa también `x` a `pg-cx` (conserva el punto del mapa).
 - `sobraN` limpia solo lo guardado que trae las condiciones de Vistas del Irazú (así viajaron el 25 dic 2026). Prueba: llenar los 35 campos en una propiedad y abrir otra vacía: todos deben quedar en blanco.
+
+## Miniatura de la lista (2.29.2)
+- `saveProp` nunca deja `thumb` vacío si hay fotos o ya había una. `thFalta` (en `refreshList`) hace la que falte: foto de portada → primera foto → miniatura de la ficha publicada; no cambia `updated`.

@@ -3526,11 +3526,19 @@ function sha256_pure(ascii){
       const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); const a=document.createElement('a'); a.href=u; a.download='Propiedades por canal.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },5000);
     });
   });
+  // Miniatura que falta en la lista: se hace con la foto de la propiedad y, si no está en el aparato, con la de su ficha publicada
+  const _thV={};
+  function thFalta(list){ const L=list.filter(function(p){ return !p.thumb&&!_thV[p.id]; }); if(!L.length) return; let n=0, c=Promise.resolve();
+    const hace=function(b){ return !b?Promise.resolve(''):memBlob(b).then(function(x){ return !x?'':new Promise(function(r){ blobToImg(x,function(im){ let t=''; try{ if(im) t=fcThumb(im); }catch(e){} r(t); }); }); }).catch(function(){ return ''; }); };
+    L.forEach(function(p){ _thV[p.id]=1; c=c.then(function(){ return hace(p.photo); }).then(function(t){ return t||hace((p.fcPhotos||[])[0]); }).then(function(t){ if(t) return t; const v=p.pub&&p.pub.contacto, u=v&&!v.oculta&&pubThumb(v); if(!u||!navigator.onLine) return '';
+        return fetch('https://raw.githubusercontent.com/'+GH.repoPath().replace(/^\/repos\//,'')+'/main/'+u).then(function(r){ return r.ok?r.blob():null; }).then(hace).catch(function(){ return ''; }); })
+      .then(function(t){ if(!t) return; return DB.get('props',p.id).then(function(q){ if(!q||q.thumb) return; q.thumb=t; return DB.put(p.id,q).then(function(){ n++; }); }); }).catch(function(){}); });
+    c.then(function(){ if(n) refreshList(); }); }
   function refreshList(){
     return DB.all().then(function(list){
       list=(list||[]).sort(function(a,b){ return b.updated-a.updated; });
       document.getElementById('props-count').textContent=list.length; _propCount=list.length; updateBackupInfo();
-      _allList=list; try{ renderPropTools(list); renderHome(list); }catch(e){}
+      _allList=list; try{ renderPropTools(list); renderHome(list); }catch(e){} thFalta(list);
       const box=document.getElementById('props-list');
       if(!list.length){ box.innerHTML='<div class="pempty">Todavía no guardaste propiedades.</div>'; updateCur(list); return list; }
       const shown=propFilter(list);
@@ -3572,7 +3580,7 @@ function sha256_pure(ascii){
     return (isNew?Promise.resolve(null):DB.get('props',id)).then(function(old){
       if(old&&recVacia({data:data})&&!recVacia(old)) throw new Error('La pantalla está en blanco: no se guardó encima de la propiedad'); // nunca se borra una propiedad guardándola vacía
       if(_privPend&&frm===_frm&&old&&old.data) data['pg-priv']=old.data['pg-priv']||'';
-      const rec=Object.assign({}, old||{}, { id:id, updated:Date.now(), data:data, photo:state.photoBlob||null, thumb:makeThumb(), fcPhotos:fcPhotos.map(function(p){ return p.orig; }).filter(Boolean) }, extra||{});
+      const rec=Object.assign({}, old||{}, { id:id, updated:Date.now(), data:data, photo:state.photoBlob||null, thumb:makeThumb()||(fcPhotos[0]&&fcPhotos[0].thumb)||(old&&old.thumb)||'', fcPhotos:fcPhotos.map(function(p){ return p.orig; }).filter(Boolean) }, extra||{});
       if(old){ if(!rec.photo&&old.photo) rec.photo=old.photo; if(!_fcEdit&&(old.fcPhotos||[]).length>rec.fcPhotos.length) rec.fcPhotos=old.fcPhotos; } // una foto que no se pudo leer nunca borra la guardada
       { const a=crrDe(old), b=crrDe(rec); if(a.co!==b.co||a.cr!==b.cr) rec.coU=Date.now(); } // cambió de quién es: se le avisa a MH Gestión
       return DB.put(id, rec).then(function(){ if(frm===_frm){ currentId=id; persist(); } refreshList(); try{ syncSoon(); }catch(e){} return {isNew:isNew, rec:rec}; });
@@ -6182,7 +6190,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.29.1 · 25 dic 2026';
+  window.APP_VERSION='Versión 2.29.2 · 25 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
