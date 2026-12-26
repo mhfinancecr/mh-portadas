@@ -294,3 +294,7 @@ _Enviado desde www.mhfinancecr.com_
 - `saveProp` nunca deja `thumb` vacío si hay fotos o ya había una. `thFalta` (en `refreshList`) hace la que falte: foto de portada → primera foto → miniatura de la ficha publicada; no cambia `updated`.
 - Mascotas «consultar» se muestra como «A valorar» (palabra de Mario, 2.29.3).
 - Sin foto de portada guardada se usa la primera foto (al abrir y al guardar, 2.29.4). «Información» en amarillo dice qué falta («Falta: precio»).
+
+## Filtros de mascotas y amueblado (desde 2.30)
+- `MHWEB.CX.filtros(R)` agrega a cada ítem de `propiedades.json` `mascotas` (si | valorar | no) y `amueblado` (si | semi | linea | no), sacados de las condiciones de la ficha (texto + lo marcado). Lo que no se sabe no va. Los lee el catálogo; no cambiar nombres en un solo lado.
+- «Cómo trabajo su propiedad» en la página: descartado por Mario (26 dic 2026). No volver a proponerlo.
