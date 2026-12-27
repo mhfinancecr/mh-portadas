@@ -5292,7 +5292,10 @@ function sha256_pure(ascii){
       if(e&&e.status===401) return 'La llave de respaldo no es válida o venció. Creá una nueva en GitHub.';
       if(e&&(e.status===403||e.status===404)) return 'La llave no tiene acceso a mh-respaldos (revisá «Contents: Read and write»).';
       if(e&&e.status===409) return 'El repositorio mh-respaldos está vacío: creale el README en GitHub.';
-      return 'No se pudo conectar con GitHub. Revisá internet.';
+      // 2.34.2: el detalle entre paréntesis ayuda a saber qué pasó (no lleva llaves ni datos)
+      var det=e&&e.status?'código '+e.status:e&&e.message?String(e.message).replace(/github_pat_\S+/g,'').slice(0,60):'';
+      if(e&&e.message==='ocupado') return 'Otro aparato estaba respaldando al mismo tiempo. Probá de nuevo en un minuto.';
+      return 'No se pudo conectar con GitHub. Revisá internet.'+(det?' ('+det+')':'');
     }
     return {cfg:cfg,save:save,enc:enc,encDet:encDet,dec:dec,api:api,tree:tree,retain:retain,commit:commit,today:today,errText:errText,raw:function(p){ return api('/contents/'+p.split('/').map(encodeURIComponent).join('/')+'?ref='+BR,{raw:true}); }};
   })();
@@ -6365,7 +6368,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.34.1 · 27 dic 2026';
+  window.APP_VERSION='Versión 2.34.2 · 27 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
