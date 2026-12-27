@@ -301,3 +301,10 @@ _Enviado desde www.mhfinancecr.com_
 
 ## Enlaces marcados por red (desde 2.32)
 - `ltMarca(url,red)` agrega `?utm_source={facebook|instagram|whatsapp}&utm_medium=social` a los enlaces de «Copiar textos para redes» (comentario de Facebook, WhatsApp e «Instagram · enlace para historias»). Los rótulos ya van con `utm_source=rotulo` (repo qr). El resumen semanal (mh-resumen, `fuente_de`) los agrupa: no cambiar los nombres en un solo lado. No marcar los enlaces de la página, la ficha ni el PDF.
+
+## Hoy toca publicar (desde 2.33; aprobado por Mario el 26 dic 2026)
+- Tarjeta en Inicio debajo de «Nueva propiedad» (`#hoy-box`, `hoyPinta` desde `renderHome`): 2 propiedades disponibles por día, cada una en una red distinta. **Nada se publica solo**: Mario publica a mano.
+- Redes: solo fanpage, ig, grupos, fbmk (IkiHomes no entra: lo maneja Mario). Plazos `HOY_R` (decisión de Mario, para no parecer spam): grupos y fbmk 14 días, fanpage e ig 30; con rebaja de precio, 7 (`HOY_REBAJA`). Orden: nunca publicada en esa red → rebaja → la que lleva más tiempo sin publicarse.
+- Lo anotado vive dentro de `rec.canales` (viaja en respaldos y entre aparatos sin tocar sync.dat): `canales[k]` = primera vez (lo de siempre), `'u.'+k` = última vez, `'p.'+k` = «moneda:precio» al publicar, `_pausa` = pausada. Los recorridos de `CANALES` ignoran esas claves; `toggleCanal` al desmarcar borra también `u.`/`p.`.
+- Lo del día (fijo hasta mañana) en localStorage `mh_portadas_hoy` `{d,it:[{id,k,why,ok}],sk}`. «Otra» agrega a `sk`.
+- Botones: «Copiar texto» = `ltTextos` filtrado (`HOY_TX`), «Descargar portada» = `download(['feed'])` o `['portrait']` en Instagram; `hoyCarga` abre la propiedad sin salir de Inicio. Las hojas con `_lt.hoy` vuelven a Inicio al cerrar.
