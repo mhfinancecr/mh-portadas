@@ -199,7 +199,7 @@ _Enviado desde www.mhfinancecr.com_
 - Formato FIJO (lo lee MH Gestión, `webParse`): «_Solicitud de visita_», «Hola Mario, quiero visitar esta propiedad para *alquilar|comprar*:», enlace `slug/visita/`, «*LA PROPIEDAD*» («• *Propiedad:* «título» en zona», tipo, «• *Precio:*»), «*MI PERFIL*» o «*MIS DATOS*» + «*FORMA DE COMPRA*», «*CUÁNDO PUEDO*» («• *Preferencia:* día, horario»).
 
 ## Fichas por confirmar, video y arte de cierre (desde 2.13)
-- `FV_DIAS` = 60: cuenta desde lo más reciente entre `rec.conf` («Sigue igual») y `pub.contacto.date`. Aviso en Inicio, filtro «Por confirmar» (`_pf='viejas'`) y recuadro `#fv-hub`.
+- `FV_DIAS` = 30 (60 hasta la 2.31): cuenta desde lo más reciente entre `rec.conf` («Sigue igual») y `pub.contacto.date`. Aviso en Inicio, filtro «Por confirmar» (`_pf='viejas'`) y recuadro `#fv-hub`.
 - Video 1080×1920 (`vdAbre`, `vdCuadro`, MediaRecorder; hasta 8 fotos, sin música) y artes de «Vendida»/«Alquilada» (`arAbre`, `arDibuja`: 1080×1080, 1080×1350, 1080×1920; blanco y negro, sin precio ni nombre). Todo se hace en el aparato; no se sube nada. Botones en `#md-hub`.
 - Datos para Google: `ldFicha`, `ldNegocio`, `ldTag` (JSON-LD, solo «Con mis datos»).
 - Opiniones de clientes: tarjeta `c-opi` en Ajustes; escribe `opiniones.json` de mh-fichas. Solo reales y con permiso (casilla obligatoria). Desde 2.26, «Pedir opinión» manda el enlace https://www.mhfinancecr.com/opinion/ y «Pegar opinión recibida» (`opLee`/`opPone`) llena los campos con el mensaje; formato en el CLAUDE.md de mh-fichas. Nunca se publica sola: Mario la revisa. Si el cliente dijo que no, no se carga.
@@ -298,3 +298,6 @@ _Enviado desde www.mhfinancecr.com_
 ## Descartado por Mario
 - Filtros de mascotas y amueblado en el catálogo: salieron en la 2.30 y se quitaron en la 2.31 (26 dic 2026). No volver a proponerlos.
 - «Cómo trabajo su propiedad» en la página: descartado por Mario (26 dic 2026). No volver a proponerlo.
+
+## Enlaces marcados por red (desde 2.32)
+- `ltMarca(url,red)` agrega `?utm_source={facebook|instagram|whatsapp}&utm_medium=social` a los enlaces de «Copiar textos para redes» (comentario de Facebook, WhatsApp e «Instagram · enlace para historias»). Los rótulos ya van con `utm_source=rotulo` (repo qr). El resumen semanal (mh-resumen, `fuente_de`) los agrupa: no cambiar los nombres en un solo lado. No marcar los enlaces de la página, la ficha ni el PDF.
