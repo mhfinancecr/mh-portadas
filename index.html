@@ -4569,6 +4569,18 @@ function sha256_pure(ascii){
     else if(nueva) item.desde=hoy;
     return item;
   }
+  // 2.35.3: enlace corto de cada ficha, www.mhfinancecr.com/8913/ (los últimos 4 números del slug). Es una página que solo lleva a la ficha;
+  // ?f ?i ?w agregan la marca de Facebook, Instagram o WhatsApp para el resumen semanal. Trae su propia vista previa para WhatsApp y Facebook.
+  function cortoK(slug){ const m=/-(\d{4})$/.exec(slug||''); return m?m[1]:''; }
+  function cortoFile(it){ const k=it&&cortoK(it.slug); if(!k) return null;
+    const base=GH.siteBase().replace(/\/$/,''), e=function(t){ return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); };
+    const og=it.miniatura?base+'/'+it.slug+'/'+String(it.miniatura).replace(/^thumb-/,'og-').replace(/\.\w+$/,'.jpg'):'';
+    const h='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>'+e(it.titulo||'MH Finance Costa Rica')+'</title>'
+      +'<meta property="og:title" content="'+e((it.nombre||it.titulo||'')+(it.precioTexto?' · '+it.precioTexto+(it.periodo==='mes'?' / mes':''):''))+'"><meta property="og:description" content="'+e((it.zona||'')+' · MH Finance Costa Rica')+'">'
+      +(og?'<meta property="og:image" content="'+og+'"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">':'')+'<meta property="og:url" content="'+base+'/'+it.slug+'/">'
+      +'<link rel="canonical" href="'+base+'/'+it.slug+'/"><scr'+'ipt>var m={f:"facebook",i:"instagram",w:"whatsapp"},s=m[location.search.slice(1)];location.replace("/'+it.slug+'/"+(s?"?utm_source="+s+"&utm_medium=social":"")+location.hash);<\/script>'
+      +'</head><body><a href="/'+it.slug+'/">Ver la propiedad</a></body></html>';
+    return {path:k+'/index.html', b64:utf8B64(h)}; }
   function idxFiles(slug, item, colo, nueva){
     return GH.api(GH.repoPath()+'/contents/propiedades.json?ref=main').then(function(j){
       const b=atob((j&&j.content||'').replace(/\s/g,'')), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
@@ -4581,7 +4593,7 @@ function sha256_pure(ascii){
       const base=GH.siteBase().replace(/\/$/,''), root=siteRoot();
       const urls=[base+'/', base+'/propiedades/', base+'/colocadas/'].concat(items.map(function(x){ return base+'/'+x.slug+'/'; }));
       const sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(function(x){ return '  <url><loc>'+x+'</loc></url>\n'; }).join('')+'</urlset>\n';
-      const base2=[{path:'propiedades.json', b64:utf8B64(JSON.stringify(out))}, {path:'sitemap.xml', b64:utf8B64(sm)}];
+      const base2=[{path:'propiedades.json', b64:utf8B64(JSON.stringify(out))}, {path:'sitemap.xml', b64:utf8B64(sm)}].concat(items.map(cortoFile).filter(Boolean));
       return coloFile(slug, colo||null).then(function(cf){ return base2.concat(cf); });
     });
   }
@@ -5902,7 +5914,9 @@ function sha256_pure(ascii){
     const sp=[]; if(num('beds')) sp.push(pl(num('beds'),'habitación','habitaciones')); if(num('baths')) sp.push(pl(num('baths'),'baño','baños')); if(num('parking')) sp.push(pl(num('parking'),'parqueo','parqueos')); if(mtr(num('area'))) sp.push(mtr(num('area'))+' m²'); if(mtr(num('lot'))) sp.push('lote de '+mtr(num('lot'))+' m²');
     return { op:op, tipo:(num('pg-tipo')||num('name')||'Propiedad').trim(), lugar:[condo,ub].filter(function(x,i,a){ return x&&a.indexOf(x)===i; }).join(', '), precio:pr?((/\d/.test(pr)?num('currency'):'')+pr+(op==='alquiler'?' '+(suf||'/ mes'):suf?' '+suf:'')):'', spec:sp.join(' · ') }; }
   // Enlace marcado: Google Analytics y el resumen semanal saben de qué red llegó cada visita
-  function ltMarca(url,red){ return url?url.split('?')[0]+'?utm_source='+red+'&utm_medium=social':''; }
+  function ltMarca(url,red){ if(!url) return ''; const u=url.split('?')[0], k=cortoK(u.replace(/\/$/,'').split('/').pop()); // 2.35.3: enlace corto con la marca de la red
+    if(k&&u.indexOf(GH.siteBase())===0) return GH.siteBase()+k+'/?'+({facebook:'f',instagram:'i',whatsapp:'w'}[red]||'');
+    return u+'?utm_source='+red+'&utm_medium=social'; }
   function ltTextos(url){
     const d=ltDatos(), post=(document.getElementById('post-output').value||'').replace(/\r/g,'').trim(), vende=d.op==='venta', firma=(num('broker-name')||'Mario Herrera')+' — MH Finance Costa Rica';
     const sinTags=postForFicha(false), limpio=ltSinEmoji(postForFicha(true)), tipo=d.tipo.charAt(0).toUpperCase()+d.tipo.slice(1), corto=d.lugar.split(',')[0].trim();
@@ -6480,7 +6494,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.35.2 · 28 dic 2026';
+  window.APP_VERSION='Versión 2.35.3 · 28 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
