@@ -323,3 +323,7 @@ _Enviado desde www.mhfinancecr.com_
 - Corre solo al abrir (tras la bóveda), al volver a la app, cada 10 min, al recuperar internet y 25 s después de cada `syncSoon` (mínimo 2 min entre corridas automáticas). `ptCheck` y `pbAuto` ahora solo llaman `syRun(false)`; ya no se pregunta «¿Traer los cambios de la Mac?».
 - Fotos por tandas de 12 (`pbBackup`): cada tanda es un commit propio y se guarda `mh_bk_ph`, así una subida cortada sigue donde iba. En automático, más de 40 fotos nuevas esperan a que Mario toque Sincronizar.
 - Faltan llaves → hoja «Conectar este aparato» (`syConectaHoja`): clave de sincronización, llave «MH respaldos» y llave de las fichas. Formatos de mh-respaldos, sync.dat y rotulos.json sin cambios.
+
+## Portadas nítidas para redes (desde 2.35.1; pedido de Mario, 28 dic 2026)
+- `renderFmt` descarga Carrusel, Imagen única e Historia **al doble** (2160 px de ancho) en JPG 0.94; IkiHomes sigue en 1440×1080 PNG. `MHTrends.render` acepta `d.esc` (escala): dibuja con los mismos tamaños y `ctx.setTransform`; `avgLuma` multiplica por `_S` porque `getImageData` no usa la escala. La vista previa y el PDF siguen al tamaño normal.
+- La foto de portada se guarda hasta 2400 px (`shrinkToBlob`, antes 1800) y `enhancePhoto` ya no la baja a 1600. Las guardadas antes quedan en 1800 hasta que se cambie la foto.
