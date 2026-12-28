@@ -327,3 +327,4 @@ _Enviado desde www.mhfinancecr.com_
 ## Portadas nítidas para redes (desde 2.35.1; pedido de Mario, 28 dic 2026)
 - `renderFmt` descarga Carrusel, Imagen única e Historia **al doble** (2160 px de ancho) en JPG 0.94; IkiHomes sigue en 1440×1080 PNG. `MHTrends.render` acepta `d.esc` (escala): dibuja con los mismos tamaños y `ctx.setTransform`; `avgLuma` multiplica por `_S` porque `getImageData` no usa la escala. La vista previa y el PDF siguen al tamaño normal.
 - La foto de portada se guarda hasta 2400 px (`shrinkToBlob`, antes 1800) y `enhancePhoto` ya no la baja a 1600. Las guardadas antes quedan en 1800 hasta que se cambie la foto.
+- Primer comentario de Facebook (2.35.2): el WhatsApp va como enlace corto `https://wa.me/506…` sin `?text=`; con el mensaje armado salía larguísimo y Facebook cortaba el enlace en los paréntesis. La ficha y el PDF siguen con el mensaje armado.

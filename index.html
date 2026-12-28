@@ -5914,7 +5914,7 @@ function sha256_pure(ascii){
     const postA=a2p(post), sinTags2=sinTags+a2l, limpio2=limpio+a2l;
     return [
       {k:'fb', t:'Facebook · Fan page y grupos', s:'Publicación', x:postA},
-      {k:'com', t:'Facebook · primer comentario', s:'Fijalo después de publicar', x:'📲 Escribime al WhatsApp y agendamos visita: '+waLink('visita')+(url?'\n\n📷 Fotos y detalles: '+ltMarca(url,'facebook'):'')},
+      {k:'com', t:'Facebook · primer comentario', s:'Fijalo después de publicar', x:'📲 Escribime al WhatsApp y agendamos visita: '+waLink('visita').split('?')[0]+(url?'\n\n📷 Fotos y detalles: '+ltMarca(url,'facebook'):'')},
       {k:'ig', t:'Instagram', s:postA.length>2200?'⚠ Instagram acepta 2200 caracteres y este tiene '+postA.length+': acortalo':'Publicación', x:postA},
       {k:'igl', t:'Instagram · enlace para historias', s:'Pegalo en la etiqueta «Enlace» de la historia', x:ltMarca(url,'instagram')},
       {k:'mk', t:'Marketplace', s:'Título, precio y descripción, sin hashtags', x:'Título: '+titulo+'\nPrecio: '+(d.precio||'a consultar')+'\n\n'+sinTags2},
@@ -6480,7 +6480,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.35.1 · 28 dic 2026';
+  window.APP_VERSION='Versión 2.35.2 · 28 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>
