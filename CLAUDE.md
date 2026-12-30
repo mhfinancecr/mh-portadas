@@ -330,3 +330,10 @@ _Enviado desde www.mhfinancecr.com_
 - Primer comentario de Facebook (2.35.2): el WhatsApp va como enlace corto `https://wa.me/506…` sin `?text=`; con el mensaje armado salía larguísimo y Facebook cortaba el enlace en los paréntesis. La ficha y el PDF siguen con el mensaje armado.
 - Enlaces cortos (2.35.3): `ltMarca` da `www.mhfinancecr.com/<4 últimos del slug>/?f|i|w` (página que lleva a la ficha con la misma marca utm). `cortoFile` la arma para todas las fichas activas en cada `idxFiles`. Si el slug no termina en 4 números, queda el enlace largo de siempre.
 - Enlaces dentro del texto: se probó en la 2.36 y **Mario lo devolvió en la 2.37** (28 dic 2026): el texto de Fan page/grupos e Instagram va sin enlaces externos y los enlaces cortos (WhatsApp y ficha) van en «Facebook · primer comentario» (`com`). No volver a meterlos en el texto.
+
+## Logo (desde 30 dic 2026, aprobado por Mario y su diseñador)
+- Trazos nuevos en `LOGO_PATH` y `MHP` (`M` = la M con FINANCE, `H`, `WHITE` = M + espacio + H), con `viewBox="0 0 677 727"` y `translate(0,727) scale(0.1,-0.1)`. No redibujarlos, no quitarle las patas a la M ni redondear las puntas de la H.
+- Colores exactos: M y FINANCE `#21234C`, H `#6E1C1E`; en blanco, todo `#FFFFFF`. Nada dorado en el logo ni en los íconos.
+- El monograma va **siempre con FINANCE**. Única excepción: `favicon.svg` (pestaña del navegador).
+- Las fichas para corredores (`-c`) no llevan marca.
+- 2.38: la portada de «Solicitar visita» se publica como `slug/visita/portada-<sello>.jpg` (nombre nuevo cada vez, porque WhatsApp guarda la imagen vieja) y `visPage` la anuncia. En `propiedades.json` cada ítem lleva `og` (ruta de su imagen para compartir); `cortoFile` la usa (antes adivinaba el nombre por la miniatura y a veces apuntaba a una imagen que no existía).
