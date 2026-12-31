@@ -2754,8 +2754,8 @@ var MHWEB = (function(){
     return '/* Lo genera MHWEB.buscoJS() de MH Portadas. No editar a mano. */\n(function(){var H='+JSON.stringify(h)+',D='+JSON.stringify(d)+',BP='+BP.toString()+',box=null,cur="";\nfunction abre(w){if(cur!==w){if(box)box.remove();box=document.createElement("div");box.innerHTML=H[w];document.body.appendChild(box);BP(D[w]);cur=w;}document.getElementById("bpm").abrir();}\ndocument.querySelectorAll("[data-busco]").forEach(function(b){b.addEventListener("click",function(e){e.preventDefault();abre(b.getAttribute("data-busco"));});});\nvar m=/^#busco-(comprar|alquilar)$/.exec(location.hash);if(m)setTimeout(function(){abre(m[1]);},400);})();\n'; }
   // Portada del mensaje en WhatsApp (imagen del enlace, 1200×630): «Busco algo parecido a esta propiedad» y la foto en un recuadro al lado
   function visCanvas(img,o,logo){ var D=visD(o); return coloCanvas(img,{op:D.op},logo,['Quiero','visitar','esta propiedad',D.lab,o.nombre?visD({titulo:o.nombre}).titulo:D.titulo,D.zona]); }
-  // Fondo de las imágenes para compartir (piscina de la portada, franja, holograma y logo) y holograma del recuadro. Si no han cargado, sale el fondo liso de antes.
-  var ART={}; try{ [['f','arte-compartir.jpg'],['h','arte-holograma.png']].forEach(function(a){ var i=new Image(); i.onload=function(){ ART[a[0]]=i; }; i.src=a[1]; }); }catch(e){}
+  // Fondo de las imágenes para compartir (piscina de la portada, franja y logo; sin holograma: Mario lo quiere solo en el recuadro) y holograma del recuadro. Si no han cargado, sale el fondo liso de antes.
+  var ART={}; try{ [['f','arte-compartir-2.jpg'],['h','arte-holograma.png']].forEach(function(a){ var i=new Image(); i.onload=function(){ ART[a[0]]=i; }; i.src=a[1]; }); }catch(e){}
   // T (opcional) = [línea 1, línea 2, línea 3, etiqueta, nombre, zona]
   function coloCanvas(img,k,logo,T){
     var W=1200,H=630,c=document.createElement('canvas'); c.width=W; c.height=H; var x=c.getContext('2d'), F='"Plus Jakarta Sans", -apple-system, Helvetica, Arial, sans-serif', L=60, RD='#FF4D61', z=T?T[4]:coZ(k)||k.tipo, w=T?T[3]:coW(k);
@@ -6484,7 +6484,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.42 · 31 dic 2026';
+  window.APP_VERSION='Versión 2.43 · 31 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>

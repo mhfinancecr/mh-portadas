@@ -351,4 +351,4 @@ _Enviado desde www.mhfinancecr.com_
 - Un gafete nuevo se agrega a mano: carpeta con el número siguiente, su línea en `estado.json` y su QR. Nunca repetir número. La cédula personal de Mario no va.
 
 ## Fondo de «Quiero visitar» y «Busco algo parecido» (desde 2.42; aprobado por Mario, 31 dic 2026)
-- `coloCanvas` usa `arte-compartir.jpg` (piscina de la portada de la página, franja, holograma y logo ya puestos) y `arte-holograma.png` en el recuadro. Se cargan al abrir la app; si faltan, sale el fondo liso de antes. Si se cambia uno, ponerle nombre nuevo (`sw.js` guarda la copia).
+- `coloCanvas` usa `arte-compartir-2.jpg` (piscina de la portada de la página, franja y logo ya puestos; **sin holograma en el fondo**, Mario lo quiere solo en el recuadro) y `arte-holograma.png` en el recuadro. Se cargan al abrir la app; si faltan, sale el fondo liso de antes. Si se cambia uno, ponerle nombre nuevo (`sw.js` guarda la copia).
