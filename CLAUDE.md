@@ -345,3 +345,7 @@ _Enviado desde www.mhfinancecr.com_
 
 ## Pedir opinión (2.39; textos aprobados por Mario, 30 dic 2026)
 - `OP_PIDE` + `opPideTxt(k)`: hoja «¿A quién le pide la opinión?» con 4 opciones (vendio, compro, alquilo, inquilino); solo cambia la línea del agradecimiento. El enlace va como `/opinion/?<clave>` y la página escoge sola «¿En qué le acompañé?». Mario rechazó «su experiencia conmigo» y «el proceso de su propiedad»: no volver a usarlos. Habla en nombre de Mario Herrera (los clientes lo conocen así), con «de MH Finance Costa Rica» solo en el saludo.
+
+## Mi gafete (desde 2.41; pedido de Mario, 31 dic 2026)
+- Tarjeta `#c-gaf` en Ajustes: estado de cada gafete y botones para marcarlo perdido, reemplazado o vigente. En un solo commit copia `gafete/vigente.txt` o `gafete/no-vigente.html` de mh-fichas sobre `gafete/<NN>/index.html` y anota `gafete/estado.json`; después vuelve a leer la página para confirmar. Detalles en el CLAUDE.md de mh-fichas. Si cambian los textos «Gafete vigente» / «Gafete no vigente» (`marca`), cambiarlos en los dos lados.
+- Un gafete nuevo se agrega a mano: carpeta con el número siguiente, su línea en `estado.json` y su QR. Nunca repetir número. La cédula personal de Mario no va.
