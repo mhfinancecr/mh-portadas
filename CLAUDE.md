@@ -352,3 +352,6 @@ _Enviado desde www.mhfinancecr.com_
 
 ## Fondo de «Quiero visitar» y «Busco algo parecido» (desde 2.42; aprobado por Mario, 31 dic 2026)
 - `coloCanvas` usa `arte-compartir-2.jpg` (piscina de la portada de la página, franja y logo ya puestos; **sin holograma en el fondo**, Mario lo quiere solo en el recuadro) y `arte-holograma.png` en el recuadro. Se cargan al abrir la app; si faltan, sale el fondo liso de antes. Si se cambia uno, ponerle nombre nuevo (`sw.js` guarda la copia).
+
+## Manual al día con la 2.43 (2.43.1, 31 dic 2026)
+- Solo manuales (constante `MANUAL` y PDF): Ajustes con Mis aparatos y Mi gafete arriba (llaves en «Solo para emergencias»), Linktree para compartir = www.mhfinancecr.com/enlaces/ (los QR impresos siguen en mhfinancecr.github.io/qr/?r=N), portadas «Quiero visitar» y «Busco algo parecido» con la piscina de fondo y el holograma en la tarjetita. Capturas nuevas de Inicio, Ajustes, Mis enlaces, Mi gafete y la portada de visita.
