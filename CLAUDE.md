@@ -337,3 +337,6 @@ _Enviado desde www.mhfinancecr.com_
 - El monograma va **siempre con FINANCE**. Única excepción: `favicon.svg` (pestaña del navegador).
 - Las fichas para corredores (`-c`) no llevan marca.
 - 2.38: la portada de «Solicitar visita» se publica como `slug/visita/portada-<sello>.jpg` (nombre nuevo cada vez, porque WhatsApp guarda la imagen vieja) y `visPage` la anuncia. En `propiedades.json` cada ítem lleva `og` (ruta de su imagen para compartir); `cortoFile` la usa (antes adivinaba el nombre por la miniatura y a veces apuntaba a una imagen que no existía).
+
+## Pedir opinión (2.39; textos aprobados por Mario, 30 dic 2026)
+- `OP_PIDE` + `opPideTxt(k)`: hoja «¿A quién le pide la opinión?» con 4 opciones (vendio, compro, alquilo, inquilino); solo cambia la línea del agradecimiento. El enlace va como `/opinion/?<clave>` y la página escoge sola «¿En qué le acompañé?». Mario rechazó «su experiencia conmigo» y «el proceso de su propiedad»: no volver a usarlos. Habla en nombre de Mario Herrera (los clientes lo conocen así), con «de MH Finance Costa Rica» solo en el saludo.
