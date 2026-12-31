@@ -228,6 +228,11 @@ _Enviado desde www.mhfinancecr.com_
 
 - **El de historias, fuera de la página (2.26):** `video.py` lo sube a la rama `redes` de mh-fichas con la API (`rama_sube`: solo el video nuevo, commit sin padres) y `videos.json` lo anota en `rb`; `rama_limpia` quita lo que ya no se usa (el anterior aguanta una hora). `vwAbre` lo baja de raw.githubusercontent.com y lo muestra como `blob:`. Así la página solo guarda fotos y el video de la ficha: alcanza para unas 50 a 55 propiedades activas (cerca de 17 MB cada una).
 
+## El video cierra con una amenidad (desde 2.40; pedido de Mario, 31 dic 2026)
+- `fotos(slug)` en `video.py`: las 8 primeras de la ficha; si `video/amenidad.py` reconoce una de piscina o jacuzzi (si no hay, de gimnasio) entre **todas**, va de última y quedan las otras 7 en su orden. La portada (la primera) no se mueve. Sin ninguna, todo como antes. Aplica al de la página y al de redes; no al recorrido propio ni a los hechos en el aparato (`vdFotos`).
+- `amenidades.onnx` = EfficientNet-Lite0 y Lite2 (Apache 2.0) + ajuste con las fotos publicadas (31 dic 2026, 325 fotos). Límites `PISCINA` .5 y `GIMNASIO` .035 (de gimnasio solo hubo una foto de prueba). No distingue juegos, canchas, salones ni coworking: no prometerlo. Si falla, el video sale con las 8 primeras.
+- Lo escogido queda en `videos.json` como `am:[huella de la lista de fotos, foto o '']`, para que no cambie solo. No hay que subir `DISENO`: cambia la lista de fotos y con eso la huella `k`, así que solo se rehacen los que cambian.
+
 ## Lluvia de muebles: ELIMINADA (2.20, 24 dic 2026)
 - Se probó poner muebles virtuales en las propiedades vacías (2.19) y **Mario la descartó: no quiere muebles virtuales**. No volver a proponerla ni agregarla. Los videos quedan como antes: solo con las fotos reales o con el recorrido propio.
 

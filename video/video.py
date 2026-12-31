@@ -25,8 +25,20 @@ def lee(p, d=None):
 def git(*a, ok=False): return subprocess.run(['git', '-C', REPO, *a], check=not ok, capture_output=True, text=True)
 def activos(): return [x for x in lee('propiedades.json', {}).get('items', []) if re.fullmatch(r'[a-z0-9-]+', x.get('slug', '')) and not x['slug'].endswith('-c')]
 def ficha(slug): return os.path.join(REPO, slug, 'index.html')
+_am = {}
+def cierre(slug, L):
+    """Foto de amenidades con la que cierra el video ('' = ninguna). Lo escogido queda en videos.json (am = [huella de la lista, foto]) para que no cambie solo."""
+    h = hashlib.sha1(json.dumps(L).encode()).hexdigest()[:12]; g = ((lee('videos.json', {}).get('items') or {}).get(slug) or {}).get('am')
+    if isinstance(g, list) and len(g) == 2 and g[0] == h and (g[1] in L[1:] or not g[1]): return g[1]
+    if (slug, h) not in _am:
+        try: import amenidad; i = amenidad.mejor([os.path.normpath(os.path.join(REPO, slug, p)) for p in L]); _am[slug, h] = L[i] if i > 0 else ''
+        except Exception as e: print('aviso: amenidades', slug, repr(e)[:200], flush=True); _am[slug, h] = ''  # el video sale como siempre
+    return _am[slug, h]
+def lista(slug):
+    m = re.search(r'var P=(\[.*?\]),i=0', open(ficha(slug), encoding='utf8').read()); return [p for p in json.loads(m.group(1)) if isinstance(p, str)] if m else []
 def fotos(slug):
-    m = re.search(r'var P=(\[.*?\]),i=0', open(ficha(slug), encoding='utf8').read()); return [p for p in json.loads(m.group(1)) if isinstance(p, str)][:8] if m else []
+    """Las 8 primeras; si hay una de amenidades (piscina o gimnasio), va de última. Con recorrido propio las fotos no se usan."""
+    L = lista(slug); c = cierre(slug, L) if len(L) > 1 and not recorrido(slug) else ''; return [p for p in L if p != c][:7] + [c] if c else L[:8]
 def recorrido(slug):
     """Recorrido que Mario subió desde la app: slug/video/recorrido.{mp4,webm} + recorrido.json. Sin él, el video se hace con las fotos."""
     r = lee(slug + '/video/recorrido.json')
@@ -242,6 +254,7 @@ def main():
                     if not a or clave(a, fotos(s), recorrido(s)) != k: return False  # cambió o se cerró mientras se hacía
                     w = {'k': k, 't': t, 'd': d, 'p': precio(a)}
                     if rc: w['r'] = rc['t']
+                    else: L = lista(s); w['am'] = [hashlib.sha1(json.dumps(L).encode()).hexdigest()[:12], cierre(s, L)]
                     if pone(pg, a, w) is False: return False
                     w.update({x: y for x, y in (lee('videos.json', {'items': {}})['items'].get(s) or {}).items() if x in ('rk', 'rt', 'rb')})  # el de historias sigue disponible mientras se rehace
                     q = os.path.join(REPO, s, 'video'); os.makedirs(q, exist_ok=True)
