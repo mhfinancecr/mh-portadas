@@ -2754,6 +2754,8 @@ var MHWEB = (function(){
     return '/* Lo genera MHWEB.buscoJS() de MH Portadas. No editar a mano. */\n(function(){var H='+JSON.stringify(h)+',D='+JSON.stringify(d)+',BP='+BP.toString()+',box=null,cur="";\nfunction abre(w){if(cur!==w){if(box)box.remove();box=document.createElement("div");box.innerHTML=H[w];document.body.appendChild(box);BP(D[w]);cur=w;}document.getElementById("bpm").abrir();}\ndocument.querySelectorAll("[data-busco]").forEach(function(b){b.addEventListener("click",function(e){e.preventDefault();abre(b.getAttribute("data-busco"));});});\nvar m=/^#busco-(comprar|alquilar)$/.exec(location.hash);if(m)setTimeout(function(){abre(m[1]);},400);})();\n'; }
   // Portada del mensaje en WhatsApp (imagen del enlace, 1200×630): «Busco algo parecido a esta propiedad» y la foto en un recuadro al lado
   function visCanvas(img,o,logo){ var D=visD(o); return coloCanvas(img,{op:D.op},logo,['Quiero','visitar','esta propiedad',D.lab,o.nombre?visD({titulo:o.nombre}).titulo:D.titulo,D.zona]); }
+  // Fondo de las imágenes para compartir (piscina de la portada, franja, holograma y logo) y holograma del recuadro. Si no han cargado, sale el fondo liso de antes.
+  var ART={}; try{ [['f','arte-compartir.jpg'],['h','arte-holograma.png']].forEach(function(a){ var i=new Image(); i.onload=function(){ ART[a[0]]=i; }; i.src=a[1]; }); }catch(e){}
   // T (opcional) = [línea 1, línea 2, línea 3, etiqueta, nombre, zona]
   function coloCanvas(img,k,logo,T){
     var W=1200,H=630,c=document.createElement('canvas'); c.width=W; c.height=H; var x=c.getContext('2d'), F='"Plus Jakarta Sans", -apple-system, Helvetica, Arial, sans-serif', L=60, RD='#FF4D61', z=T?T[4]:coZ(k)||k.tipo, w=T?T[3]:coW(k);
@@ -2763,13 +2765,15 @@ var MHWEB = (function(){
     // fondo: franja roja en diagonal detrás de la foto
     x.fillStyle='#B3132E'; x.beginPath(); x.moveTo(905,0); x.lineTo(W,0); x.lineTo(W,H); x.lineTo(735,H); x.closePath(); x.fill();
     x.fillStyle='rgba(255,255,255,.07)'; x.beginPath(); x.moveTo(1085,0); x.lineTo(W,0); x.lineTo(W,H); x.lineTo(915,H); x.closePath(); x.fill();
-    if(logo){ var lh=92, lw=lh*(logo.naturalWidth||logo.width)/(logo.naturalHeight||logo.height); x.drawImage(logo,L,46,lw,lh); }
+    if(ART.f) x.drawImage(ART.f,0,0,W,H);
+    else if(logo){ var lh=92, lw=lh*(logo.naturalWidth||logo.width)/(logo.naturalHeight||logo.height); x.drawImage(logo,L,46,lw,lh); }
     // título
     x.textBaseline='alphabetic'; x.fillStyle='#FFFFFF'; x.font='800 88px '+F; x.fillText(T?T[0]:'Busco algo',L,262); x.fillStyle=RD; x.fillText(T?T[1]:'parecido',L,354); x.fillStyle='#FFFFFF'; x.font='700 42px '+F; x.fillText(T?T[2]:'a esta propiedad',L,418);
     // operación
     var t=k.op==='venta'?'Para comprar':'Para alquilar'; x.font='800 38px '+F; var tw=x.measureText(t).width+64; rr(L,476,tw,82,41); x.fillStyle='#FFFFFF'; x.fill(); x.fillStyle='#B3132E'; x.textBaseline='middle'; x.fillText(t,L+32,518);
     // foto en un marco blanco, un poco inclinada
     x.save(); x.translate(905,318); x.rotate(3*Math.PI/180); var a=460, b=486, m=16, ph=330; x.shadowColor='rgba(0,0,0,.45)'; x.shadowBlur=36; x.shadowOffsetY=14; rr(-a/2,-b/2,a,b,22); x.fillStyle='#FFFFFF'; x.fill(); x.shadowColor='transparent';
+    if(ART.h){ x.save(); rr(-a/2,-b/2,a,b,22); x.clip(); x.drawImage(ART.h,a/2-260,b/2-139.5,260,139.5); x.restore(); }
     var X=-a/2+m, Y=-b/2+m, A=a-2*m, iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height, q=Math.max(A/iw,ph/ih); x.save(); rr(X,Y,A,ph,12); x.clip(); x.drawImage(img,X+(A-iw*q)/2,Y+(ph-ih*q)/2,iw*q,ih*q); x.restore();
     var fw=25; x.font='700 25px '+F; while(fw>16&&x.measureText(w).width+36>A-28){ fw--; x.font='700 '+fw+'px '+F; } var ww=x.measureText(w).width+36; rr(X+14,Y+14,ww,48,24); x.fillStyle='#B3132E'; x.fill(); x.fillStyle='#FFFFFF'; x.fillText(w,X+32,Y+39);
     x.textBaseline='alphabetic'; x.fillStyle='#1D1F3F'; x.font='800 30px '+F; var ls=parte(z,A-16,2), y0=Y+ph+(ls.length>1?50:70); if(T) [[T[4],'800',32,'#1D1F3F'],[T[5],'600',25,'#5E6178']].forEach(function(l,n){ var z2=l[2]; if(!l[0]) return; x.fillStyle=l[3]; do{ x.font=l[1]+' '+z2+'px '+F; z2--; }while(z2>15&&x.measureText(l[0]).width>A-16); x.fillText(l[0],X+8,Y+ph+(T[5]?52:72)+n*42); }); else ls.forEach(function(l,n){ x.fillText(l,X+8,y0+n*40); }); x.restore();
@@ -6480,7 +6484,7 @@ return coloGris(b); }
 </script>
 <script>
   /* Versión de la app: cambia en cada actualización */
-  window.APP_VERSION='Versión 2.41 · 31 dic 2026';
+  window.APP_VERSION='Versión 2.42 · 31 dic 2026';
 try{ if(document.fonts) ['800 70px','700 38px','600 38px','600 25px','500 26px','700 26px','800 22px'].forEach(function(f){ document.fonts.load(f+' "Plus Jakarta Sans"'); }); }catch(e){}
   document.querySelectorAll('.appver').forEach(function(e){ e.textContent=window.APP_VERSION; });
 </script>

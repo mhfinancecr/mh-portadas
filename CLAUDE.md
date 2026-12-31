@@ -349,3 +349,6 @@ _Enviado desde www.mhfinancecr.com_
 ## Mi gafete (desde 2.41; pedido de Mario, 31 dic 2026)
 - Tarjeta `#c-gaf` en Ajustes: estado de cada gafete y botones para marcarlo perdido, reemplazado o vigente. En un solo commit copia `gafete/vigente.txt` o `gafete/no-vigente.html` de mh-fichas sobre `gafete/<NN>/index.html` y anota `gafete/estado.json`; después vuelve a leer la página para confirmar. Detalles en el CLAUDE.md de mh-fichas. Si cambian los textos «Gafete vigente» / «Gafete no vigente» (`marca`), cambiarlos en los dos lados.
 - Un gafete nuevo se agrega a mano: carpeta con el número siguiente, su línea en `estado.json` y su QR. Nunca repetir número. La cédula personal de Mario no va.
+
+## Fondo de «Quiero visitar» y «Busco algo parecido» (desde 2.42; aprobado por Mario, 31 dic 2026)
+- `coloCanvas` usa `arte-compartir.jpg` (piscina de la portada de la página, franja, holograma y logo ya puestos) y `arte-holograma.png` en el recuadro. Se cargan al abrir la app; si faltan, sale el fondo liso de antes. Si se cambia uno, ponerle nombre nuevo (`sw.js` guarda la copia).
